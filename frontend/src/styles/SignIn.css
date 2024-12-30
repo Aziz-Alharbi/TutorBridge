@@ -1,0 +1,127 @@
+/* Reset all margins, paddings, and box-sizing */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* Main container for the page */
+.sign-in-container {
+  display: flex;
+  justify-content: center; /* Centers horizontally */
+  align-items: center; /* Centers vertically */
+  height: 100vh; /* Full viewport height */
+  width: 100%; /* Full viewport width */
+  background-color: #f4f4f4; /* Light background */
+  padding-top: 60px; /* Ensures content doesn’t overlap with the navbar */
+  box-sizing: border-box;
+}
+
+
+/* Navbar */
+.navbar {
+  width: 100%;
+  background-color: #005f86;
+  color: white;
+  padding: 10px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: fixed; /* Ensures navbar stays at the top */
+  top: 0;
+  left: 0;
+  z-index: 1000; /* Makes sure the navbar is above other elements */
+  height: 60px; /* Set height for proper spacing */
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.logo {
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.profile-icon {
+  font-size: 24px;
+  cursor: pointer;
+}
+
+/* Card container */
+.card-container {
+  background-color: #e0f3fa;
+  padding: 30px;
+  border-radius: 10px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  width: 350px;
+  max-width: 90%;
+  text-align: center;
+  margin-top: 100px; /* Accounts for the height of the fixed navbar */
+}
+
+
+/* Tabs for Login/Register */
+.tabs {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.tab-button {
+  padding: 10px 20px;
+  margin: 0 5px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  background-color: #c0e8f4;
+  color: #333;
+  font-weight: bold;
+  transition: background-color 0.3s;
+}
+
+.tab-button.active {
+  background-color: #005f86;
+  color: white;
+}
+
+.tab-button:hover {
+  background-color: #004366;
+  color: white;
+}
+
+/* Input fields */
+.input-field {
+  display: block;
+  width: calc(100% - 20px);
+  margin: 10px auto;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  font-size: 16px;
+}
+
+/* Submit button */
+.submit-button {
+  background-color: #005f86;
+  color: white;
+  padding: 10px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  width: 100%;
+  font-size: 16px;
+  margin-top: 10px;
+}
+
+.submit-button:hover {
+  background-color: #004366;
+}
+
+/* Mobile Responsiveness */
+@media (max-width: 768px) {
+  .card-container {
+    width: 90%; /* Adjust width for smaller screens */
+  }
+
+  .tab-button {
+    padding: 8px 15px; /* Reduce padding for buttons */
+  }
+}
