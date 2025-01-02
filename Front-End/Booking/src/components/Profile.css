@@ -37,7 +37,7 @@
 
   .Photo{
 
-    background-image: url('/Users/developer/Downloads/uni_y2/Group/Booking/src/assets/User.jpeg');
+    background-image: url('/Users/developer/github-classroom/BrunelCS/cs2001-2024-25-group-4/Front-End/Booking/src/assets/User.jpeg');
     background-size: cover; /* Ensures the image fills the container */
     background-position: center;
     width: 100px;
@@ -51,7 +51,7 @@
 
   .Photo1{
 
-    background-image: url('/Users/developer/Downloads/uni_y2/Group/Booking/src/assets/Star.png');
+    background-image: url('/Users/developer/github-classroom/BrunelCS/cs2001-2024-25-group-4/Front-End/Booking/src/assets/Star.png');
     background-size: cover; /* Ensures the image fills the container */
     background-position: center;
     width: 100px;
