@@ -1,8 +1,8 @@
 import React from 'react';
 import '/src/App.css'
-import Content from './components/Content'
-import Header from './components/Header'
-import Footer from './components/Footer'
+import Content from './components/BookingComponents/Content'
+import Header from './components/BookingComponents/Header'
+import Footer from './components/BookingComponents/Footer'
 
 
 

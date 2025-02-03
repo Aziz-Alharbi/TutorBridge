@@ -1,7 +1,7 @@
-import '/src/components/Content.css'
+import '/src/components/BookingComponents/Content.css'
 import React, { useState } from 'react';
-import Profile from '/src/components/Profile'
-import Calendar from '/src/components/Calendar'
+import Profile from '/src/components/BookingComponents/Profile'
+import Calendar from '/src/components/BookingComponents/Calendar'
 
 
 

@@ -1,5 +1,7 @@
-import '/src/components/Profile.css'
-import React from 'react';
+import React, { useState } from "react";
+import '/src/components/BookingComponents/Profile.css'
+import MoreInfoModal from './MoreInfoModal'; // Import modal component
+
 // import Modal from '/src/components/Modal';
 
 function Profile() {
@@ -9,7 +11,13 @@ function Profile() {
   // const openModal = () => setIsModalOpen(true);
   // const closeModal = () => setIsModalOpen(false);
 
+  const [open, setOpen] = useState(false); // State to control modal visibility
+
+  
+
       return (
+
+
         <div>
         <div className="Profile">
 
@@ -39,23 +47,17 @@ function Profile() {
         onClick={() => (window.location.href = 'https://www.nhs.uk')}> Contact </button>
 
 
-        <button className="more"
-        onClick={() => (window.location.href = 'https://www.nhs.uk')}> more </button>
+        {/* More Button - Opens Modal */}
+        <button className="more" onClick={() => setOpen(true)}>More</button>
 
-        
+<div className="Rating">3.4</div>
+</div>
+</div>
+</div>
 
-        
-        <div className='Rating'> 3.4 </div>
-
-        </div>
-        </div>
-
-        </div>
-
-        
-
-        </div>
-        
+{/* Ensure Modal Component is Rendered */}
+<MoreInfoModal open={open} handleClose={() => setOpen(false)} />
+</div>
         
 
 

@@ -1,0 +1,44 @@
+.modal-box {
+
+  
+  border-style: solid ;
+
+  border-color: black;
+
+  border-width: 1px;
+
+  border-radius: 5px;
+
+  background-color: white;
+
+  padding: 10px;
+
+  height: 250px;
+
+  width: 300px;
+
+  top: 50%;
+
+  left: 50%;
+
+  position: absolute;
+
+  transform: translate(-50%, -50%);
+
+
+  ;
+
+
+
+.close-button{
+
+background-color: rgb(233, 157, 157);
+
+color: black;
+
+margin-top: 20px;
+
+}
+
+
+}
