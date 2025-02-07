@@ -1,0 +1,170 @@
+import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import "../styles/Register.css";
+
+const Register = () => {
+  const navigate = useNavigate();
+  const [formData, setFormData] = useState({
+    firstName: "",
+    lastName: "",
+    email: "",
+    password: "",
+    confirmPassword: "",
+    role: "student"
+  });
+  const [errors, setErrors] = useState({});
+
+  const validateEmail = (email) => {
+    return /^[a-zA-Z0-9._%+-]+@brunel\.ac\.uk$/.test(email);
+  };
+
+  const validatePassword = (password) => {
+    return /^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/.test(password);
+  };
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({
+      ...prev,
+      [name]: value
+    }));
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    let newErrors = {};
+
+    if (!formData.firstName.trim()) {
+      newErrors.firstName = "First name is required";
+    }
+
+    if (!formData.lastName.trim()) {
+      newErrors.lastName = "Last name is required";
+    }
+
+    if (!validateEmail(formData.email)) {
+      newErrors.email = "Please enter a valid Brunel University email address";
+    }
+
+    if (!validatePassword(formData.password)) {
+      newErrors.password = "Password must be at least 8 characters, include a letter, a number, and a special character";
+    }
+
+    if (formData.password !== formData.confirmPassword) {
+      newErrors.confirmPassword = "Passwords do not match";
+    }
+
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
+    } else {
+      setErrors({});
+      alert("Registration Successful!");
+      navigate('/signin');
+    }
+  };
+
+  return (
+    <div className="register-container">
+      <header className="navbar">
+        <a className="logo" onClick={() => navigate('/')}>TutorBridge</a>
+        <button className="nav-button" onClick={() => navigate('/signin')}>Sign In</button>
+      </header>
+
+      <div className="main-content">
+        <div className="card-container">
+          <h2 className="form-title">Create Account</h2>
+          
+          <form onSubmit={handleSubmit}>
+            <div className="input-group">
+              <input
+                type="text"
+                name="firstName"
+                placeholder="First Name"
+                className="input-field"
+                value={formData.firstName}
+                onChange={handleChange}
+                required
+              />
+              {errors.firstName && <p className="error">{errors.firstName}</p>}
+            </div>
+
+            <div className="input-group">
+              <input
+                type="text"
+                name="lastName"
+                placeholder="Last Name"
+                className="input-field"
+                value={formData.lastName}
+                onChange={handleChange}
+                required
+              />
+              {errors.lastName && <p className="error">{errors.lastName}</p>}
+            </div>
+
+            <div className="input-group">
+              <input
+                type="email"
+                name="email"
+                placeholder="Brunel Email"
+                className="input-field"
+                value={formData.email}
+                onChange={handleChange}
+                required
+              />
+              {errors.email && <p className="error">{errors.email}</p>}
+            </div>
+
+            <div className="input-group">
+              <input
+                type="password"
+                name="password"
+                placeholder="Password"
+                className="input-field"
+                value={formData.password}
+                onChange={handleChange}
+                required
+              />
+              {errors.password && <p className="error">{errors.password}</p>}
+            </div>
+
+            <div className="input-group">
+              <input
+                type="password"
+                name="confirmPassword"
+                placeholder="Confirm Password"
+                className="input-field"
+                value={formData.confirmPassword}
+                onChange={handleChange}
+                required
+              />
+              {errors.confirmPassword && <p className="error">{errors.confirmPassword}</p>}
+            </div>
+
+            <div className="input-group">
+              <select
+                name="role"
+                className="input-field"
+                value={formData.role}
+                onChange={handleChange}
+                required
+              >
+                <option value="student">Student</option>
+                <option value="tutor">Tutor</option>
+              </select>
+            </div>
+
+            <button type="submit" className="submit-button">
+              Register
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <footer className="footer">
+        <p>&copy; {new Date().getFullYear()} TutorBridge. All rights reserved.</p>
+      </footer>
+    </div>
+  );
+};
+
+export default Register;

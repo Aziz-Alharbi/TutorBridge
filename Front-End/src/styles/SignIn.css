@@ -9,6 +9,9 @@
   background: #4c7ca6;
   padding: 10px 20px;
   border-bottom: 1px solid #ddd;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 
 .logo {
@@ -16,6 +19,7 @@
   color: #fff;
   font-weight: bold;
   font-size: x-large;
+  cursor: pointer;
 }
 
 .main-content {
@@ -35,32 +39,19 @@
   max-width: 90%;
 }
 
-.tabs {
-  display: flex;
-  justify-content: center;
+.form-title {
+  text-align: center;
+  color: #4c7ca6;
   margin-bottom: 20px;
 }
 
-.tab-button {
-  padding: 10px 20px;
-  margin: 0 5px;
-  border: none;
-  border-radius: 5px;
-  cursor: pointer;
-  background-color: #e0e0e0;
-  color: #333;
-  font-weight: bold;
-}
-
-.tab-button.active {
-  background-color: #4c7ca6;
-  color: white;
+.input-group {
+  margin-bottom: 15px;
 }
 
 .input-field {
   width: 100%;
   padding: 10px;
-  margin: 10px 0;
   border: 1px solid #ddd;
   border-radius: 5px;
   font-size: 16px;
@@ -68,7 +59,7 @@
 
 .submit-button {
   width: 100%;
-  padding: 10px;
+  padding: 12px;
   background-color: #4c7ca6;
   color: white;
   border: none;
@@ -95,4 +86,21 @@
   font-size: 14px;
   margin: 5px 0;
   font-weight: bold;
+}
+
+.register-link {
+  text-align: center;
+  margin-top: 20px;
+  color: #666;
+}
+
+.register-link a {
+  color: #4c7ca6;
+  text-decoration: none;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.register-link a:hover {
+  text-decoration: underline;
 }

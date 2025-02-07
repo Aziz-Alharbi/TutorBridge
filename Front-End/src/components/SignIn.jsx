@@ -1,100 +1,84 @@
 import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import "../styles/SignIn.css";
 
 const SignIn = () => {
-  const [isLogin, setIsLogin] = useState(true);
+  const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState({});
 
-  // Function to validate Brunel University email
   const validateEmail = (email) => {
     return /^[a-zA-Z0-9._%+-]+@brunel\.ac\.uk$/.test(email);
   };
 
-  // Function to validate password strength
   const validatePassword = (password) => {
     return /^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/.test(password);
   };
 
-  // Handle form submission
   const handleSubmit = (e) => {
     e.preventDefault();
     let newErrors = {};
 
-    // Validate email
     if (!validateEmail(email)) {
-      newErrors.email = "Please enter a valid Brunel University email address.";
+      newErrors.email = "Please enter a valid Brunel University email address";
     }
 
-    // Validate password
     if (!validatePassword(password)) {
-      newErrors.password =
-        "Password must be at least 8 characters, include a letter, a number, and a special character.";
+      newErrors.password = "Password must be at least 8 characters, include a letter, a number, and a special character";
     }
 
-    // Set errors if validation fails
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
     } else {
       setErrors({});
-      alert(isLogin ? "Sign In Successful!" : "Registration Successful!");
+      alert("Sign In Successful!");
+      // Add navigation to dashboard or home page here
     }
   };
 
   return (
     <div className="sign-in-container">
       <header className="navbar">
-        <a className="logo">TutorBridge</a>
+        <a className="logo" onClick={() => navigate('/')}>TutorBridge</a>
       </header>
 
       <div className="main-content">
         <div className="card-container">
-          <div className="tabs">
-            <button
-              className={`tab-button ${isLogin ? "active" : ""}`}
-              onClick={() => {
-                setIsLogin(true);
-                setErrors({});
-              }}
-            >
-              Login
-            </button>
-            <button
-              className={`tab-button ${!isLogin ? "active" : ""}`}
-              onClick={() => {
-                setIsLogin(false);
-                setErrors({});
-              }}
-            >
-              Register
-            </button>
-          </div>
-
+          <h2 className="form-title">Sign In</h2>
+          
           <form onSubmit={handleSubmit}>
-            <input
-              type="email"
-              placeholder="Email"
-              className="input-field"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-            />
-            {errors.email && <p className="error">{errors.email}</p>}
+            <div className="input-group">
+              <input
+                type="email"
+                placeholder="Brunel Email"
+                className="input-field"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
+              {errors.email && <p className="error">{errors.email}</p>}
+            </div>
 
-            <input
-              type="password"
-              placeholder="Password"
-              className="input-field"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
-            {errors.password && <p className="error">{errors.password}</p>}
+            <div className="input-group">
+              <input
+                type="password"
+                placeholder="Password"
+                className="input-field"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
+              {errors.password && <p className="error">{errors.password}</p>}
+            </div>
 
             <button type="submit" className="submit-button">
-              {isLogin ? "Sign In" : "Register"}
+              Sign In
             </button>
+
+            <p className="register-link">
+              Don't have an account? <a onClick={() => navigate('/register')}>Create one now</a>
+            </p>
           </form>
         </div>
       </div>
