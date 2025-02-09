@@ -1,17 +1,21 @@
-import Navbar from "./Navbar";
-import Card from "./Card";
+import React from 'react';
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import Header from './Header';
+import Footer from './Footer';
+import HomePage from './Homepage';  
+import PaymentPage from "./Paymentpage";  
 
-
-function App() {
+const App = () => {
   return (
-    <div>
-      <Navbar /> {/* Navbar at the top */}
-      <main>
-        {/* Include the Card component here */}
-        <Card />
-      </main>
-    </div>
+    <Router>
+      <Header />
+      <Routes>
+        <Route path="/" element={<HomePage />} />  
+        <Route path="/payment" element={<PaymentPage />} />  
+      </Routes>
+      <Footer />
+    </Router>
   );
-}
+};
 
 export default App;
