@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Progress Tracking - TutorBridge</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.18/dist/tailwind.min.css">
+    <script type="module" src="/src/main.jsx"></script>
     <style>
         body, html {
             margin: 0;
@@ -90,7 +91,7 @@
         </div>
 
         <div class="card">
-            <h3>Module Selection</h3>
+            <h3>Your Module Selection</h3>
             <canvas id="moduleSelectionChart"></canvas>
         </div>
 
@@ -129,7 +130,7 @@
         var gradesChart = new Chart(ctxGrades, {
             type: 'bar',
             data: {
-                labels: ['Module 1', 'Module 2', 'Module 3'],
+                labels: ['Programming', 'Software Engineering', 'Operating Systems'],
                 datasets: [{
                     label: 'Grade %',
                     data: [65, 85, 95],
@@ -155,11 +156,11 @@
         var moduleSelectionChart = new Chart(ctxModuleSelection, {
             type: 'pie', // Changed to 'pie' chart
             data: {
-                labels: ['Module 1', 'Module 2', 'Module 3'],
+                labels: ['Software Development', 'Programming', 'Operating Systems', 'Usability Engineering'],
                 datasets: [{
-                    data: [30, 25, 45],
-                    backgroundColor: ['#ff6384', '#36a2eb', '#cc65fe'],
-                    hoverBackgroundColor: ['#ff7b93', '#4db8ff', '#d073ff']
+                    data: [20, 25, 35, 20],
+                    backgroundColor: ['#ff6384', '#36a2eb', '#cc65fe', '#ffcd56'],
+                    hoverBackgroundColor: ['#ff7b93', '#4db8ff', '#d073ff', '#ffcd56'],
                 }]
             },
             options: {
@@ -178,7 +179,7 @@
         var goalsChart = new Chart(ctxGoals, {
             type: 'pie',
             data: {
-                labels: ['Algorithms and their Applications', 'Usability Engineering', 'Software Development', 'Other'],
+                labels: ['Master Core Programming Skills', 'Understand UML Diagrams', 'Access to Advanced Cources', 'Career Guidance'],
                 datasets: [{
                     data: [20, 30, 40, 10],
                     backgroundColor: ['#ffcd56', '#ff6384', '#36a2eb', '#cc65fe']
