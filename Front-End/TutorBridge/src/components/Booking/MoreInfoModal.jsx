@@ -1,5 +1,5 @@
 import React from "react";
-import '/src/components/BookingComponents/Modal.css'
+import '/src/components/Booking/Modal.css'
 import { Modal, Box, Button } from "@mui/material";
 
 const MoreInfoModal = ({ open, handleClose }) => {
