@@ -10,6 +10,8 @@ const MoreInfoModal = ({ open, handleClose }) => {
 
         <p>Detailed description goes here...</p>
 
+        
+
         <Button onClick={handleClose} className="close-button">Close</Button>
 
         
@@ -18,6 +20,8 @@ const MoreInfoModal = ({ open, handleClose }) => {
 
     </Modal>
   );
+
+  
 };
 
 export default MoreInfoModal;

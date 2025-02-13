@@ -39,10 +39,10 @@ const SignIn = () => {
 
   return (
     <div className="sign-in-container">
+      
       <header className="navbar">
-        <a className="logo" onClick={() => navigate('/')}>TutorBridge</a>
+        <a className="logo">TutorBridge</a>
       </header>
-
       <div className="main-content">
         <div className="card-container">
           <h2 className="form-title">Sign In</h2>
@@ -81,11 +81,13 @@ const SignIn = () => {
             </p>
           </form>
         </div>
-      </div>
 
-      <footer className="footer">
+        <footer className="footer">
         <p>&copy; {new Date().getFullYear()} TutorBridge. All rights reserved.</p>
       </footer>
+      </div>
+
+      
     </div>
   );
 };

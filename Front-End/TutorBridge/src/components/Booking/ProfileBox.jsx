@@ -3,9 +3,15 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import MoreInfoModal from "./MoreInfoModal";
 import profileImage from "../../assets/User.jpeg";
 import starImage from "../../assets/Star.png";
+import Calendar from '/src/components/Booking/Calendar';
+import { useNavigate } from 'react-router-dom';
+
 
 function Profile() {
   const [open, setOpen] = useState(false);
+  const navigate = useNavigate();
+
+  
 
   return (
     <div className="container my-3 p-3 border rounded bg-white">
@@ -35,8 +41,21 @@ function Profile() {
               className="btn btn-success fw-bold"
               style={{ padding: "10px 10px" }}
             >
-              Contact
+              Message me
             </button>
+
+            <button
+              className="btn btn-success fw-bold"
+              style={{ padding: "10px 10px" }}
+              onClick={() => navigate('/Booking')}
+
+            >
+              Book me
+              
+            </button>
+            
+            
+            
             <button
               className="btn btn-secondary fw-bold"
               style={{ padding: "10px 20px" }}

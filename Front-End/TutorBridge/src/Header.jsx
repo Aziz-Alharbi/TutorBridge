@@ -13,7 +13,7 @@ const Header = () => {
       <div className="container-fluid d-flex align-items-center justify-content-between" >
 
         
-        <a href="/" className="text-white fw-bold fs-3 text-decoration-none">TutorBridge</a>
+        <a className="text-white fw-bold fs-3 text-decoration-none">TutorBridge</a>
 
 
 
@@ -28,7 +28,7 @@ const Header = () => {
              
              
               <li className="nav-item" >
-                <a href="/Home" className="nav-link text-white" style={{ fontSize: '20px' }}>Home</a>
+                <a href="/Search" className="nav-link text-white" style={{ fontSize: '20px' }}>Home</a>
               </li>
               <li className="nav-item">
                  <Link to="/Booking" className="nav-link text-white" style={{ fontSize: '20px' }}>Booking</Link>
@@ -36,7 +36,6 @@ const Header = () => {
               <li className="nav-item">
               <Link to="/progress" className="nav-link text-white" style={{ fontSize: '20px' }}>Progress</Link>
               </li>
-
               <li className="nav-item">
               <Link to="/subscriptions" className="nav-link text-white" style={{ fontSize: '20px' }}>
                Subscriptions

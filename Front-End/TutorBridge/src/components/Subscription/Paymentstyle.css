@@ -1,7 +1,7 @@
 
 
 .payment-info-container{
-    background: #3873a8; 
+    background: #4c7ca6; 
     padding: 40px;
     border-radius: 20px;
     width: 80%;
@@ -10,5 +10,6 @@
     display: flex;
     flex-direction: column;
     align-items: center;
+    margin-top: 40px;
 }
 

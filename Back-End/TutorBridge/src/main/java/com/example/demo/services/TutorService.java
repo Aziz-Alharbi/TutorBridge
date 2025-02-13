@@ -1,6 +1,6 @@
-package com.example.services;
+package com.example.demo.services;
 
-import com.example.models.Tutor;
+import com.example.demo.models.Tutor;
 import com.example.demo.repositories.TutorRepository;
 import org.springframework.stereotype.Service;
 import java.util.List;

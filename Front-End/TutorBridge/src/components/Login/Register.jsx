@@ -66,12 +66,10 @@ const Register = () => {
   return (
     <div className="register-container">
 
-      
-      {/* <header className="navbar">
-        <a className="logo" onClick={() => navigate('/')}>TutorBridge</a>
-        <button className="nav-button" onClick={() => navigate('/signin')}>Sign In</button>
-      </header> */}
-
+      <header className="navbar">
+      <a className="logo">TutorBridge</a>
+      </header>
+    
       <div className="main-content">
         <div className="card-container">
           <h2 className="form-title">Create Account</h2>
@@ -158,13 +156,18 @@ const Register = () => {
             <button type="submit" className="submit-button">
               Register
             </button>
+
+            <p className="register-link">
+              Have an account? <a onClick={() => navigate('/signin')}>Sign in</a>
+            </p>
           </form>
         </div>
       </div>
 
-      {/* <footer className="footer">
+      <footer className="footer">
         <p>&copy; {new Date().getFullYear()} TutorBridge. All rights reserved.</p>
-      </footer> */}
+      </footer>
+
     </div>
   );
 };
