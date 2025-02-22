@@ -28,7 +28,7 @@ const Header = () => {
              
              
               <li className="nav-item" >
-                <a href="/Search" className="nav-link text-white" style={{ fontSize: '20px' }}>Home</a>
+                <a href="/Home" className="nav-link text-white" style={{ fontSize: '20px' }}>Home</a>
               </li>
               <li className="nav-item">
                  <Link to="/Booking" className="nav-link text-white" style={{ fontSize: '20px' }}>Booking</Link>

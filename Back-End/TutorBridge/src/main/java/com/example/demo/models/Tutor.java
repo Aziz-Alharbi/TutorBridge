@@ -10,8 +10,7 @@ public class Tutor {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "subject", length = 255)
-    private String subject;
+
 
     @Column(name = "first_name", length = 50, nullable = false)
     private String firstName;
@@ -22,6 +21,12 @@ public class Tutor {
     @Column(name = "rating")
     private Integer rating;
 
+    @Column(name = "speciality")
+    private String speciality;
+
+    @Column(name = "Bio")
+    private String Bio;
+
     // Getters and Setters
     public Long getId() {
         return id;
@@ -29,14 +34,6 @@ public class Tutor {
 
     public void setId(Long id) {
         this.id = id;
-    }
-
-    public String getSubject() {
-        return subject;
-    }
-
-    public void setSubject(String subject) {
-        this.subject = subject;
     }
 
     public String getFirstName() {
@@ -54,6 +51,18 @@ public class Tutor {
     public void setLastName(String lastName) {
         this.lastName = lastName;
     }
+
+    public String getSpeciality() {
+        return speciality;
+    }
+
+    public void setSpeciality(String speciality) {
+        this.speciality = speciality;
+    }
+
+    public String getBio() { return Bio;}
+
+    public void setBio(String Bio) { this.Bio = Bio; }
 
     public Integer getRating() {
         return rating;
