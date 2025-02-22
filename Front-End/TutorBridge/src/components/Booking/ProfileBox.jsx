@@ -3,86 +3,94 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import MoreInfoModal from "./MoreInfoModal";
 import profileImage from "../../assets/User.jpeg";
 import starImage from "../../assets/Star.png";
-import Calendar from '/src/components/Booking/Calendar';
-import { useNavigate } from 'react-router-dom';
 
+import { useNavigate } from "react-router-dom";
 
-function Profile() {
+function ProfileBox({ tutor }) {
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
+  const [selectedTutor, setSelectedTutor] = useState(null);  // State for modal tutor
 
-  
-
+  const handleOpenModal = (tutor) => {
+    setSelectedTutor(tutor);
+    setOpen(true);
+  };
   return (
-    <div className="container my-3 p-3 border rounded bg-white">
-      <div className="row align-items-center">
-        {/* Photo */}
-        <div className="col-3 text-center">
-          <div
-            className="rounded-circle bg-secondary"
-            style={{
-              width: "100px",
-              height: "100px",
-              backgroundSize: "cover",
-              backgroundImage: `url(${profileImage})`,
-            }}
-          ></div>
-          <h5 className="fw-bold mt-2">Mohammed</h5>
-        </div>
 
-        {/* Info and Star */}
-        <div className="col-6">
-          <p className="border rounded p-2">
-            I am passionate about civil engineering, I have excelled in my 1st
-            and 2nd year...
-          </p>
-          <div className="d-flex justify-content-around">
-            <button
-              className="btn btn-success fw-bold"
-              style={{ padding: "10px 10px" }}
-            >
-              Message me
-            </button>
 
-            <button
-              className="btn btn-success fw-bold"
-              style={{ padding: "10px 10px" }}
-              onClick={() => navigate('/Booking')}
+    <div className=" my-3" style={{ marginTop: '5px'}}>
+      <div key={tutor.id} className="mb-3 p-3 border rounded bg-white ">
+        <div className="row align-items-center">
+          <div className="col-3 text-center">
+            <div
+              className="rounded-circle bg-secondary mx-auto"
+              style={{
+                width: "100px",
+                height: "100px",
+                backgroundSize: "cover",
+                backgroundImage: `url(${profileImage})`,
+              }}
+            ></div>
+            <h4 className="fw-bold">{tutor.firstName} {tutor.lastName}</h4>
+          </div>
 
-            >
-              Book me
+          <div className="col-6">
+            <p className="border rounded p-2">
+              {tutor.bio || "No bio available"}
+
+            
+            </p>
+            <div className="d-flex justify-content-around" >
+
+
+              <button className="fw-bold " style={{ padding: "5px 5px", backgroundColor: "#06485e", color: "white" }}>
+                Message me
+              </button>
+
+
+
               
-            </button>
-            
-            
-            
-            <button
-              className="btn btn-secondary fw-bold"
-              style={{ padding: "10px 20px" }}
-              onClick={() => setOpen(true)}
-            >
-              More
-            </button>
-            <MoreInfoModal open={open} handleClose={() => setOpen(false)} />
+              <button className="btn btn-success fw-bold" onClick={() => navigate(`/calendar/${tutor.id}`)}>
+                Book me
+              </button>
+              
+              
+              
+
+              <button className="btn btn-secondary fw-bold" onClick={() => handleOpenModal(tutor)}>
+                More
+              </button>
+              {selectedTutor && (
+                  <MoreInfoModal open={open} handleClose={() => setOpen(false)} tutor={selectedTutor} />
+)}            </div>
+          </div>
+
+
+
+
+          <div className="col-3 text-center">
+            <div className="rounded-circle bg-warning mx-auto" style={{ width: "100px", height: "100px", backgroundSize: "cover", backgroundImage: `url(${starImage})`}}></div>
+            <h4 className="fw-bold">{tutor.rating}</h4>
           </div>
         </div>
-
-        {/* Rating */}
-        <div className="col-3 text-center">
-          <div
-            className="rounded-circle bg-warning mx-auto"
-            style={{
-              width: "100px",
-              height: "100px",
-              backgroundSize: "cover",
-              backgroundImage: `url(${starImage})`
-            }}
-          ></div>
-          <h4 className="fw-bold mt-2">3.4</h4>
-        </div>
       </div>
+
+
+
+
+
+
+
+      {/* Modal with dynamic tutor data */}
+      {selectedTutor && (
+        <MoreInfoModal 
+          open={open} 
+          handleClose={() => setOpen(false)} 
+          tutor={selectedTutor} 
+        />
+      )}
     </div>
   );
 }
 
-export default Profile;
+export default ProfileBox;

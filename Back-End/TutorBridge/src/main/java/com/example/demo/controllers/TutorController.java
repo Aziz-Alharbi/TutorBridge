@@ -1,5 +1,8 @@
 package com.example.demo.controllers;
 import java.util.List;
+import java.util.Optional;
+
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import com.example.demo.services.TutorService;
 import com.example.demo.models.Tutor;
@@ -26,6 +29,13 @@ public class TutorController {
     @GetMapping
     public List<Tutor> getAllTutors() {
         return tutorService.getAllTutors();
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<Tutor> getTutorById(@PathVariable Long id) {
+        Optional<Tutor> tutor = tutorService.findTutorById(id);
+        return tutor.map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
 }
