@@ -2,6 +2,7 @@ package com.example.demo.controllers;
 
 import com.example.demo.models.Booking;
 import com.example.demo.models.Tutor;
+import com.example.demo.repositories.BookingRepository;
 import com.example.demo.services.BookingService;
 import com.example.demo.repositories.TutorRepository;
 import org.springframework.http.ResponseEntity;
@@ -17,10 +18,13 @@ import java.util.Map;
 public class BookingController {
     private final BookingService bookingService;
     private final TutorRepository tutorRepository;
+    private final BookingRepository bookingRepository; // Declare BookingRepository
 
-    public BookingController(BookingService bookingService, TutorRepository tutorRepository) {
+
+    public BookingController(BookingService bookingService, TutorRepository tutorRepository, BookingRepository bookingRepository) {
         this.bookingService = bookingService;
         this.tutorRepository = tutorRepository;
+        this.bookingRepository = bookingRepository;
     }
 
 
@@ -47,4 +51,12 @@ public class BookingController {
 
         return ResponseEntity.ok(response);
     }
+
+    @GetMapping("/current")
+    public List<Booking> getCurrentBookings() {
+        return bookingRepository.findApprovedBookings();
+    }
+
+
+
 }
