@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { BrowserRouter as Router, Route, Routes, useLocation } from 'react-router-dom';
 import '/src/App.css';
 import Content from './components/Booking/Content';
@@ -12,6 +12,9 @@ import Register from "./components/Login/Register";
 import History from "./components/History/TutorRating";
 import Profile from "./components/Profile/Profile";
 import Search from "./components/Search/Search";
+import  MileStone from "./components/MileStone/BronzeCertificate"
+
+import TutorCalendar from './components/Booking/TutorCalendar';
 
 const Layout = ({ children }) => {
   const location = useLocation();
@@ -27,6 +30,8 @@ const Layout = ({ children }) => {
 };
 
 function App() {
+
+
   return (
     <Router>
       <Layout>
@@ -36,11 +41,14 @@ function App() {
           <Route path="/progress" element={<Progress />} />
           <Route path="/History" element={<History />} />
           <Route path="/Profile" element={<Profile />} />
-          <Route path="/Search" element={<Search />} />
+          <Route path="/Home" element={<Search />} />
           <Route path="/Paymentpage" element={<PaymentPage />} />
           <Route path="/" element={<SignIn />} />
           <Route path="/signin" element={<SignIn />} />
           <Route path="/register" element={<Register />} />
+          <Route path="/MileStone" element={<MileStone />} />
+          <Route path="/calendar/:tutorId" element={<TutorCalendar />} />
+
         </Routes>
       </Layout>
     </Router>

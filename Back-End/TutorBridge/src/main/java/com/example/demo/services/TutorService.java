@@ -4,6 +4,7 @@ import com.example.demo.models.Tutor;
 import com.example.demo.repositories.TutorRepository;
 import org.springframework.stereotype.Service;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class TutorService {
@@ -18,4 +19,7 @@ public class TutorService {
     }
 
 
+    public Optional<Tutor> findTutorById(Long id) {
+        return tutorRepository.findById(id);
+    }
 }
