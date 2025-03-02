@@ -1,0 +1,15 @@
+/* General styles */
+body {
+  margin: 0px 0px 0px 0px;
+  font-family: Arial, sans-serif;
+}
+
+.app {
+  background-color: white;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+
+
+}
