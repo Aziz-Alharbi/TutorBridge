@@ -14,21 +14,8 @@ import com.example.demo.models.Tutor;
 public class TutorController {
     private final TutorService tutorService;
 
-
-//    @GetMapping("/hello")
-//    public String hello(){
-//        System.out.println("Endpoint /hello accessed");
-//        return "Hello from Spring Boot!";
-//    }
-
-
     public TutorController(TutorService tutorService) {
         this.tutorService = tutorService;
-    }
-
-    @GetMapping
-    public List<Tutor> getAllTutors() {
-        return tutorService.getAllTutors();
     }
 
     @GetMapping("/{id}")
@@ -37,5 +24,22 @@ public class TutorController {
         return tutor.map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
+
+    @GetMapping
+    public List<Tutor> getTutors(@RequestParam(required = false) String search,
+                                 @RequestParam(required = false) String subject) {
+        if (search != null && !search.isEmpty() && subject != null && !subject.isEmpty()) {
+            return tutorService.searchTutorsByNameAndSubject(search, subject);
+        }
+        if (search != null && !search.isEmpty()) {
+            return tutorService.searchTutors(search);
+        }
+        if (subject != null && !subject.isEmpty()) {
+            return tutorService.searchTutorsBySubject(subject);
+        }
+        return tutorService.getAllTutors();
+    }
+
+
 
 }

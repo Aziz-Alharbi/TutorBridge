@@ -3,7 +3,6 @@ import CurrentBookingProfile from '/src/components/Booking/CurrentBookingProfile
 import 'bootstrap/dist/css/bootstrap.min.css';
 
 
-import '../Search/Search.css';
 import axios from "axios";
 
 
