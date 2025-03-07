@@ -6,6 +6,7 @@ import Header from './Header';
 import Footer from './Footer';
 import Subscriptions from './components/Subscription/Subscriptionspage';
 import PaymentPage from './components/Subscription/Paymentpage';
+import SubscriptionOptions from "./components/Subscription/SubscriptionOptions";
 import Progress from './components/Progress/ProgressTracking';
 import SignIn from "./components/Login/SignIn";
 import Register from "./components/Login/Register";
@@ -38,6 +39,7 @@ function App() {
         <Routes>
           <Route path="/Booking" element={<Content />} />
           <Route path="/subscriptions" element={<Subscriptions />} />
+          <Route path="/subscriptions/options" element={<SubscriptionOptions />} />
           <Route path="/progress" element={<Progress />} />
           <Route path="/History" element={<History />} />
           <Route path="/Profile" element={<Profile />} />
