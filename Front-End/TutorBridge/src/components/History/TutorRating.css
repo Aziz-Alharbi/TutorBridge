@@ -1,3 +1,11 @@
+/* TutorRating.css */
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+  background-color: #f4f4f4;
+  margin: 0;
+  padding: 0;
+}
+
 .student-profile-container {
   max-width: 600px;
   margin: 0 auto;
@@ -6,17 +14,60 @@
 
 .back-button {
   cursor: pointer;
-  margin-bottom: 10px;
-  font-size: 18px;
+  margin-bottom: 15px;
+  font-size: 16px;
+  color: #333;
 }
 
-.page-header, .history-header {
-  background-color: #4c7ca6;
-  color: white;
-  padding: 15px;
+.history-header {
+  display: none; /* Removed as per the design */
+}
+
+.tutor-profiles-title {
   text-align: center;
-  font-weight: bold;
-  margin-bottom: 10px;
+  margin-bottom: 20px;
+  font-size: 24px;
+  color: #333;
+}
+
+/* Tabs styling */
+.history-tabs {
+  width: 100%;
+  margin-bottom: 20px;
+}
+
+.history-tabs-list {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  background-color: #f0f0f0;
+  border-radius: 8px;
+  padding: 5px;
+}
+
+/* Loading and error states */
+.loading-indicator, 
+.error-message,
+.no-sessions-message {
+  text-align: center;
+  padding: 20px;
+  margin: 20px 0;
+  border-radius: 8px;
+  background-color: #f8f8f8;
+}
+
+.loading-indicator {
+  color: #666;
+}
+
+.error-message {
+  color: #d32f2f;
+  background-color: #ffebee;
+}
+
+.no-sessions-message {
+  color: #666;
+  font-style: italic;
 }
 
 .profile-list-container .profile-card {
@@ -24,14 +75,22 @@
   border-radius: 8px;
   box-shadow: 0 2px 4px rgba(0,0,0,0.1);
   margin-bottom: 15px;
-  overflow: hidden;
+  border: 1px solid #e0e0e0;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.profile-list-container .profile-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0,0,0,0.15);
 }
 
 .profile-list-container .profile-header {
   display: flex;
   justify-content: space-between;
-  background-color: #f0f0f0;
+  background-color: #f9f9f9;
   padding: 10px 15px;
+  border-bottom: 1px solid #e0e0e0;
 }
 
 .profile-list-container .profile-content {
@@ -52,34 +111,56 @@
   font-size: 24px;
 }
 
+.profile-list-container .profile-details {
+  flex-grow: 1;
+}
+
 .profile-list-container .profile-details h3 {
   margin: 0 0 5px 0;
+  font-size: 16px;
+  color: #333;
+}
+
+.profile-list-container .profile-details p {
+  margin: 0;
+  color: #666;
+  font-size: 14px;
 }
 
 .profile-list-container .view-more {
-  color: blue;
+  color: #4c7ca6;
+  font-weight: 500;
 }
 
 .profile-list-container .contact-button {
   width: 100%;
-  padding: 10px;
-  background-color: #4CAF50;
+  padding: 12px;
+  background-color: #daa520;
   color: white;
   border: none;
-  margin-top: 10px;
+  border-radius: 0 0 8px 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.profile-list-container .contact-button:hover {
+  background-color: #c69500;
 }
 
 .profile-detail-container {
   background-color: white;
   border-radius: 8px;
   box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  border: 1px solid #e0e0e0;
 }
 
 .profile-detail-header {
   display: flex;
   justify-content: space-between;
-  background-color: #f0f0f0;
+  background-color: #f9f9f9;
   padding: 10px 15px;
+  border-bottom: 1px solid #e0e0e0;
 }
 
 .profile-detail-content {
@@ -100,10 +181,25 @@
   font-size: 24px;
 }
 
+.profile-detail-info {
+  flex-grow: 1;
+}
+
+.profile-detail-info h3 {
+  margin: 0 0 5px 0;
+  font-size: 16px;
+  color: #333;
+}
+
+.profile-detail-info p {
+  margin: 0;
+  color: #666;
+  font-size: 14px;
+}
+
 .profile-detail-actions {
   display: flex;
   gap: 10px;
-  margin-left: auto;
 }
 
 .rate-button, .contact-button {
@@ -111,6 +207,9 @@
   border: none;
   border-radius: 5px;
   cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+  transition: background-color 0.2s ease;
 }
 
 .rate-button {
@@ -118,9 +217,17 @@
   color: black;
 }
 
+.rate-button:hover {
+  background-color: #e6ad00;
+}
+
 .contact-button {
   background-color: #4CAF50;
   color: white;
+}
+
+.contact-button:hover {
+  background-color: #3d8b40;
 }
 
 .history-items {
@@ -132,7 +239,46 @@
   border-radius: 5px;
   padding: 15px;
   margin-bottom: 10px;
-  text-align: center;
+}
+
+.session-details-title {
+  margin-bottom: 10px;
+  font-size: 16px;
+  color: #333;
+}
+
+.session-details-content p {
+  margin: 5px 0;
+  color: #666;
+}
+
+.topics-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 5px;
+}
+
+.topic-tag {
+  background-color: #f0f0f0;
+  padding: 3px 8px;
+  border-radius: 12px;
+  font-size: 12px;
+  color: #666;
+}
+
+/* Feedback section */
+.feedback-section {
+  margin-top: 15px;
+  padding: 10px;
+  background-color: #f8f8f8;
+  border-radius: 4px;
+  border-left: 3px solid #daa520;
+}
+
+.feedback-text {
+  font-style: italic;
+  color: #555;
 }
 
 /* Rating Modal Styles */
@@ -155,6 +301,7 @@
   padding: 20px;
   width: 90%;
   max-width: 400px;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
 }
 
 .star-rating {
@@ -168,10 +315,15 @@
 .star-rating span {
   cursor: pointer;
   margin: 0 5px;
+  transition: color 0.2s ease, transform 0.1s ease;
+}
+
+.star-rating span:hover {
+  transform: scale(1.1);
 }
 
 .star-rating span.active {
-  color: gold;
+  color: #FFC107;
 }
 
 .low-rating-warning {
@@ -190,6 +342,8 @@ textarea {
   padding: 10px;
   border: 1px solid #ccc;
   border-radius: 5px;
+  resize: vertical;
+  font-family: inherit;
 }
 
 .rating-modal-actions {
@@ -202,10 +356,17 @@ textarea {
   border: none;
   border-radius: 5px;
   cursor: pointer;
+  font-weight: 600;
+  transition: background-color 0.2s ease;
 }
 
 .rating-modal-actions button:first-child {
   background-color: #f0f0f0;
+  color: #333;
+}
+
+.rating-modal-actions button:first-child:hover:not(:disabled) {
+  background-color: #e0e0e0;
 }
 
 .rating-modal-actions button:last-child {
@@ -213,20 +374,45 @@ textarea {
   color: white;
 }
 
+.rating-modal-actions button:last-child:hover:not(:disabled) {
+  background-color: #3a6285;
+}
+
+.rating-modal-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 .feedback-error {
   color: red;
   font-size: 0.8em;
   margin-bottom: 15px;
 }
-.tutor-profiles-title {
-  text-align: center;
-  margin-bottom: 10px;
-  font-size: 24px;
-  color: #333;
-  margin-top: -10px; /* Brings it closer to the top */
+/* Simple tabs styling */
+.tabs-container {
+  width: 100%;
+  margin-bottom: 20px;
 }
 
-/* Remove the blue box styling */
-.page-header, .history-header {
-  display: none;
+.tabs-list {
+  display: flex;
+  background-color: #f0f0f0;
+  border-radius: 8px;
+  padding: 5px;
+}
+
+.tabs-trigger {
+  flex: 1;
+  padding: 8px 16px;
+  background: none;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: background-color 0.2s;
+}
+
+.tabs-trigger.active {
+  background-color: white;
+  color: #333;
 }
