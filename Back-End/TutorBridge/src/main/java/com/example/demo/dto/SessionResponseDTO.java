@@ -1,8 +1,7 @@
 package com.example.demo.dto;
-
 import com.example.demo.Session.Session;
 import com.example.demo.models.Tutor;
-
+import com.example.demo.TutorRating.TutorRating;
 import java.time.LocalDateTime;
 
 public class SessionResponseDTO {
@@ -14,11 +13,17 @@ public class SessionResponseDTO {
     private String status;
     private String notes;
     private Boolean isRated;
+    private Integer rating; // Added rating field
 
     // Constructors
     public SessionResponseDTO() {}
 
     public static SessionResponseDTO fromSession(Session session, Tutor tutor, Boolean isRated) {
+        return fromSession(session, tutor, isRated, null);
+    }
+
+    // New overloaded method with rating parameter
+    public static SessionResponseDTO fromSession(Session session, Tutor tutor, Boolean isRated, Integer rating) {
         SessionResponseDTO dto = new SessionResponseDTO();
         dto.setId(session.getId());
         dto.setTutorId(session.getTutorId());
@@ -32,11 +37,12 @@ public class SessionResponseDTO {
         dto.setStatus(session.getStatus());
         dto.setNotes(session.getNotes());
         dto.setIsRated(isRated);
+        dto.setRating(rating); // Set the rating value
 
         return dto;
     }
 
-    // Getters and Setters
+    // Complete getters and setters
     public Long getId() {
         return id;
     }
@@ -99,5 +105,13 @@ public class SessionResponseDTO {
 
     public void setIsRated(Boolean isRated) {
         this.isRated = isRated;
+    }
+
+    public Integer getRating() {
+        return rating;
+    }
+
+    public void setRating(Integer rating) {
+        this.rating = rating;
     }
 }

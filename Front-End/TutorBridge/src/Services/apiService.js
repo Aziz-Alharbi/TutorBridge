@@ -1,21 +1,20 @@
-// src/services/apiService.js
+// apiService.js - updated version
 import axios from 'axios';
 
-// Create an axios instance with default configuration
 const apiClient = axios.create({
   baseURL: 'http://localhost:8080/api',
   headers: {
     'Content-Type': 'application/json'
   },
-  withCredentials: true // Include credentials for auth cookies
+  withCredentials: true
 });
 
-// API service methods
 const apiService = {
-  // Fetch session history for the current student
+  // Get session history for students
   getSessionHistory: async () => {
     try {
-      const response = await apiClient.get('/sessions/history');
+      // Get all sessions instead of filtering by student ID
+      const response = await apiClient.get('/sessions');
       return response.data;
     } catch (error) {
       console.error('Error fetching session history:', error);
@@ -23,13 +22,25 @@ const apiService = {
     }
   },
 
-  // Submit a rating for a session
-  submitRating: async (sessionId, rating, feedbackReason) => {
+  // Get session history for tutors
+  getTutorSessionHistory: async () => {
     try {
-      const response = await apiClient.post('/ratings/submit', {
+      const tutorId = 1; // TEMPORARY: Replace with actual tutor ID later
+      const response = await apiClient.get(`/sessions/tutor/${tutorId}`);
+      return response.data;
+    } catch (error) {
+      console.error('Error fetching tutor session history:', error);
+      throw error;
+    }
+  },
+
+  // Submit rating
+  submitRating: async (sessionId, rating, feedback) => {
+    try {
+      const response = await apiClient.post('/ratings', {
         sessionId,
         rating,
-        feedbackReason: rating <= 2 ? feedbackReason : null
+        feedback
       });
       return response.data;
     } catch (error) {
@@ -37,17 +48,6 @@ const apiService = {
       throw error;
     }
   },
-
-  // Get tutor rating information
-  getTutorRating: async (tutorId) => {
-    try {
-      const response = await apiClient.get(`/ratings/tutor/${tutorId}`);
-      return response.data;
-    } catch (error) {
-      console.error('Error fetching tutor rating:', error);
-      throw error;
-    }
-  }
 };
 
 export default apiService;

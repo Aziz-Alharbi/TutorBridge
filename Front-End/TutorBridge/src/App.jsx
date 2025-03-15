@@ -9,10 +9,10 @@ import PaymentPage from './components/Subscription/Paymentpage';
 import Progress from './components/Progress/ProgressTracking';
 import SignIn from "./components/Login/SignIn";
 import Register from "./components/Login/Register";
-import History from "./components/History/TutorRating";
+import History from "./components/History/History"; // Updated import
 import Profile from "./components/Profile/Profile";
 import Search from "./components/Search/Search";
-import  MileStone from "./components/MileStone/BronzeCertificate"
+import MileStone from "./components/MileStone/BronzeCertificate"
 
 import TutorCalendar from './components/Booking/TutorCalendar';
 
@@ -30,8 +30,6 @@ const Layout = ({ children }) => {
 };
 
 function App() {
-
-
   return (
     <Router>
       <Layout>
@@ -48,7 +46,6 @@ function App() {
           <Route path="/register" element={<Register />} />
           <Route path="/MileStone" element={<MileStone />} />
           <Route path="/calendar/:tutorId" element={<TutorCalendar />} />
-
         </Routes>
       </Layout>
     </Router>

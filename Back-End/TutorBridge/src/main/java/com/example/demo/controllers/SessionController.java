@@ -1,6 +1,7 @@
 package com.example.demo.controllers;
 
 import com.example.demo.Session.Session;
+import com.example.demo.TutorRating.TutorRating;
 import com.example.demo.dto.SessionResponseDTO;
 import com.example.demo.models.Tutor;
 import com.example.demo.services.SessionService;
@@ -28,6 +29,9 @@ public class SessionController {
     private final TutorService tutorService;
     private final TutorRatingService tutorRatingService;
 
+    // Map to store tutor IDs and names
+    private final Map<Long, String> tutorNameMap;
+
     @Autowired
     public SessionController(
             SessionService sessionService,
@@ -36,17 +40,49 @@ public class SessionController {
         this.sessionService = sessionService;
         this.tutorService = tutorService;
         this.tutorRatingService = tutorRatingService;
+
+        // Initialize tutor name map
+        this.tutorNameMap = new HashMap<>();
+        tutorNameMap.put(1L, "Roger Marcus");
+        tutorNameMap.put(2L, "Emma Thompson");
+        tutorNameMap.put(3L, "Luka Don");
+        tutorNameMap.put(4L, "2025 test");
+        tutorNameMap.put(5L, "New Tutor");
+    }
+
+    // Helper method to create SessionResponseDTO
+    private SessionResponseDTO createSessionDTO(Session session) {
+        Optional<Tutor> tutor = tutorService.findTutorById(session.getTutorId());
+        boolean isRated = tutorRatingService.hasSessionBeenRated(session.getId());
+
+        // Get rating if session is rated
+        Integer rating = null;
+        if (isRated) {
+            Optional<TutorRating> ratingObj = tutorRatingService.findBySessionId(session.getId());
+            if (ratingObj.isPresent()) {
+                rating = ratingObj.get().getRating();
+            }
+        }
+
+        SessionResponseDTO dto = SessionResponseDTO.fromSession(session, tutor.orElse(null), isRated, rating);
+        setTutorNameInDTO(dto, session.getTutorId());
+        return dto;
+    }
+
+    // Helper method to set tutor name
+    private void setTutorNameInDTO(SessionResponseDTO dto, Long tutorId) {
+        if (tutorNameMap.containsKey(tutorId)) {
+            dto.setTutorName(tutorNameMap.get(tutorId));
+        } else {
+            dto.setTutorName("Tutor " + tutorId);
+        }
     }
 
     @GetMapping
     public ResponseEntity<List<SessionResponseDTO>> getAllSessions() {
         List<Session> sessions = sessionService.getAllSessions();
         List<SessionResponseDTO> sessionDTOs = sessions.stream()
-                .map(session -> {
-                    Optional<Tutor> tutor = tutorService.findTutorById(session.getTutorId());
-                    boolean isRated = tutorRatingService.hasSessionBeenRated(session.getId());
-                    return SessionResponseDTO.fromSession(session, tutor.orElse(null), isRated);
-                })
+                .map(this::createSessionDTO)
                 .collect(Collectors.toList());
         return ResponseEntity.ok(sessionDTOs);
     }
@@ -55,10 +91,7 @@ public class SessionController {
     public ResponseEntity<SessionResponseDTO> getSessionById(@PathVariable Long id) {
         Optional<Session> sessionOpt = sessionService.getSessionById(id);
         if (sessionOpt.isPresent()) {
-            Session session = sessionOpt.get();
-            Optional<Tutor> tutor = tutorService.findTutorById(session.getTutorId());
-            boolean isRated = tutorRatingService.hasSessionBeenRated(session.getId());
-            SessionResponseDTO dto = SessionResponseDTO.fromSession(session, tutor.orElse(null), isRated);
+            SessionResponseDTO dto = createSessionDTO(sessionOpt.get());
             return ResponseEntity.ok(dto);
         }
         return ResponseEntity.notFound().build();
@@ -68,11 +101,7 @@ public class SessionController {
     public ResponseEntity<List<SessionResponseDTO>> getSessionsByStudentId(@PathVariable Long studentId) {
         List<Session> sessions = sessionService.getSessionsByStudentId(studentId);
         List<SessionResponseDTO> sessionDTOs = sessions.stream()
-                .map(session -> {
-                    Optional<Tutor> tutor = tutorService.findTutorById(session.getTutorId());
-                    boolean isRated = tutorRatingService.hasSessionBeenRated(session.getId());
-                    return SessionResponseDTO.fromSession(session, tutor.orElse(null), isRated);
-                })
+                .map(this::createSessionDTO)
                 .collect(Collectors.toList());
         return ResponseEntity.ok(sessionDTOs);
     }
@@ -81,11 +110,7 @@ public class SessionController {
     public ResponseEntity<List<SessionResponseDTO>> getCompletedSessionsByStudentId(@PathVariable Long studentId) {
         List<Session> sessions = sessionService.getCompletedSessionsByStudentId(studentId);
         List<SessionResponseDTO> sessionDTOs = sessions.stream()
-                .map(session -> {
-                    Optional<Tutor> tutor = tutorService.findTutorById(session.getTutorId());
-                    boolean isRated = tutorRatingService.hasSessionBeenRated(session.getId());
-                    return SessionResponseDTO.fromSession(session, tutor.orElse(null), isRated);
-                })
+                .map(this::createSessionDTO)
                 .collect(Collectors.toList());
         return ResponseEntity.ok(sessionDTOs);
     }
@@ -96,65 +121,103 @@ public class SessionController {
             @RequestParam String status) {
         Session updatedSession = sessionService.updateSessionStatus(id, status);
         if (updatedSession != null) {
-            Optional<Tutor> tutor = tutorService.findTutorById(updatedSession.getTutorId());
-            boolean isRated = tutorRatingService.hasSessionBeenRated(updatedSession.getId());
-            SessionResponseDTO dto = SessionResponseDTO.fromSession(updatedSession, tutor.orElse(null), isRated);
+            SessionResponseDTO dto = createSessionDTO(updatedSession);
             return ResponseEntity.ok(dto);
         }
         return ResponseEntity.notFound().build();
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteSession(@PathVariable Long id) {
-        Optional<Session> sessionOpt = sessionService.getSessionById(id);
-        if (sessionOpt.isPresent()) {
-            sessionService.deleteSession(id);
-            return ResponseEntity.noContent().build();
-        }
-        return ResponseEntity.notFound().build();
-    }
-
-    // Utility endpoint to manually create test session data
-    @PostMapping("/test-data")
-    public ResponseEntity<?> createTestSessionData() {
+    // Enhanced endpoint to add a session
+    @PostMapping
+    public ResponseEntity<?> addSession(@RequestBody Map<String, Object> sessionData) {
         try {
-            // Create a few sample completed sessions for testing
-            Map<String, Object> result = new HashMap<>();
-            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+            Session newSession = new Session();
+            final Long tutorId;
 
-            // Sample session 1
-            Session session1 = new Session();
-            session1.setTutorId(1L); // Adjust to match existing tutor ID
-            session1.setStudentId(1L); // Adjust as needed
-            session1.setSessionDate(LocalDateTime.parse("2025-02-15 14:00", formatter));
-            session1.setDurationMinutes(90);
-            session1.setStatus("completed");
-            session1.setNotes("Session on algorithms and data structures");
-            Session saved1 = sessionService.saveSession(session1);
+            // Check if both tutorId and tutorName are provided
+            if (sessionData.containsKey("tutorId") && sessionData.containsKey("tutorName")) {
+                final Long providedId = Long.valueOf(sessionData.get("tutorId").toString());
+                final String providedName = sessionData.get("tutorName").toString();
 
-            // Sample session 2
-            Session session2 = new Session();
-            session2.setTutorId(2L); // Adjust to match existing tutor ID
-            session2.setStudentId(1L);
-            session2.setSessionDate(LocalDateTime.parse("2025-02-18 10:00", formatter));
-            session2.setDurationMinutes(90);
-            session2.setStatus("completed");
-            session2.setNotes("Calculus and linear algebra session");
-            Session saved2 = sessionService.saveSession(session2);
+                // Add or update the tutor mapping
+                tutorNameMap.put(providedId, providedName);
+                tutorId = providedId;
+                newSession.setTutorId(tutorId);
+            }
+            // Handle the case where only tutorName is provided
+            else if (sessionData.containsKey("tutorName")) {
+                final String providedName = sessionData.get("tutorName").toString();
 
-            // Sample session 3
-            Session session3 = new Session();
-            session3.setTutorId(3L); // Adjust to match existing tutor ID
-            session3.setStudentId(1L);
-            session3.setSessionDate(LocalDateTime.parse("2025-03-05 16:00", formatter));
-            session3.setDurationMinutes(90);
-            session3.setStatus("completed");
-            session3.setNotes("Organic chemistry review");
-            Session saved3 = sessionService.saveSession(session3);
+                // Find the tutor ID by name
+                Optional<Long> foundTutorId = tutorNameMap.entrySet().stream()
+                        .filter(entry -> entry.getValue().equalsIgnoreCase(providedName))
+                        .map(Map.Entry::getKey)
+                        .findFirst();
 
-            result.put("message", "Test session data created successfully");
-            result.put("sessions", List.of(saved1, saved2, saved3));
-            return ResponseEntity.ok(result);
+                if (foundTutorId.isPresent()) {
+                    tutorId = foundTutorId.get();
+                } else {
+                    // Generate a new ID for this tutor (max existing ID + 1)
+                    tutorId = tutorNameMap.keySet().stream()
+                            .max(Long::compareTo)
+                            .orElse(0L) + 1;
+                    // Add the new tutor to the map
+                    tutorNameMap.put(tutorId, providedName);
+                }
+                newSession.setTutorId(tutorId);
+            }
+            // Handle the case where only tutorId is provided
+            else if (sessionData.containsKey("tutorId")) {
+                tutorId = Long.valueOf(sessionData.get("tutorId").toString());
+                newSession.setTutorId(tutorId);
+            } else {
+                return ResponseEntity.badRequest().body(Map.of("error", "Either tutorId or tutorName is required"));
+            }
+
+            if (sessionData.containsKey("studentId")) {
+                newSession.setStudentId(Long.valueOf(sessionData.get("studentId").toString()));
+            } else {
+                return ResponseEntity.badRequest().body(Map.of("error", "studentId is required"));
+            }
+
+            if (sessionData.containsKey("sessionDate")) {
+                DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+                newSession.setSessionDate(LocalDateTime.parse(sessionData.get("sessionDate").toString(), formatter));
+            } else {
+                return ResponseEntity.badRequest().body(Map.of("error", "sessionDate is required"));
+            }
+
+            if (sessionData.containsKey("durationMinutes")) {
+                newSession.setDurationMinutes(Integer.valueOf(sessionData.get("durationMinutes").toString()));
+            } else {
+                return ResponseEntity.badRequest().body(Map.of("error", "durationMinutes is required"));
+            }
+
+            // Set optional fields
+            if (sessionData.containsKey("status")) {
+                newSession.setStatus(sessionData.get("status").toString());
+            } else {
+                newSession.setStatus("scheduled"); // Default value
+            }
+
+            if (sessionData.containsKey("notes")) {
+                newSession.setNotes(sessionData.get("notes").toString());
+            }
+
+            Session savedSession = sessionService.saveSession(newSession);
+
+            // Create a response with tutor name included
+            Map<String, Object> response = new HashMap<>();
+            response.put("id", savedSession.getId());
+            response.put("tutorId", savedSession.getTutorId());
+            response.put("tutorName", tutorNameMap.getOrDefault(savedSession.getTutorId(), "Tutor " + savedSession.getTutorId()));
+            response.put("studentId", savedSession.getStudentId());
+            response.put("sessionDate", savedSession.getSessionDate().toString());
+            response.put("durationMinutes", savedSession.getDurationMinutes());
+            response.put("status", savedSession.getStatus());
+            response.put("notes", savedSession.getNotes());
+
+            return ResponseEntity.status(HttpStatus.CREATED).body(response);
         } catch (Exception e) {
             return ResponseEntity
                     .status(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -162,8 +225,39 @@ public class SessionController {
         }
     }
 
-    @GetMapping("/test-data")
-    public ResponseEntity<?> getTestSessionData() {
-        return createTestSessionData();
+    // Method to add a new tutor to the name map
+    @PostMapping("/tutors")
+    public ResponseEntity<?> addTutor(@RequestBody Map<String, Object> tutorData) {
+        try {
+            if (!tutorData.containsKey("id") || !tutorData.containsKey("name")) {
+                return ResponseEntity.badRequest().body(Map.of("error", "Tutor id and name are required"));
+            }
+
+            Long id = Long.valueOf(tutorData.get("id").toString());
+            String name = tutorData.get("name").toString();
+
+            tutorNameMap.put(id, name);
+
+            return ResponseEntity.status(HttpStatus.CREATED).body(Map.of(
+                    "id", id,
+                    "name", name,
+                    "message", "Tutor added successfully"
+            ));
+        } catch (Exception e) {
+            return ResponseEntity
+                    .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("error", e.getMessage()));
+        }
+    }
+
+    // Method to get all tutors
+    @GetMapping("/tutors")
+    public ResponseEntity<Map<String, String>> getAllTutors() {
+        Map<String, String> tutors = tutorNameMap.entrySet().stream()
+                .collect(Collectors.toMap(
+                        entry -> entry.getKey().toString(),
+                        Map.Entry::getValue
+                ));
+        return ResponseEntity.ok(tutors);
     }
 }

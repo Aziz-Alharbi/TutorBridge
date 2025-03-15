@@ -18,8 +18,8 @@ const TabsList = ({ children, className = '' }) => {
 
 const TabsTrigger = ({ children, value, active, onClick, className = '' }) => {
   return (
-    <button 
-      className={`tabs-trigger ${active ? 'active' : ''} ${className}`} 
+    <button
+      className={`tabs-trigger ${active ? 'active' : ''} ${className}`}
       onClick={() => onClick(value)}
     >
       {children}

@@ -1,24 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import './TutorRating.css';
+import './StudentDashboard.css';
+import apiService from '../../Services/apiService';
+import { Tabs, TabsList, TabsTrigger } from "./tabs";
 
-// Simple Tabs Implementation
-const Tabs = ({ children, value, onValueChange, className = '' }) => {
-  return <div className={`tabs-container ${className}`}>{children}</div>;
-};
-
-const TabsList = ({ children, className = '' }) => {
-  return <div className={`tabs-list ${className}`}>{children}</div>;
-};
-
-const TabsTrigger = ({ children, value, className = '', onClick }) => {
-  return (
-    <button className={`tabs-trigger ${className}`} onClick={() => onClick(value)}>
-      {children}
-    </button>
-  );
-};
-
-const StudentProfile = () => {
+const StudentDashboard = () => {
   const [selectedProfile, setSelectedProfile] = useState(null);
   const [isRatingModalOpen, setIsRatingModalOpen] = useState(false);
   const [sessions, setSessions] = useState([]);
@@ -90,33 +75,25 @@ const StudentProfile = () => {
       try {
         setLoading(true);
         
-        // Use mock data since API is not connected yet
-        setTimeout(() => {
-          setSessions(mockSessions);
-          setLoading(false);
-        }, 1000); // Simulate loading delay
-        
-        // When your API is ready, uncomment this code:
-        /*
         try {
-          const apiService = await import('../../services/apiService').then(module => module.default);
           const data = await apiService.getSessionHistory();
           
           // Transform the API data to match our component structure
           const formattedSessions = data.map(session => ({
-            id: session.sessionId,
+            id: session.id,
             tutorId: session.tutorId,
-            tutorName: session.tutorName,
-            email: `${session.tutorName.toLowerCase().replace(' ', '')}@tutorbridge.ac.uk`,
-            subject: session.topic || 'General Session',
+            tutorName: session.tutorName || `Tutor ${session.tutorId}`, // Fallback if name not provided
+            email: session.tutorEmail || `tutor${session.tutorId}@tutorbridge.ac.uk`,
+            subject: session.subject || session.notes || 'General Session',
             rating: session.rating || 0,
-            description: 'Session with ' + session.tutorName,
+            description: session.notes || 'Session details not available',
             sessionDate: new Date(session.sessionDate).toISOString().split('T')[0],
             sessionTime: formatSessionTime(session.sessionDate, session.durationMinutes),
             duration: `${session.durationMinutes / 60} hours`,
-            topics: session.topic ? [session.topic] : ['General Topics'],
-            status: session.status,
-            hasRating: session.hasRating
+            topics: session.subject ? [session.subject] : ['General Topics'],
+            status: session.status || 'COMPLETED',
+            hasRating: session.isRated || false,
+            feedback: session.feedback || ''
           }));
           
           setSessions(formattedSessions);
@@ -124,7 +101,6 @@ const StudentProfile = () => {
           console.error("API call failed, using mock data", apiError);
           setSessions(mockSessions);
         }
-        */
         
       } catch (err) {
         setError('Failed to load session history. Please try again later.');
@@ -180,7 +156,10 @@ const StudentProfile = () => {
 
   const handleRating = async (sessionId, rating, feedback) => {
     try {
-      // For now, just update the state locally since API isn't connected
+      // Submit rating to the API
+      await apiService.submitRating(sessionId, rating, feedback);
+      
+      // Update local state to reflect the change
       setSessions(prevSessions =>
         prevSessions.map(session =>
           session.id === sessionId
@@ -188,25 +167,6 @@ const StudentProfile = () => {
             : session
         )
       );
-      
-      // When API is ready, uncomment this:
-      /*
-      const apiService = await import('../../services/apiService').then(module => module.default);
-      const response = await apiService.submitRating(sessionId, rating, feedback);
-      
-      if (response.success) {
-        setSessions(prevSessions =>
-          prevSessions.map(session =>
-            session.id === sessionId
-              ? { ...session, rating, feedback, hasRating: true }
-              : session
-          )
-        );
-      } else {
-        alert(`Rating submission failed: ${response.message}`);
-        return;
-      }
-      */
       
       handleCloseRatingModal();
       handleBackToList();
@@ -220,7 +180,7 @@ const StudentProfile = () => {
   const filteredSessions = sessions.filter(session => {
     if (activeTab === "all") return true;
     if (activeTab === "rated") return session.hasRating;
-    if (activeTab === "unrated") return !session.hasRating && session.status === "COMPLETED";
+    if (activeTab === "unrated") return !session.hasRating && session.status === "completed";
     return true;
   });
 
@@ -233,13 +193,13 @@ const StudentProfile = () => {
   }
 
   return (
-    <div className="student-profile-container">
+    <div className="dashboard-container">
       {selectedProfile ? (
         <>
           <div className="back-button" onClick={handleBackToList}>
             ← Back
           </div>
-          <div className="history-header">History</div>
+          <div className="dashboard-header">Session Details</div>
           <ProfileDetailView
             profile={selectedProfile}
             onOpenRating={handleOpenRatingModal}
@@ -248,18 +208,31 @@ const StudentProfile = () => {
         </>
       ) : (
         <>
-          <h2 className="tutor-profiles-title">Session History</h2>
+          <h2 className="dashboard-title">Student Dashboard</h2>
           
-          <Tabs
-            defaultValue="all"
-            value={activeTab}
-            onValueChange={setActiveTab}
-            className="history-tabs"
-          >
-            <TabsList className="history-tabs-list">
-              <TabsTrigger value="all" onClick={setActiveTab}>All Sessions</TabsTrigger>
-              <TabsTrigger value="rated" onClick={setActiveTab}>Rated</TabsTrigger>
-              <TabsTrigger value="unrated" onClick={setActiveTab}>Need Rating</TabsTrigger>
+          <Tabs className="dashboard-tabs">
+            <TabsList className="dashboard-tabs-list">
+              <TabsTrigger 
+                value="all" 
+                active={activeTab === "all"} 
+                onClick={setActiveTab}
+              >
+                All Sessions
+              </TabsTrigger>
+              <TabsTrigger 
+                value="rated" 
+                active={activeTab === "rated"} 
+                onClick={setActiveTab}
+              >
+                Rated
+              </TabsTrigger>
+              <TabsTrigger 
+                value="unrated" 
+                active={activeTab === "unrated"} 
+                onClick={setActiveTab}
+              >
+                Need Rating
+              </TabsTrigger>
             </TabsList>
           </Tabs>
           
@@ -282,32 +255,32 @@ const StudentProfile = () => {
 };
 
 const SessionListView = ({ sessions, onSelectProfile, getSubjectIcon }) => (
-  <div className="profile-list-container">
+  <div className="session-list-container">
     {sessions.length === 0 ? (
       <div className="no-sessions-message">No sessions found.</div>
     ) : (
       sessions.map(session => (
         <div
           key={session.id}
-          className="profile-card"
+          className="session-card"
           onClick={() => onSelectProfile(session)}
         >
-          <div className="profile-header">
-            <div className="profile-year">Session: {session.subject}</div>
-            <div className="profile-rating">
+          <div className="session-header">
+            <div className="session-subject">Session: {session.subject}</div>
+            <div className="session-rating">
               {session.hasRating ? `★ ${session.rating}` : 'Not rated'}
             </div>
           </div>
-          <div className="profile-content">
-            <div className="profile-icon subject-icon">
+          <div className="session-content">
+            <div className="session-icon subject-icon">
               {getSubjectIcon(session.subject)}
             </div>
-            <div className="profile-details">
+            <div className="session-details">
               <h3>{session.tutorName}</h3>
               <p>{session.sessionDate} <span className="view-more">view details</span></p>
             </div>
           </div>
-          <button className="contact-button">
+          <button className="action-button">
             {session.hasRating ? 'View Details' : 'Rate Session'}
           </button>
         </div>
@@ -320,7 +293,7 @@ const ProfileDetailView = ({ profile, onOpenRating, hasRating }) => {
   return (
     <div className="profile-detail-container">
       <div className="profile-detail-header">
-        <div className="profile-detail-year">Subject: {profile.subject}</div>
+        <div className="profile-detail-subject">Subject: {profile.subject}</div>
         <div className="profile-detail-rating">
           {profile.hasRating ? `★ ${profile.rating}` : 'Not rated'}
         </div>
@@ -332,15 +305,15 @@ const ProfileDetailView = ({ profile, onOpenRating, hasRating }) => {
           <p>{profile.email}</p>
         </div>
         <div className="profile-detail-actions">
-          {!hasRating && profile.status === "COMPLETED" && (
+          {!hasRating && profile.status === "completed" && (
             <button className="rate-button" onClick={onOpenRating}>Rate</button>
           )}
           <button className="contact-button">Contact</button>
         </div>
       </div>
       
-      <div className="history-items">
-        <div className="history-item session-details-item">
+      <div className="session-items">
+        <div className="session-item session-details-item">
           <h3 className="session-details-title">Session Details</h3>
           <div className="session-details-content">
             <p><strong>Date:</strong> {profile.sessionDate}</p>
@@ -431,4 +404,4 @@ const RatingModal = ({ profile, onClose, onRate }) => {
   );
 };
 
-export default StudentProfile;
+export default StudentDashboard;

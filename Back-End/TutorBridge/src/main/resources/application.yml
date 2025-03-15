@@ -19,11 +19,11 @@ spring:
 
   jpa:
     open-in-view: false
-    database-platform: org.hibernate.dialect.PostgreSQLInnoDBDialect
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
     generate-ddl: true
     show-sql: false
     hibernate:
-      ddl-auto: create-drop
+      ddl-auto: update
     properties:
       hibernate:
         globally_quoted_identifiers: true
@@ -43,8 +43,18 @@ spring:
 server:
   port: ${CONTAINER_PORT:8080}
   error:
+    path: /user/error
     whitelabel:
-      enabled: true
+      enabled: false
 
+#Database
+
+
+
+
+
+
+
+#Server
 
 
