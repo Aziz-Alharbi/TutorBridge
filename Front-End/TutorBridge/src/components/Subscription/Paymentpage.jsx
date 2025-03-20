@@ -1,27 +1,26 @@
 import { useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import "./Paymentstyle.css";
+import "./Paymentstyle.css"; 
 
 const PaymentPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
   
-  // Retrieve selected plan from previous page
-  const selectedPlan = location.state?.selectedPlan || null;
-
-  const [formData, setFormData] = useState({
+  const optedPlan = location.state?.optedPlan || null;
+  
+  const [inputInfo, setinputInfo] = useState({
     firstName: "",
     lastName: "",
     cardNumber: "",
     expiryDate: "",
     cvv: "",
   });
-
+  
   const [errors, setErrors] = useState({});
 
-  const handleChange = (e) => {
+  const inputChange = (e) => {
     const { name, value } = e.target;
-    setFormData((prev) => ({
+    setinputInfo((prev) => ({
       ...prev,
       [name]: value,
     }));
@@ -35,38 +34,25 @@ const PaymentPage = () => {
 
   const validateForm = () => {
     let newErrors = {};
-
-    if (!validateFirstName(formData.firstName)) {
-      newErrors.firstName = "Incorrect entry, please enter a valid first name.";
-    }
-    if (!validateLastName(formData.lastName)) {
-      newErrors.lastName = "Incorrect entry, please enter a valid last name.";
-    }
-    if (!validateCardNumber(formData.cardNumber)) {
-      newErrors.cardNumber = "Card number must be exactly 16 digits. No spaces between digits";
-    }
-    if (!validateExpiryDate(formData.expiryDate)) {
-      newErrors.expiryDate = "Invalid expiry date format (MM/YY).";
-    }
-    if (!validateCVV(formData.cvv)) {
-      newErrors.cvv = "CVV must be exactly 3 digits.";
-    }
+    if (!validateFirstName(inputInfo.firstName)) newErrors.firstName = "Enter a valid first name.";
+    if (!validateLastName(inputInfo.lastName)) newErrors.lastName = "Enter a valid  last-name.";
+    if (!validateCardNumber(inputInfo.cardNumber)) newErrors.cardNumber = "Card number must be 16 digits (NO SPACES).";
+    if (!validateExpiryDate(inputInfo.expiryDate)) newErrors.expiryDate = "Enter a valid expiry date (MM/YY).";
+    if (!validateCVV(inputInfo.cvv)) newErrors.cvv = "CVV must be 3 digits.";
 
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
       return false;
     }
-
     setErrors({});
     return true;
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-
     if (validateForm()) {
-      alert(`Payment of $${selectedPlan.price} Successful!`);
-      navigate("/return");
+      alert(`Payment of $${optedPlan.price} Successful!`);
+      navigate("/subscriptions");
     }
   };
 
@@ -76,10 +62,9 @@ const PaymentPage = () => {
         <div className="card-container">
           <h2 className="form-title">Payment Details</h2>
 
-          {/* Display Selected Plan */}
-          {selectedPlan && (
+          {optedPlan && (
             <p className="selected-plan">
-              You selected: <strong>{selectedPlan.label} - ${selectedPlan.price}</strong>
+              You selected: <strong>{optedPlan.label} - ${optedPlan.price}</strong>
             </p>
           )}
 
@@ -90,9 +75,8 @@ const PaymentPage = () => {
                 name="firstName"
                 placeholder="Enter First Name"
                 className="input-field"
-                value={formData.firstName}
-                onChange={handleChange}
-                required
+                value={inputInfo.firstName}
+                onChange={inputChange}
               />
               {errors.firstName && <p className="error">{errors.firstName}</p>}
             </div>
@@ -103,9 +87,8 @@ const PaymentPage = () => {
                 name="lastName"
                 placeholder="Enter Last Name"
                 className="input-field"
-                value={formData.lastName}
-                onChange={handleChange}
-                required
+                value={inputInfo.lastName}
+                onChange={inputChange}
               />
               {errors.lastName && <p className="error">{errors.lastName}</p>}
             </div>
@@ -116,9 +99,8 @@ const PaymentPage = () => {
                 name="cardNumber"
                 placeholder="Enter Card Number"
                 className="input-field"
-                value={formData.cardNumber}
-                onChange={handleChange}
-                required
+                value={inputInfo.cardNumber}
+                onChange={inputChange}
               />
               {errors.cardNumber && <p className="error">{errors.cardNumber}</p>}
             </div>
@@ -129,9 +111,8 @@ const PaymentPage = () => {
                 name="expiryDate"
                 placeholder="MM/YY"
                 className="input-field"
-                value={formData.expiryDate}
-                onChange={handleChange}
-                required
+                value={inputInfo.expiryDate}
+                onChange={inputChange}
               />
               {errors.expiryDate && <p className="error">{errors.expiryDate}</p>}
             </div>
@@ -142,9 +123,8 @@ const PaymentPage = () => {
                 name="cvv"
                 placeholder="CVV"
                 className="input-field"
-                value={formData.cvv}
-                onChange={handleChange}
-                required
+                value={inputInfo.cvv}
+                onChange={inputChange}
               />
               {errors.cvv && <p className="error">{errors.cvv}</p>}
             </div>
@@ -160,4 +140,3 @@ const PaymentPage = () => {
 };
 
 export default PaymentPage;
-
