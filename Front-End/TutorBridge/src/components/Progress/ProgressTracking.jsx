@@ -1,11 +1,45 @@
-import React, { useEffect, useState, useRef } from 'react';
-import Chart from 'chart.js/auto';
+import React, { useEffect, useState } from 'react';
 import UserRoleSwitcher from "../Search/UserRoleSwitcher";
 import './Progress.css';
 
-// Extended student data with grades as letter grades
+// Import all components from the same directory
+import ProgressOverview from "./ProgressOverview";
+import GradesCard from "./GradesCard";
+import ModuleSelection from "./ModuleSelection";
+import GoalsNeeds from "./GoalsNeeds";
+import TutorDashboard from "./TutorDashboard";
+import StudentProgress from "./StudentProgress";
+import StudentNeeds from "./StudentNeeds";
+import StudentTracker from "./StudentTracker";
+import GradeForm, { letterGradeToNumeric } from "./GradeForm";
+
+// Tutor data - each tutor has their dedicated students
+const tutorsData = {
+  "Dr. Smith": {
+    id: 1,
+    name: "Dr. Smith",
+    department: "Computer Science",
+    students: ["Alice", "Bob"] // Dr. Smith's students
+  },
+  "Dr. Maneesh": {
+    id: 2,
+    name: "Dr. Maneesh",
+    department: "Mathematics",
+    students: ["Charlie"] // Dr. Maneesh's student 
+  },
+  "Prof. Johnson": {
+    id: 3,
+    name: "Prof. Johnson",
+    department: "Engineering",
+    students: ["Dave"] // Prof. Johnson's student
+  }
+};
+
+// Student data with their assigned tutors
 const studentsData = {
   Alice: {
+    name: "Alice",
+    tutor: "Dr. Smith", // Each student has exactly one tutor
     progress: [70, 30],
     grades: [80, 85, 75],
     letterGrades: {
@@ -27,6 +61,8 @@ const studentsData = {
     ]
   },
   Bob: {
+    name: "Bob",
+    tutor: "Dr. Smith", // Each student has exactly one tutor
     progress: [60, 40],
     grades: [55, 60, 65],
     letterGrades: {
@@ -48,6 +84,8 @@ const studentsData = {
     ]
   },
   Charlie: {
+    name: "Charlie",
+    tutor: "Dr. Maneesh", // Each student has exactly one tutor
     progress: [50, 50],
     grades: [45, 55, 60],
     letterGrades: {},
@@ -64,6 +102,25 @@ const studentsData = {
       { name: "Module 3", progress: 30, description: "Advanced Topics" }
     ]
   },
+  Dave: {
+    name: "Dave",
+    tutor: "Prof. Johnson", // Each student has exactly one tutor
+    progress: [65, 35],
+    grades: [70, 65, 75],
+    letterGrades: {},
+    gradesSubmitted: false,
+    modules: [30, 35, 35],
+    needs: [25, 25, 25, 25],
+    tracker: [3, 3, 4],
+    goalSelections: [],
+    needSelections: [],
+    selectionSubmitted: false,
+    moduleDetails: [
+      { name: "Module 1", progress: 75, description: "Introduction to the Subject" },
+      { name: "Module 2", progress: 60, description: "Core Concepts" },
+      { name: "Module 3", progress: 50, description: "Advanced Topics" }
+    ]
+  }
 };
 
 // Reset all students' gradesSubmitted to false to test placeholder
@@ -71,42 +128,18 @@ Object.keys(studentsData).forEach(student => {
   studentsData[student].gradesSubmitted = false;
 });
 
-// Goals and needs options
-const goalsOptions = [
-  "Excel in Specific Courses",
-  "Thesis or Dissertation Support",
-  "Research Skills",
-  "Prepare for Graduate Exams",
-  "Acquire Practical Skills",
-  "Networking and Career Advice"
-];
-
-const needsOptions = [
-  "Advanced Understanding",
-  "Project Assistance",
-  "Flexible and Responsive Scheduling",
-  "Specialization",
-  "Critical Thinking and Analysis",
-  "Mentorship"
-];
-
-// Mapping letter grades to numeric values for chart display
-const letterGradeToNumeric = {
-  "A*": 97, "A+": 93, "A": 90, "A-": 87,
-  "B+": 83, "B": 80, "B-": 77,
-  "C+": 73, "C": 70, "C-": 67,
-  "D+": 63, "D": 60, "D-": 57,
-  "E+": 53, "E": 50, "E-": 47,
-  "F": 40
-};
-
-const allGrades = ["A*", "A+", "A", "A-", "B+", "B", "B-", "C+", "C", "C-", "D+", "D", "D-", "E+", "E", "E-", "F"];
-
 function ProgressTracking() {
   const [userRole, setUserRole] = useState(localStorage.getItem("userRole") || "student");
   const [selectedStudent, setSelectedStudent] = useState("Alice");
+  const [selectedTutor, setSelectedTutor] = useState("Dr. Smith");
+  const [tutorStudents, setTutorStudents] = useState([]);
   const [studentData, setStudentData] = useState(studentsData["Alice"]);
   const [selectedModules, setSelectedModules] = useState([]);
+  const [modulesList, setModulesList] = useState([]);
+  const [modulesWithIds, setModulesWithIds] = useState([]);
+  const [isModulesLoading, setIsModulesLoading] = useState(true);
+  const [modulesError, setModulesError] = useState(null);
+  const [savedModules, setSavedModules] = useState([]);
   
   // State for goals and needs selections
   const [selectedGoals, setSelectedGoals] = useState([]);
@@ -124,127 +157,258 @@ function ProgressTracking() {
     "Module 3": ""
   });
   
-  // State for tutor dashboard
-  const [showDashboardDetails, setShowDashboardDetails] = useState(false);
+  // State for tutor notification
   const [showTutorNotification, setShowTutorNotification] = useState(false);
   const [tutorNotification, setTutorNotification] = useState("");
-  
-  // New states for enhanced progress overview
-  const [showProgressDetails, setShowProgressDetails] = useState(false);
-  const [selectedProgressModule, setSelectedProgressModule] = useState(null);
-  const [progressViewMode, setProgressViewMode] = useState('individual');
-  const [progressFilterCriteria, setProgressFilterCriteria] = useState('all');
-  const progressChartRef = useRef(null);
 
-  const handleModuleSelection = (event) => {
-    const selectedModule = event.target.value;
-    if (selectedModule === "") return;
+  // Handle role change
+  const handleRoleChange = (newRole) => {
+    setUserRole(newRole);
+    localStorage.setItem("userRole", newRole);
     
-    if (selectedModules.includes(selectedModule)) {
-      setSelectedModules((prevModules) =>
-        prevModules.filter((module) => module !== selectedModule)
-      );
-    } else if (selectedModules.length < 3) {
-      setSelectedModules((prevModules) => [...prevModules, selectedModule]);
-    } else {
-      showTemporaryMessage("You can only select up to 3 modules.");
-    }
-  };
-  
-  const validateModules = () => {
-    if (selectedModules.length < 3) {
-      showTemporaryMessage("Please enter all of the modules");
-      return false;
-    }
-    return true;
-  };
-  
-  // Goals selection handler
-  const handleGoalSelection = (event) => {
-    const selectedGoal = event.target.value;
-    if (selectedGoal === "") return;
-    
-    if (selectedGoals.includes(selectedGoal)) {
-      // Remove if already selected
-      setSelectedGoals(prev => prev.filter(goal => goal !== selectedGoal));
-    } else if (selectedGoals.length < 2) {
-      // Add if less than 2 are selected
-      setSelectedGoals(prev => [...prev, selectedGoal]);
-    } else {
-      // Show error message if already 2 selected
-      showTemporaryMessage("You can only pick 2 goals and 2 needs.");
-    }
-  };
-  
-  // Needs selection handler
-  const handleNeedSelection = (event) => {
-    const selectedNeed = event.target.value;
-    if (selectedNeed === "") return;
-    
-    if (selectedNeeds.includes(selectedNeed)) {
-      // Remove if already selected
-      setSelectedNeeds(prev => prev.filter(need => need !== selectedNeed));
-    } else if (selectedNeeds.length < 2) {
-      // Add if less than 2 are selected
-      setSelectedNeeds(prev => [...prev, selectedNeed]);
-    } else {
-      // Show error message if already 2 selected
-      showTemporaryMessage("You can only pick 2 goals and 2 needs.");
-    }
-  };
-  
-  // Submit goals and needs
-  const handleSubmitGoalsNeeds = () => {
-    if (selectedGoals.length === 0 || selectedNeeds.length === 0) {
-      showTemporaryMessage("Please fill in the chart.");
-      return;
-    }
-    
-    // Update student data
-    studentsData[selectedStudent].goalSelections = [...selectedGoals];
-    studentsData[selectedStudent].needSelections = [...selectedNeeds];
-    studentsData[selectedStudent].selectionSubmitted = true;
-    
-    // Update chart data
-    const newNeedsLabels = [...selectedGoals, ...selectedNeeds];
-    const newNeedsData = Array(newNeedsLabels.length).fill(100 / newNeedsLabels.length);
-    
-    setNeedsChartLabels(newNeedsLabels);
-    setNeedsChartData(newNeedsData);
-    
-    // Update student data state
-    setStudentData({
-      ...studentData,
-      goalSelections: [...selectedGoals],
-      needSelections: [...selectedNeeds],
-      selectionSubmitted: true,
-      needs: newNeedsData
-    });
-    
-    // Show confirmation message
-    showTemporaryMessage("Thank you! Your selections have been sent to your tutor.");
-    
-    // Show notification on tutor dashboard if in tutor mode
-    if (userRole === "tutor") {
-      setTutorNotification(`${selectedStudent} has updated their goals and needs.`);
-      setShowTutorNotification(true);
+    if (newRole === "tutor") {
+      // If switching to tutor, load the previously selected tutor or default
+      const storedTutor = localStorage.getItem("selectedTutor") || "Dr. Smith";
+      setSelectedTutor(storedTutor);
       
-      // Hide notification after 5 seconds
-      setTimeout(() => {
-        setShowTutorNotification(false);
-      }, 5000);
+      // Get this tutor's students
+      const students = tutorsData[storedTutor]?.students || [];
+      setTutorStudents(students);
+      
+      // Select the first student of this tutor
+      if (students.length > 0) {
+        setSelectedStudent(students[0]);
+      }
+    } else {
+      // If switching to student, load the previously selected student or default
+      const storedStudent = localStorage.getItem("selectedStudent") || "Alice";
+      setSelectedStudent(storedStudent);
     }
   };
+  
+  // Handle tutor change
+  useEffect(() => {
+    if (userRole === "tutor") {
+      // Get students assigned to this tutor
+      const students = tutorsData[selectedTutor]?.students || [];
+      setTutorStudents(students);
+      
+      // If no students or current selection isn't in list, select first student
+      if (students.length > 0 && (!selectedStudent || !students.includes(selectedStudent))) {
+        setSelectedStudent(students[0]);
+      }
+      
+      // Store selected tutor
+      localStorage.setItem("selectedTutor", selectedTutor);
+    }
+  }, [selectedTutor, userRole]);
 
-  // Handle submit in module selection card
-  const handleModuleSubmit = () => {
-    if (!validateModules()) {
-      return;
-    }
+  // Initialize component on first load
+  useEffect(() => {
+    // Get stored role
+    const storedRole = localStorage.getItem("userRole") || "student";
+    setUserRole(storedRole);
     
-    // Update student data or perform other actions
-    showTemporaryMessage("Modules selection saved!");
-  };
+    if (storedRole === "student") {
+      // For student role, load stored student selection
+      const storedStudent = localStorage.getItem("selectedStudent") || "Alice";
+      setSelectedStudent(storedStudent);
+    } else {
+      // For tutor role, load stored tutor and their students
+      const storedTutor = localStorage.getItem("selectedTutor") || "Dr. Smith";
+      setSelectedTutor(storedTutor);
+      
+      const students = tutorsData[storedTutor]?.students || [];
+      setTutorStudents(students);
+      
+      // Select stored student or first student of this tutor
+      const storedStudent = localStorage.getItem("selectedStudent");
+      if (storedStudent && students.includes(storedStudent)) {
+        setSelectedStudent(storedStudent);
+      } else if (students.length > 0) {
+        setSelectedStudent(students[0]);
+      }
+    }
+  }, []);
+  
+  // Save selected student when it changes
+  useEffect(() => {
+    if (selectedStudent) {
+      localStorage.setItem("selectedStudent", selectedStudent);
+    }
+  }, [selectedStudent]);
+  
+  // Update the studentData when selectedStudent changes
+  useEffect(() => {
+    if (selectedStudent && studentsData[selectedStudent]) {
+      // Get the tutor for this student in student view
+      if (userRole === "student") {
+        const studentTutor = studentsData[selectedStudent].tutor;
+        if (studentTutor) {
+          setSelectedTutor(studentTutor);
+        }
+      }
+      
+      // Update student data
+      const updatedStudentData = {
+        ...studentsData[selectedStudent]
+      };
+      setStudentData(updatedStudentData);
+      
+      // Update module grades based on selected student's data
+      if (studentsData[selectedStudent].letterGrades) {
+        // Create an object with the selected modules as keys
+        const newModuleGrades = {};
+        
+        // First, try to use previously saved grades if they exist
+        if (selectedModules && selectedModules.length > 0) {
+          selectedModules.forEach(module => {
+            newModuleGrades[module] = studentsData[selectedStudent].letterGrades[module] || "";
+          });
+        } else {
+          // Fallback to default modules
+          newModuleGrades["Module 1"] = studentsData[selectedStudent].letterGrades["Module 1"] || "";
+          newModuleGrades["Module 2"] = studentsData[selectedStudent].letterGrades["Module 2"] || "";
+          newModuleGrades["Module 3"] = studentsData[selectedStudent].letterGrades["Module 3"] || "";
+        }
+        
+        setModuleGrades(newModuleGrades);
+      } else {
+        // Initialize empty grades for all selected modules
+        const newModuleGrades = {};
+        
+        if (selectedModules && selectedModules.length > 0) {
+          selectedModules.forEach(module => {
+            newModuleGrades[module] = "";
+          });
+        } else {
+          newModuleGrades["Module 1"] = "";
+          newModuleGrades["Module 2"] = "";
+          newModuleGrades["Module 3"] = "";
+        }
+        
+        setModuleGrades(newModuleGrades);
+      }
+      
+      // Update goals and needs selections
+      setSelectedGoals(studentsData[selectedStudent].goalSelections || []);
+      setSelectedNeeds(studentsData[selectedStudent].needSelections || []);
+      
+      // Update chart data
+      if (studentsData[selectedStudent].selectionSubmitted) {
+        const newLabels = [
+          ...(studentsData[selectedStudent].goalSelections || []),
+          ...(studentsData[selectedStudent].needSelections || [])
+        ];
+        const newData = Array(newLabels.length).fill(100 / newLabels.length);
+        setNeedsChartLabels(newLabels);
+        setNeedsChartData(newData);
+      } else {
+        setNeedsChartLabels(['Algorithms', 'Usability', 'Development', 'Other']);
+        setNeedsChartData(studentsData[selectedStudent].needs);
+      }
+    }
+  }, [selectedStudent, selectedModules, userRole]);
+  
+  // Fetch modules from the API
+  useEffect(() => {
+    const fetchModules = async () => {
+      try {
+        setIsModulesLoading(true);
+        const response = await fetch('http://localhost:8080/api/modules');
+        
+        if (!response.ok) {
+          throw new Error(`API request failed with status ${response.status}`);
+        }
+        
+        const data = await response.json();
+        
+        if (Array.isArray(data)) {
+          // Store full module objects with IDs
+          setModulesWithIds(data);
+          
+          // Extract module names for the dropdown
+          const moduleNames = data.map(module => module.name);
+          setModulesList(moduleNames);
+          setModulesError(null);
+        } else {
+          console.error('Unexpected API response format:', data);
+          setModulesError('Received invalid data format from server');
+          // Fallback to hard-coded modules if available
+          setModulesList([
+            "Advanced Clinical Practice", "Aerospace Engineering", "Anthropology",
+            "Art Psychotherapy", "Arts and Health", "Biomedical Sciences",
+            "Business School", "Chemical Engineering", "Civil Engineering"
+          ]);
+        }
+      } catch (err) {
+        console.error('Error fetching modules:', err);
+        setModulesError('Failed to load modules from server');
+        // Fallback to hard-coded modules
+        setModulesList([
+          "Advanced Clinical Practice", "Aerospace Engineering", "Anthropology",
+          "Art Psychotherapy", "Arts and Health", "Biomedical Sciences",
+          "Business School", "Chemical Engineering", "Civil Engineering"
+        ]);
+      } finally {
+        setIsModulesLoading(false);
+      }
+    };
+
+    fetchModules();
+  }, []);
+  
+  // Fetch saved modules for the selected student
+  useEffect(() => {
+    const fetchSavedModules = async () => {
+      try {
+        // Map student names to IDs
+        const studentIdMap = {
+          "Alice": 1,
+          "Bob": 2,
+          "Charlie": 3,
+          "Dave": 4
+        };
+        const studentId = studentIdMap[selectedStudent];
+        
+        if (!studentId) {
+          console.error('Student ID not found for:', selectedStudent);
+          return;
+        }
+        
+        const response = await fetch(`http://localhost:8080/api/students/${studentId}/modules`);
+        
+        if (!response.ok) {
+          throw new Error(`API request failed with status ${response.status}`);
+        }
+        
+        const data = await response.json();
+        setSavedModules(data);
+        
+        // Update selected modules based on saved data
+        if (Array.isArray(data) && modulesWithIds.length > 0) {
+          const moduleNames = data.map(sm => {
+            const module = sm.module;
+            return module.name;
+          }).filter(Boolean);
+          
+          setSelectedModules(moduleNames);
+          
+          // Also update studentData to include these selected modules
+          setStudentData(prevData => ({
+            ...prevData,
+            selectedModules: moduleNames
+          }));
+        }
+      } catch (err) {
+        console.error('Error fetching saved modules:', err);
+      }
+    };
+    
+    if (modulesWithIds.length > 0 && selectedStudent) {
+      fetchSavedModules();
+    }
+  }, [selectedStudent, modulesWithIds]);
   
   // Display temporary message
   const showTemporaryMessage = (msg) => {
@@ -255,260 +419,366 @@ function ProgressTracking() {
     }, 3000);
   };
   
-  // Update student data when selected student changes
+  // Update goals and needs in ProgressOverview when they change
   useEffect(() => {
-    setStudentData(studentsData[selectedStudent]);
-    // Update module grades based on selected student's data
-    if (studentsData[selectedStudent].letterGrades) {
-      setModuleGrades({
-        "Module 1": studentsData[selectedStudent].letterGrades["Module 1"] || "",
-        "Module 2": studentsData[selectedStudent].letterGrades["Module 2"] || "",
-        "Module 3": studentsData[selectedStudent].letterGrades["Module 3"] || ""
-      });
-    } else {
-      setModuleGrades({
-        "Module 1": "",
-        "Module 2": "",
-        "Module 3": ""
-      });
-    }
-    
-    // Update goals and needs selections
-    setSelectedGoals(studentsData[selectedStudent].goalSelections || []);
-    setSelectedNeeds(studentsData[selectedStudent].needSelections || []);
-    
-    // Update chart data
-    if (studentsData[selectedStudent].selectionSubmitted) {
-      const newLabels = [
-        ...(studentsData[selectedStudent].goalSelections || []),
-        ...(studentsData[selectedStudent].needSelections || [])
-      ];
-      const newData = Array(newLabels.length).fill(100 / newLabels.length);
+    if (studentData.selectionSubmitted) {
+      const newLabels = [...selectedGoals, ...selectedNeeds];
+      const newData = newLabels.length === 0 ? [] : Array(newLabels.length).fill(100 / newLabels.length);
       setNeedsChartLabels(newLabels);
       setNeedsChartData(newData);
-    } else {
-      setNeedsChartLabels(['Algorithms', 'Usability', 'Development', 'Other']);
-      setNeedsChartData(studentsData[selectedStudent].needs);
     }
-
-    // Reset progress details state
-    setShowProgressDetails(false);
-    setSelectedProgressModule(null);
-    
-    // Reset selected modules
-    setSelectedModules([]);
-  }, [selectedStudent]);
+  }, [selectedGoals, selectedNeeds, studentData.selectionSubmitted]);
   
-  // Handle grade change in modal
-  const handleGradeChange = (module, grade) => {
-    setModuleGrades(prev => ({
-      ...prev,
-      [module]: grade
-    }));
+  // Submit modules selection to the backend
+  const handleModuleSubmit = async () => {
+    if (selectedModules.length < 1) {
+      showTemporaryMessage("Please select at least 1 module.");
+      return false;
+    }
+    
+    // Map student names to IDs in the database
+    const studentIdMap = {
+      "Alice": 1,
+      "Bob": 2,
+      "Charlie": 3,
+      "Dave": 4
+    };
+    const studentId = studentIdMap[selectedStudent];
+    
+    if (!studentId) {
+      console.error('Student ID not found for:', selectedStudent);
+      showTemporaryMessage("Error: Student ID not found.");
+      return false;
+    }
+    
+    // Track successes and failures
+    let successCount = 0;
+    let failureCount = 0;
+    
+    try {
+      // For each selected module, send a request to the API
+      for (const moduleName of selectedModules) {
+        // Find the module ID based on the name
+        const module = modulesWithIds.find(m => m.name === moduleName);
+        
+        if (!module) {
+          console.error(`Module not found: ${moduleName}`);
+          failureCount++;
+          continue;
+        }
+        
+        // Check if this module is already saved for this student
+        const isAlreadySaved = savedModules.some(sm => 
+          sm.studentId === studentId && sm.module.id === module.id
+        );
+        
+        if (isAlreadySaved) {
+          // Skip if already saved
+          successCount++;
+          continue;
+        }
+        
+        try {
+          // Prepare request body
+          const requestBody = {
+            studentId: studentId,
+            module: module,
+            progress: 0
+          };
+          
+          // Send the student-module relationship to the API
+          const response = await fetch(`http://localhost:8080/api/students/${studentId}/modules`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(requestBody),
+          });
+          
+          if (!response.ok) {
+            throw new Error(`Failed to save module: ${response.statusText}`);
+          }
+          
+          successCount++;
+        } catch (error) {
+          console.error(`Error saving module ${moduleName}:`, error);
+          failureCount++;
+        }
+      }
+      
+      // Update local data
+      studentsData[selectedStudent].selectedModules = [...selectedModules];
+      
+      // Update the current student data with the selected modules
+      setStudentData(prevData => ({
+        ...prevData,
+        selectedModules: [...selectedModules]
+      }));
+      
+      // Refresh saved modules
+      const response = await fetch(`http://localhost:8080/api/students/${studentId}/modules`);
+      if (response.ok) {
+        const data = await response.json();
+        setSavedModules(data);
+      }
+      
+      if (failureCount === 0) {
+        showTemporaryMessage(`All ${successCount} modules saved successfully!`);
+        return true;
+      } else {
+        showTemporaryMessage(`Saved ${successCount} modules, ${failureCount} failed.`);
+        return successCount > 0;
+      }
+    } catch (err) {
+      console.error('Error in module submission process:', err);
+      showTemporaryMessage("Error saving modules. Check console for details.");
+      return false;
+    }
+  };
+  
+  // Delete a student's module
+  const handleDeleteModule = async (savedModuleId) => {
+    // Map student names to IDs in the database
+    const studentIdMap = {
+      "Alice": 1,
+      "Bob": 2,
+      "Charlie": 3,
+      "Dave": 4
+    };
+    const studentId = studentIdMap[selectedStudent];
+    
+    if (!studentId) {
+      showTemporaryMessage("Error: Student ID not found.");
+      return false;
+    }
+    
+    try {
+      const response = await fetch(`http://localhost:8080/api/students/${studentId}/modules/${savedModuleId}`, {
+        method: 'DELETE', });
+      
+      if (!response.ok) {
+        throw new Error(`Failed to delete module: ${response.statusText}`);
+      }
+      
+      // Update saved modules list
+      setSavedModules(prev => prev.filter(module => module.id !== savedModuleId));
+      
+      showTemporaryMessage("Module deleted successfully!");
+      
+      // Refresh saved modules
+      const getResponse = await fetch(`http://localhost:8080/api/students/${studentId}/modules`);
+      if (getResponse.ok) {
+        const data = await getResponse.json();
+        setSavedModules(data);
+        
+        // Update selected modules based on what's still saved
+        if (Array.isArray(data)) {
+          const moduleNames = data.map(sm => sm.module.name).filter(Boolean);
+          setSelectedModules(moduleNames);
+          
+          // Also update in studentData
+          setStudentData(prevData => ({
+            ...prevData,
+            selectedModules: moduleNames
+          }));
+        }
+      }
+      
+      return true;
+    } catch (error) {
+      console.error('Error deleting module:', error);
+      showTemporaryMessage("Error deleting module. Check console for details.");
+      return false;
+    }
+  };
+  
+  // Delete all modules for a student
+  const handleDeleteAllModules = async () => {
+    // Map student names to IDs in the database
+    const studentIdMap = {
+      "Alice": 1,
+      "Bob": 2,
+      "Charlie": 3,
+      "Dave": 4
+    };
+    const studentId = studentIdMap[selectedStudent];
+    
+    if (!studentId) {
+      showTemporaryMessage("Error: Student ID not found.");
+      return false;
+    }
+    
+    try {
+      if (savedModules.length === 0) {
+        showTemporaryMessage("No modules to delete.");
+        return false;
+      }
+      
+      // Delete each module
+      let successCount = 0;
+      for (const module of savedModules) {
+        const deleteResponse = await fetch(`http://localhost:8080/api/students/${studentId}/modules/${module.id}`, {
+          method: 'DELETE',
+        });
+        
+        if (deleteResponse.ok) {
+          successCount++;
+        }
+      }
+      
+      // Clear selected modules and saved modules
+      setSelectedModules([]);
+      setSavedModules([]);
+      
+      // Update studentData to reflect no selected modules
+      setStudentData(prevData => ({
+        ...prevData,
+        selectedModules: []
+      }));
+      
+      showTemporaryMessage(`Deleted ${successCount} of ${savedModules.length} modules.`);
+      return true;
+    } catch (error) {
+      console.error('Error deleting all modules:', error);
+      showTemporaryMessage("Error deleting modules. Check console for details.");
+      return false;
+    }
   };
   
   // Submit grades
-  const handleGradeSubmit = () => {
-    // Update the studentsData object with new grades
-    studentsData[selectedStudent].letterGrades = {...moduleGrades};
-    studentsData[selectedStudent].gradesSubmitted = true;
-    
-    // Convert letter grades to numeric for the chart
-    const numericGrades = [
-      moduleGrades["Module 1"] ? letterGradeToNumeric[moduleGrades["Module 1"]] : 0,
-      moduleGrades["Module 2"] ? letterGradeToNumeric[moduleGrades["Module 2"]] : 0,
-      moduleGrades["Module 3"] ? letterGradeToNumeric[moduleGrades["Module 3"]] : 0
-    ];
-    studentsData[selectedStudent].grades = numericGrades;
-    
-    // Update the current student data state
-    setStudentData({
-      ...studentData,
-      grades: numericGrades,
-      letterGrades: {...moduleGrades},
-      gradesSubmitted: true
-    });
-    setShowGradeModal(false);
-  };
-  
-  // Toggle dashboard details
-  const toggleDashboardDetails = () => {
-    setShowDashboardDetails(prev => !prev);
-  };
-
-  // New handler for progress chart click
-  const handleProgressChartClick = (event) => {
-    if (!progressChartRef.current) return;
-    
-    const chart = progressChartRef.current;
-    const elements = chart.getElementsAtEventForMode(
-      event.nativeEvent,
-      'nearest',
-      { intersect: true },
-      false
-    );
-    
-    if (elements.length > 0) {
-      const index = elements[0].index;
-      // If clicking on "Completed" segment, show details
-      if (index === 0) {
-        setShowProgressDetails(true);
-      }
-    }
-  };
-
-  // Filter module details based on criteria (for tutor view)
-  const getFilteredModules = () => {
-    if (!studentData.moduleDetails) return [];
-    
-    switch(progressFilterCriteria) {
-      case 'low':
-        return studentData.moduleDetails.filter(mod => mod.progress < 50);
-      case 'medium':
-        return studentData.moduleDetails.filter(mod => mod.progress >= 50 && mod.progress < 75);
-      case 'high':
-        return studentData.moduleDetails.filter(mod => mod.progress >= 75);
-      default:
-        return studentData.moduleDetails;
-    }
-  };
-  
-  useEffect(() => {
-    const setupChart = (canvasId, chartType, chartData, chartOptions, chartRef = null) => {
-      const ctx = document.getElementById(canvasId)?.getContext('2d');
-      if (!ctx) return;
-      
-      const chart = new Chart(ctx, {
-        type: chartType,
-        data: chartData,
-        options: chartOptions || {},
-      });
-      
-      if (chartRef) {
-        chartRef.current = chart;
-      }
-      
-      return chart;
+  const handleGradeSubmit = async () => {
+    // Map student names to IDs in the database
+    const studentIdMap = {
+      "Alice": 1,
+      "Bob": 2,
+      "Charlie": 3,
+      "Dave": 4
     };
-    
-    let progressChart, gradesChart, moduleSelectionChart, needsChart, trackerChart;
-    
-    if (document.getElementById('progressChart')) {
-      // Enhanced progress chart with better tooltips and animations
-      const progressOptions = {
-        responsive: true,
-        maintainAspectRatio: false,
-        cutout: '70%',
-        plugins: {
-          tooltip: {
-            callbacks: {
-              label: function(context) {
-                const label = context.label || '';
-                const value = context.raw || 0;
-                return `${label}: ${value}%`;
-              }
-            }
+    const studentId = studentIdMap[selectedStudent];
+
+    // Use the selected modules if available, otherwise use default modules
+    const modulesToSubmit = selectedModules && selectedModules.length > 0 
+      ? selectedModules 
+      : ["Module 1", "Module 2", "Module 3"];
+
+    try {
+      // Submit each module grade separately
+      for (const moduleName of modulesToSubmit) {
+        // Find the corresponding module ID
+        const module = modulesWithIds.find(m => m.name === moduleName);
+        
+        if (!module) {
+          console.error(`Module not found: ${moduleName}`);
+          continue;
+        }
+
+        const letterGrade = moduleGrades[moduleName];
+        
+        if (!letterGrade) {
+          console.warn(`No grade submitted for ${moduleName}`);
+          continue;
+        }
+
+        // Prepare request body
+        const requestBody = {
+          studentId: studentId,
+          moduleId: module.id,
+          letterGrade: letterGrade
+        };
+
+        // Send grade to backend
+        const response = await fetch('http://localhost:8080/api/grades', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
           },
-          legend: {
-            position: 'bottom',
-            labels: {
-              boxWidth: 12,
-              padding: 15,
-              font: {
-                size: 12
-              }
-            }
-          }
-        },
-        animation: {
-          animateRotate: true,
-          animateScale: true
+          body: JSON.stringify(requestBody),
+        });
+
+        if (!response.ok) {
+          throw new Error(`Failed to submit grade for ${moduleName}: ${response.statusText}`);
         }
-      };
+      }
+
+      // Update the studentsData object with new grades
+      studentsData[selectedStudent].letterGrades = {...moduleGrades};
+      studentsData[selectedStudent].gradesSubmitted = true;
       
-      progressChart = setupChart('progressChart', 'doughnut', {
-        labels: ['Completed', 'Remaining'],
-        datasets: [{ 
-          data: studentData.progress, 
-          backgroundColor: ['#4CAF50', '#f44336'],
-          hoverBackgroundColor: ['#3d8b40', '#e53935']
-        }]
-      }, progressOptions, progressChartRef);
-    }
-    
-    if (document.getElementById('gradesChart') && studentData.gradesSubmitted) {
-      gradesChart = setupChart('gradesChart', 'bar', {
-        labels: ['Module 1', 'Module 2', 'Module 3'],
-        datasets: [{
-          label: 'Grade %',
-          data: studentData.grades,
-          backgroundColor: ['#2196f3', '#00bcd4', '#009688']
-        }]
-      }, {
-        scales: {
-          y: {
-            beginAtZero: true,
-            max: 100
-          }
-        }
-      });
-    }
-    
-    if (document.getElementById('moduleSelectionChart') && selectedModules.length > 0) {
-      moduleSelectionChart = setupChart('moduleSelectionChart', 'polarArea', {
-        labels: selectedModules,
-        datasets: [{ 
-          data: selectedModules.map(() => Math.floor(Math.random() * 100)), 
-          backgroundColor: ['#ff6384', '#36a2eb', '#cc65fe'] 
-        }]
-      });
-    }
-    
-    if (document.getElementById('needsChart')) {
-      // Use different colors based on the chart data
-      const colorPalette = ['#3498db', '#2ecc71', '#9b59b6', '#e74c3c', '#f39c12', '#1abc9c', '#e67e22', '#34495e'];
-      const backgroundColors = needsChartLabels.map((_, index) => colorPalette[index % colorPalette.length]);
+      // Convert letter grades to numeric for the chart
+      const numericGrades = [];
       
-      needsChart = setupChart('needsChart', 'pie', {
-        labels: needsChartLabels,
-        datasets: [{ 
-          data: needsChartData, 
-          backgroundColor: backgroundColors
-        }]
+      modulesToSubmit.forEach(module => {
+        const letterGrade = moduleGrades[module];
+        numericGrades.push(letterGrade ? letterGradeToNumeric[letterGrade] : 0);
       });
-    }
-    
-    if (document.getElementById('trackerChart')) {
-      trackerChart = setupChart('trackerChart', 'line', {
-        labels: ['Week 1', 'Week 2', 'Week 3'],
-        datasets: [{ 
-          label: 'Engagement Score', 
-          data: studentData.tracker, 
-          borderColor: '#ff6384', 
-          backgroundColor: 'rgba(255,99,132,0.2)', 
-          fill: true 
-        }]
+      
+      studentsData[selectedStudent].grades = numericGrades;
+      
+      // Update the current student data state
+      setStudentData({
+        ...studentData,
+        grades: numericGrades,
+        letterGrades: {...moduleGrades},
+        gradesSubmitted: true
       });
+      
+      setShowGradeModal(false);
+      
+      // Show confirmation message
+      showTemporaryMessage("Grades have been successfully added.");
+    } catch (error) {
+      console.error('Error submitting grades:', error);
+      showTemporaryMessage("Failed to submit grades. Please try again.");
     }
-    
-    return () => {
-      if (progressChart) progressChart.destroy();
-      if (gradesChart) gradesChart.destroy();
-      if (moduleSelectionChart) moduleSelectionChart.destroy();
-      if (needsChart) needsChart.destroy();
-      if (trackerChart) trackerChart.destroy();
-    };
-  }, [userRole, studentData, selectedModules, needsChartLabels, needsChartData, progressFilterCriteria, progressViewMode]);
+  };
   
   return (
     <div>
       <div className="header-container">
         <div className="role-switcher-container">
-          <UserRoleSwitcher onRoleChange={setUserRole} />
-          <span className="role-label">{userRole === "tutor" ? "Tutor View" : "Student View"}</span>
+          <UserRoleSwitcher onRoleChange={handleRoleChange} />
+          <span className="role-label">
+            {userRole === "tutor" ? "Tutor View" : `Student View: ${selectedStudent}`}
+          </span>
         </div>
         
-        {/* Tutor Page: Select Student Dropdown */}
+        {/* Student selector for development/demo in student view */}
+        {userRole === "student" && (
+          <div className="select-student-container">
+            <label htmlFor="student-select" className="select-label">Logged in as:</label>
+            <select
+              id="student-select"
+              className="select-student-dropdown"
+              value={selectedStudent}
+              onChange={(e) => setSelectedStudent(e.target.value)}
+            >
+              {Object.keys(studentsData).map(student => (
+                <option key={student} value={student}>{student}</option>
+              ))}
+            </select>
+          </div>
+        )}
+        
+        {/* Tutor Page: Add Tutor Dropdown */}
+        {userRole === "tutor" && (
+          <div className="select-tutor-container">
+            <label htmlFor="tutor-select" className="select-label">Tutor:</label>
+            <select
+              id="tutor-select"
+              className="select-tutor-dropdown"
+              value={selectedTutor}
+              onChange={(e) => setSelectedTutor(e.target.value)}
+            >
+              {Object.keys(tutorsData).map(tutorName => (
+                <option key={tutorName} value={tutorName}>
+                  {tutorName}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+        
+        {/* Tutor Page: Select Student Dropdown - Only show assigned students */}
         {userRole === "tutor" && (
           <div className="select-student-container">
             <label htmlFor="student-select" className="select-label">Student:</label>
@@ -517,21 +787,28 @@ function ProgressTracking() {
               className="select-student-dropdown"
               value={selectedStudent}
               onChange={(e) => setSelectedStudent(e.target.value)}
+              disabled={tutorStudents.length === 0}
             >
-              <option value="Alice">Alice</option>
-              <option value="Bob">Bob</option>
-              <option value="Charlie">Charlie</option>
+              {tutorStudents.length > 0 ? (
+                tutorStudents.map(student => (
+                  <option key={student} value={student}>
+                    {student}
+                  </option>
+                ))
+              ) : (
+                <option value="">No students assigned</option>
+              )}
             </select>
           </div>
         )}
         
         <div className="right-buttons">
-          {/* Module dropdown moved to the module card */}
           {/* Add Grades button for tutors */}
           {userRole === "tutor" && (
             <button
               className="btn btn-primary"
               onClick={() => setShowGradeModal(true)}
+              disabled={tutorStudents.length === 0}
             >
               Add Grades
             </button>
@@ -546,6 +823,20 @@ function ProgressTracking() {
         </div>
       )}
       
+      {/* Message when tutor has no assigned students */}
+      {userRole === "tutor" && tutorStudents.length === 0 && (
+        <div className="no-students-message">
+          <p>You don't have any students assigned yet. Please contact the administrator.</p>
+        </div>
+      )}
+      
+      {/* Student's tutor info in student view */}
+      {userRole === "student" && studentData && (
+        <div className="student-tutor-info">
+          <p>Your tutor: <strong>{studentData.tutor}</strong></p>
+        </div>
+      )}
+      
       {/* Temporary message display */}
       {showMessage && (
         <div className="message-overlay">
@@ -557,434 +848,111 @@ function ProgressTracking() {
       
       {userRole === "student" ? (
         <div className="content">
-          {/* Enhanced Student Progress Overview Card */}
-          <div className="card progress-card">
-            <div className="progress-header">
-              <h3>Progress Overview</h3>
-              <button 
-                className="details-toggle" 
-                onClick={() => setShowProgressDetails(!showProgressDetails)}
-                aria-label={showProgressDetails ? "Hide details" : "Show details"}
-              >
-                {showProgressDetails ? "▲" : "▼"}
-              </button>
-            </div>
-            
-            <div className="progress-chart-container">
-              <canvas 
-                id="progressChart" 
-                onClick={handleProgressChartClick} 
-                aria-label="Course progress chart"
-                role="img"
-                tabIndex="0"
-              ></canvas>
-              
-              <div className="completion-indicator">
-                <span className="completion-percentage">{studentData.progress[0]}%</span>
-                <span className="completion-label">Complete</span>
-              </div>
-            </div>
-            
-            {showProgressDetails && (
-              <div className="progress-details-section">
-                <h4>Module Progress</h4>
-                <div className="module-progress-list">
-                  {studentData.moduleDetails && studentData.moduleDetails.map((module, index) => (
-                    <div key={index} className="module-progress-item">
-                      <div className="module-info">
-                        <span className="module-name">{module.name}</span>
-                        <span className="module-description">{module.description}</span>
-                      </div>
-                      <div className="module-progress-bar-container" tabIndex="0" aria-label={`${module.name} progress: ${module.progress}%`}>
-                        <div 
-                          className="module-progress-bar" 
-                          style={{ width: `${module.progress}%` }}
-                        ></div>
-                        <span className="module-progress-percentage">{module.progress}%</span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-                
-                <div className="progress-tips">
-                  <h4>Tips to improve your progress</h4>
-                  <ul>
-                    <li>Complete the upcoming assignment for {studentData.moduleDetails && studentData.moduleDetails.reduce((a, b) => a.progress < b.progress ? a : b).name}</li>
-                    <li>Review the feedback from your previous assignments</li>
-                    <li>Schedule a consultation with your tutor for areas where you need more support</li>
-                  </ul>
-                </div>
-              </div>
-            )}
-          </div>
+          <ProgressOverview 
+            studentData={studentData} 
+            selectedModules={selectedModules}
+            selectedGoals={selectedGoals}
+            selectedNeeds={selectedNeeds}
+            needsChartLabels={needsChartLabels}
+            needsChartData={needsChartData}
+          />
           
-          <div className="card">
-            <h3>Grades</h3>
-            {studentData.gradesSubmitted ? (
-              <canvas id="gradesChart"></canvas>
-            ) : (
-              <div className="placeholder-message grades-placeholder">
-                <div className="placeholder-content">
-                  <div className="placeholder-icon">📊</div>
-                  <h4>Grades Not Available Yet</h4>
-                  <p>Your tutor has not uploaded your grades.</p>
-                  <p>Please check back later or contact your tutor.</p>
-                </div>
-              </div>
-            )}
-          </div>
+          <GradesCard studentData={studentData} selectedModules={selectedModules} />
           
-          {/* Modified Module Selection Card */}
+          {/* Pass the modulesList from API and the submit handler to ModuleSelection */}
           <div className="card module-card">
             <div className="module-card-header">
               <h3>Module Selection</h3>
-            </div>
-            
-            <div className="module-selection-controls">
-              <select 
-                className="module-dropdown"
-                onChange={handleModuleSelection}
-                value=""
-                aria-label="Select a module"
-              >
-                <option value="" disabled>📚 Select Module</option>
-                {["Advanced Clinical Practice", "Aerospace Engineering", "Anthropology", "Art Psychotherapy",
-                  "Arts and Health", "Biomedical Sciences", "Business School", "Chemical Engineering",
-                  "Civil Engineering", "Clinical Education", "Computer Science", "Creative Writing",
-                  "Criminology", "Design School", "Digital Media", "Economics and Finance",
-                  "Education", "Education-pgce", "Electronic and Electrical Engineering", "English",
-                  "Environmental Sciences", "Film Studies", "Games Design", "Geography", "Global Challenges",
-                  "History", "Journalism", "Law", "Life Sciences", "Mathematics",
-                  "Mechanical and Automotive Engineering", "Media and Communications", "Medicine",
-                  "Musculoskeletal Ultrasound", "Music", "Nursing", "Occupational Therapy",
-                  "Physician Associate", "Physiotherapy", "Politics and International Relations",
-                  "Psychology", "Public Health and Health Promotion", "Social Work", "Sociology",
-                  "Sport, Health and Exercise Sciences", "Theatre"].map((module, index) => (
-                  <option key={index} value={module}>{module}</option>
-                ))}
-              </select>
-              
-              <div className="modules-counter">
-                {selectedModules.length} of 3 selected
-              </div>
-            </div>
-            
-            {selectedModules.length > 0 ? (
-              <div className="module-selection-content">
-                <div className="selected-items">
-                  {selectedModules.map((module, index) => (
-                    <span key={index} className="selected-item">
-                      {module}
-                      <button 
-                        onClick={() => setSelectedModules(prev => prev.filter(m => m !== module))}
-                        className="remove-item-btn"
-                        aria-label={`Remove ${module}`}
-                      >×</button>
-                    </span>
-                  ))}
-                </div>
-                <div className="module-chart-container">
-                  <canvas id="moduleSelectionChart"></canvas>
-                  <button 
-                    className="btn btn-primary module-select-button"
-                    onClick={handleModuleSubmit}
-                  >
-                    Save Modules
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <div className="placeholder-message module-placeholder">
-                <div className="placeholder-content">
-                  <div className="placeholder-icon">📚</div>
-                  <h4>Please Select Your Modules</h4>
-                  <p>Use the dropdown menu above to select up to 3 modules.</p>
-                  <p>Your module selections will appear here.</p>
-                </div>
-              </div>
-            )}
-          </div>
-          
-          <div className="card">
-            <h3>Goals and Needs</h3>
-            <div className="goals-needs-controls">
-              <div className="dropdown-container">
-                <select 
-                  className="goals-dropdown" 
-                  value="" 
-                  onChange={handleGoalSelection}
-                >
-                  <option value="" disabled>Select Goal (max 2)</option>
-                  {goalsOptions.map((goal, index) => (
-                    <option 
-                      key={index} 
-                      value={goal}
-                      disabled={selectedGoals.includes(goal)}
-                    >
-                      {goal} {selectedGoals.includes(goal) ? '(Selected)' : ''}
-                    </option>
-                  ))}
-                </select>
-                <div className="selected-items">
-                  {selectedGoals.map((goal, index) => (
-                    <span key={index} className="selected-item">
-                      {goal}
-                      <button onClick={() => setSelectedGoals(prev => prev.filter(g => g !== goal))}>×</button>
-                    </span>
-                  ))}
-                </div>
-              </div>
-              
-              <div className="dropdown-container">
-                <select 
-                  className="needs-dropdown" 
-                  value="" 
-                  onChange={handleNeedSelection}
-                >
-                  <option value="" disabled>Select Need (max 2)</option>
-                  {needsOptions.map((need, index) => (
-                    <option 
-                      key={index} 
-                      value={need}
-                      disabled={selectedNeeds.includes(need)}
-                    >
-                      {need} {selectedNeeds.includes(need) ? '(Selected)' : ''}
-                    </option>
-                  ))}
-                </select>
-                <div className="selected-items">
-                  {selectedNeeds.map((need, index) => (
-                    <span key={index} className="selected-item">
-                      {need}
-                      <button onClick={() => setSelectedNeeds(prev => prev.filter(n => n !== need))}>×</button>
-                    </span>
-                  ))}
-                </div>
-              </div>
-              
-              <button 
-                className="submit-goals-needs" 
-                onClick={handleSubmitGoalsNeeds}
-              >
-                Submit
-              </button>
-            </div>
-            
-            {selectedGoals.length === 0 && selectedNeeds.length === 0 && !studentData.selectionSubmitted ? (
-              <div className="placeholder-message needs-placeholder">
-                <div className="placeholder-content">
-                  <div className="placeholder-icon">🎯</div>
-                  <h4>Please Select your goals and needs</h4>
-                  <p>Use the dropdown menus above to select up to 2 goals and 2 needs.</p>
-                </div>
-              </div>
-            ) : (
-              <canvas id="needsChart"></canvas>
-            )}
-          </div>
-        </div>
-      ) : (
-        <div className="content">
-          <div 
-            className="card dashboard-card" 
-            onClick={toggleDashboardDetails}
-            style={{ cursor: 'pointer' }}
-          >
-            <h3>Tutor Dashboard Stats</h3>
-            {showDashboardDetails ? (
-              <div className="dashboard-details">
-                <div className="dashboard-stats">
-                  <div className="stat-item">
-                    <h4>Students Requiring Attention</h4>
-                    <p>2 students are falling behind on deadlines</p>
-                    <ul>
-                      <li>Charlie: Missed 2 submissions</li>
-                      <li>Bob: Late on 1 submission</li>
-                    </ul>
-                  </div>
-                  <div className="stat-item">
-                    <h4>Grade Distribution</h4>
-                    <p>Average grade: B-</p>
-                    <p>Passing rate: 87%</p>
-                    <div className="grade-distribution">
-                      <span>A: 15%</span>
-                      <span>B: 40%</span>
-                      <span>C: 32%</span>
-                      <span>D: 10%</span>
-                      <span>F: 3%</span>
-                    </div>
-                  </div>
-                  <div className="stat-item">
-                    <h4>Upcoming Deadlines</h4>
-                    <p>3 assignments due this week:</p>
-                    <ul>
-                      <li>Module 1 Essay (Due: Fri)</li>
-                      <li>Module 2 Project (Due: Thu)</li>
-                      <li>Module 3 Presentation (Due: Mon)</li>
-                    </ul>
-                    <p>1 exam scheduled next week (Wed 10 AM)</p>
-                  </div>
-                </div>
-                <p className="click-hint">(Click to collapse)</p>
-              </div>
-            ) : (
-              <div className="dashboard-collapsed">
-                <p>Click to view detailed dashboard information</p>
-                <div className="dashboard-preview">
-                  <span>2 students need attention</span> • 
-                  <span>3 assignments due this week</span> • 
-                  <span>87% passing rate</span>
-                </div>
-              </div>
-            )}
-          </div>
-          
-          {/* Enhanced Tutor Progress Overview Card */}
-          <div className="card progress-card">
-            <div className="progress-header">
-              <h3>Student Progress</h3>
-              <div className="tutor-progress-controls">
-                <select 
-                  className="progress-view-select"
-                  value={progressViewMode}
-                  onChange={(e) => setProgressViewMode(e.target.value)}
-                  aria-label="Select progress view mode"
-                >
-                  <option value="individual">Individual Progress</option>
-                  <option value="comparison">Class Comparison</option>
-                </select>
-                
-                <select 
-                  className="progress-filter-select"
-                  value={progressFilterCriteria}
-                  onChange={(e) => setProgressFilterCriteria(e.target.value)}
-                  aria-label="Filter progress by completion level"
-                >
-                  <option value="all">All Modules</option>
-                  <option value="low">Low Completion (50%)</option>
-                  <option value="medium">Medium Completion (50-75%)</option>
-                  <option value="high">High Completion (75%)</option>
-                </select>
-                
+              <div className="module-card-buttons">
                 <button 
-                  className="details-toggle" 
-                  onClick={() => setShowProgressDetails(!showProgressDetails)}
-                  aria-label={showProgressDetails ? "Hide details" : "Show details"}
+                  className="btn btn-primary"
+                  onClick={handleModuleSubmit}
                 >
-                  {showProgressDetails ? "▲" : "▼"}
+                  Save Modules
+                </button>
+                <button 
+                  className="btn btn-danger"
+                  onClick={handleDeleteAllModules}
+                >
+                  Delete All Modules
                 </button>
               </div>
             </div>
             
-            <div className="progress-chart-container">
-              <canvas 
-                id="progressChart" 
-                onClick={handleProgressChartClick}
-                aria-label="Student progress chart"
-                role="img"
-                tabIndex="0"
-              ></canvas>
-              
-              <div className="completion-indicator">
-                <span className="completion-percentage">{studentData.progress[0]}%</span>
-                <span className="completion-label">Complete</span>
-              </div>
-            </div>
-            
-            {showProgressDetails && (
-              <div className="progress-details-section">
-                <h4>Module Progress Breakdown</h4>
-                <div className="module-progress-list">
-                  {getFilteredModules().length > 0 ? (
-                    getFilteredModules().map((module, index) => (
-                      <div key={index} className="module-progress-item">
-                        <div className="module-info">
-                          <span className="module-name">{module.name}</span>
-                          <span className="module-description">{module.description}</span>
-                        </div>
-                        <div className="module-progress-bar-container" tabIndex="0" aria-label={`${module.name} progress: ${module.progress}%`}>
-                          <div 
-                            className="module-progress-bar" 
-                            style={{ width: `${module.progress}%` }}
-                          ></div>
-                          <span className="module-progress-percentage">{module.progress}%</span>
-                        </div>
-                      </div>
-                    ))
-                  ) : (
-                    <p className="no-modules-message">No modules match the selected filter criteria.</p>
-                  )}
-                </div>
-                
-                <div className="action-recommendations">
-                  <h4>Recommended Actions</h4>
-                  <ul>
-                    <li>Schedule a consultation with {selectedStudent} to discuss progress</li>
-                    <li>Provide additional resources for {studentData.moduleDetails && 
-                      studentData.moduleDetails.reduce((a, b) => a.progress < b.progress ? a : b).name}</li>
-                    <li>Set up a group study session focusing on challenging areas</li>
-                  </ul>
-                </div>
-              </div>
+            {isModulesLoading ? (
+              <div className="loading-container">Loading modules...</div>
+            ) : modulesError ? (
+              <div className="error-container">{modulesError}</div>
+            ) : (
+              <ModuleSelection 
+                selectedModules={selectedModules} 
+                setSelectedModules={setSelectedModules}
+                showTemporaryMessage={showTemporaryMessage}
+                availableModules={modulesList}
+                modulesWithIds={modulesWithIds}
+                savedModules={savedModules}
+                onDeleteModule={handleDeleteModule}
+              />
             )}
           </div>
           
-          <div className="card">
-            <h3>Student Needs</h3>
-            {studentData.selectionSubmitted ? (
-              <canvas id="needsChart"></canvas>
-            ) : (
-              <div className="placeholder-message needs-placeholder">
-                <div className="placeholder-content">
-                  <div className="placeholder-icon">📋</div>
-                  <h4>No Student Selections</h4>
-                  <p>The student has not selected their goals and needs.</p>
-                  <p>Pending student input.</p>
-                </div>
-              </div>
-            )}
-          </div>
-          <div className="card"><h3>Student Tracker</h3><canvas id="trackerChart"></canvas></div>
+          <GoalsNeeds 
+            studentData={studentData}
+            selectedGoals={selectedGoals}
+            setSelectedGoals={setSelectedGoals}
+            selectedNeeds={selectedNeeds}
+            setSelectedNeeds={setSelectedNeeds}
+            showTemporaryMessage={showTemporaryMessage}
+            needsChartLabels={needsChartLabels}
+            needsChartData={needsChartData}
+            setNeedsChartLabels={setNeedsChartLabels}
+            setNeedsChartData={setNeedsChartData}
+            setStudentData={setStudentData}
+            selectedStudent={selectedStudent}
+            userRole={userRole}
+            setTutorNotification={setTutorNotification}
+            setShowTutorNotification={setShowTutorNotification}
+            selectedModules={selectedModules}
+          />
+        </div>
+      ) : (
+        <div className="content">
+          {/* Pass the studentData and selectedModules to TutorDashboard */}
+          <TutorDashboard 
+            studentData={{
+              ...studentData,
+              selectedModules: selectedModules  // Ensure selected modules are passed explicitly
+            }}
+            selectedModules={selectedModules}
+          />
+          
+          <StudentProgress 
+            studentData={studentData} 
+            selectedModules={selectedModules}
+          />
+          
+          <StudentNeeds 
+            studentData={studentData} 
+            needsChartLabels={needsChartLabels}
+            needsChartData={needsChartData}
+          />
+          
+          <StudentTracker studentData={studentData} />
         </div>
       )}
       
       {/* Grade Input Modal */}
-      {showGradeModal && (
-        <div className="modal-overlay">
-          <div className="modal-content">
-            <h2>Add Grades for {selectedStudent}</h2>
-            <div className="grade-form">
-              {["Module 1", "Module 2", "Module 3"].map(module => (
-                <div key={module} className="grade-input-row">
-                  <label htmlFor={`grade-${module}`}>{module}:</label>
-                  <select
-                    id={`grade-${module}`}
-                    value={moduleGrades[module]}
-                    onChange={(e) => handleGradeChange(module, e.target.value)}
-                  >
-                    <option value="">Select Grade</option>
-                    {allGrades.map(grade => (
-                      <option key={grade} value={grade}>{grade}</option>
-                    ))}
-                  </select>
-                </div>
-              ))}
-            </div>
-            <div className="modal-buttons">
-              <button onClick={() => setShowGradeModal(false)}>Cancel</button>
-              <button
-                onClick={handleGradeSubmit}
-                className="btn btn-primary"
-              >
-                Submit Grades
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <GradeForm 
+        showGradeModal={showGradeModal}
+        setShowGradeModal={setShowGradeModal}
+        selectedStudent={selectedStudent}
+        moduleGrades={moduleGrades}
+        setModuleGrades={setModuleGrades}
+        onSubmit={handleGradeSubmit}
+        selectedModules={selectedModules}
+      />
     </div>
   );
 }
 
 export default ProgressTracking;
-
