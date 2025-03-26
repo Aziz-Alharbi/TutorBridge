@@ -40,6 +40,13 @@ public class Tutor {
     @Column(name = "Bio")
     private String Bio;
 
+    public Tutor(String firstName, String lastName, String email, String password) {
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.email = email;
+        this.password = password;
+    }
+
     // Getters and Setters
     public Long getId() {
         return id;
