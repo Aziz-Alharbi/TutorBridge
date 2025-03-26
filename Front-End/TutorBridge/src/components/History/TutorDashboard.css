@@ -1,0 +1,309 @@
+/* TutorDashboard.css */
+.dashboard-container {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+  
+  .back-button {
+    cursor: pointer;
+    margin-bottom: 15px;
+    font-size: 16px;
+    color: #333;
+  }
+  
+  .dashboard-header {
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 20px;
+    color: #333;
+  }
+  
+  .dashboard-title {
+    text-align: center;
+    margin-bottom: 20px;
+    font-size: 24px;
+    color: #333;
+  }
+  
+  /* Tabs styling */
+  .tabs-container {
+    width: 100%;
+    margin-bottom: 20px;
+  }
+  
+  .tabs-list {
+    display: flex;
+    background-color: #f0f0f0;
+    border-radius: 8px;
+    padding: 5px;
+  }
+  
+  .tabs-trigger {
+    flex: 1;
+    padding: 8px 16px;
+    background: none;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: background-color 0.2s;
+  }
+  
+  .tabs-trigger.active {
+    background-color: white;
+    color: #333;
+  }
+  
+  /* Loading and error states */
+  .loading-indicator, 
+  .error-message,
+  .no-sessions-message {
+    text-align: center;
+    padding: 20px;
+    margin: 20px 0;
+    border-radius: 8px;
+    background-color: #f8f8f8;
+  }
+  
+  .loading-indicator {
+    color: #666;
+  }
+  
+  .error-message {
+    color: #d32f2f;
+    background-color: #ffebee;
+  }
+  
+  .no-sessions-message {
+    color: #666;
+    font-style: italic;
+  }
+  
+  /* Session card styling */
+  .session-list-container .session-card {
+    background-color: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    margin-bottom: 15px;
+    border: 1px solid #e0e0e0;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  
+  .session-list-container .session-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+  }
+  
+  .session-list-container .session-header {
+    display: flex;
+    justify-content: space-between;
+    background-color: #f9f9f9;
+    padding: 10px 15px;
+    border-bottom: 1px solid #e0e0e0;
+  }
+  
+  .session-list-container .session-content {
+    display: flex;
+    align-items: center;
+    padding: 15px;
+    gap: 15px;
+  }
+  
+  .session-list-container .session-icon {
+    width: 50px;
+    height: 50px;
+    background-color: #f0f0f0;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+  }
+  
+  .session-list-container .session-details {
+    flex-grow: 1;
+  }
+  
+  .session-list-container .session-details h3 {
+    margin: 0 0 5px 0;
+    font-size: 16px;
+    color: #333;
+  }
+  
+  .session-list-container .session-details p {
+    margin: 0;
+    color: #666;
+    font-size: 14px;
+  }
+  
+  .session-list-container .view-more {
+    color: #4c7ca6;
+    font-weight: 500;
+  }
+  
+  .session-list-container .action-button {
+    width: 100%;
+    padding: 12px;
+    background-color: #daa520; /* Change to gold color */
+    color: white;
+    border: none;
+    border-radius: 0 0 8px 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+  }
+  
+  .session-list-container .action-button:hover {
+    background-color: #c69500; /* Gold hover color */
+  }
+  
+  
+  /* Session detail styling */
+  .session-detail-container {
+    background-color: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    border: 1px solid #e0e0e0;
+  }
+  
+  .session-detail-header {
+    display: flex;
+    justify-content: space-between;
+    background-color: #f9f9f9;
+    padding: 10px 15px;
+    border-bottom: 1px solid #e0e0e0;
+  }
+  
+  .session-detail-content {
+    display: flex;
+    align-items: center;
+    padding: 15px;
+    gap: 15px;
+  }
+  
+  .session-detail-icon {
+    width: 50px;
+    height: 50px;
+    background-color: #f0f0f0;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+  }
+  
+  .session-detail-info {
+    flex-grow: 1;
+  }
+  
+  .session-detail-info h3 {
+    margin: 0 0 5px 0;
+    font-size: 16px;
+    color: #333;
+  }
+  
+  .session-detail-info p {
+    margin: 0;
+    color: #666;
+    font-size: 14px;
+  }
+  
+  .session-detail-actions {
+    display: flex;
+    gap: 10px;
+  }
+  
+  .contact-button {
+    padding: 8px 15px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 14px;
+    transition: background-color 0.2s ease;
+    background-color: #4CAF50;
+    color: white;
+  }
+  
+  .contact-button:hover {
+    background-color: #3d8b40;
+  }
+  
+  .session-items {
+    padding: 15px;
+  }
+  
+  .session-item {
+    border: 2px dashed #ccc;
+    border-radius: 5px;
+    padding: 15px;
+    margin-bottom: 10px;
+  }
+  
+  .session-details-title {
+    margin-bottom: 10px;
+    font-size: 16px;
+    color: #333;
+  }
+  
+  .session-details-content p {
+    margin: 5px 0;
+    color: #666;
+  }
+  
+  .topics-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 5px;
+  }
+  
+  .topic-tag {
+    background-color: #f0f0f0;
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-size: 12px;
+    color: #666;
+  }
+  
+  /* Rating display section */
+  .rating-feedback-section {
+    margin-top: 15px;
+    padding: 10px;
+    background-color: #f8f8f8;
+    border-radius: 4px;
+  }
+  
+  .rating-display {
+    margin-bottom: 10px;
+  }
+  
+  .stars-display {
+    display: flex;
+    gap: 3px;
+    margin-top: 5px;
+  }
+  
+  .star-filled {
+    color: #FFC107;
+  }
+  
+  .star-empty {
+    color: #ccc;
+  }
+  
+  /* Feedback section */
+  .feedback-section {
+    margin-top: 15px;
+    padding: 10px;
+    background-color: #f8f8f8;
+    border-radius: 4px;
+    border-left: 3px solid #4c7ca6;
+  }
+  
+  .feedback-text {
+    font-style: italic;
+    color: #555;
+  }

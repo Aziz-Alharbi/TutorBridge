@@ -1,0 +1,25 @@
+/* History.css */
+.history-page {
+    padding: 20px 0;
+  }
+  
+  .dev-toggle {
+    max-width: 600px;
+    margin: 0 auto 20px auto;
+    text-align: center;
+  }
+  
+  .toggle-button {
+    background-color: #4c7ca6;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: background-color 0.2s;
+  }
+  
+  .toggle-button:hover {
+    background-color: #3a6285;
+  }

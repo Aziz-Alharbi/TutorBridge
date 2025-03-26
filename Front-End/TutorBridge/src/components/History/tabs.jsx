@@ -1,31 +1,30 @@
-import * as React from "react"
-import * as TabsPrimitive from "@radix-ui/react-tabs"
-import { cn } from "@/lib/utils"
+import React from 'react';
 
-const Tabs = TabsPrimitive.Root
+const Tabs = ({ children, value, onValueChange, className = '' }) => {
+  return (
+    <div className={`tabs-container ${className}`}>
+      {children}
+    </div>
+  );
+};
 
-const TabsList = React.forwardRef(({ className, ...props }, ref) => (
-  <TabsPrimitive.List
-    ref={ref}
-    className={cn(
-      "inline-flex h-10 items-center justify-center rounded-md bg-muted p-1 text-muted-foreground",
-      className
-    )}
-    {...props}
-  />
-))
-TabsList.displayName = TabsPrimitive.List.displayName
+const TabsList = ({ children, className = '' }) => {
+  return (
+    <div className={`tabs-list ${className}`}>
+      {children}
+    </div>
+  );
+};
 
-const TabsTrigger = React.forwardRef(({ className, ...props }, ref) => (
-  <TabsPrimitive.Trigger
-    ref={ref}
-    className={cn(
-      "inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground",
-      className
-    )}
-    {...props}
-  />
-))
-TabsTrigger.displayName = TabsPrimitive.Trigger.displayName
+const TabsTrigger = ({ children, value, active, onClick, className = '' }) => {
+  return (
+    <button
+      className={`tabs-trigger ${active ? 'active' : ''} ${className}`}
+      onClick={() => onClick(value)}
+    >
+      {children}
+    </button>
+  );
+};
 
-export { Tabs, TabsList, TabsTrigger }
+export { Tabs, TabsList, TabsTrigger };

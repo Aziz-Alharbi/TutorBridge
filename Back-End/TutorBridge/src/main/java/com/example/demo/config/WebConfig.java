@@ -1,4 +1,4 @@
-package com.example.demo.config;  // Change this if your package structure is different
+package com.example.demo.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -14,8 +14,10 @@ public class WebConfig {
             public void addCorsMappings(CorsRegistry registry) {
                 registry.addMapping("/api/**")  // Allow all /api/ requests
                         .allowedOrigins("http://localhost:5173") // Allow requests from frontend
-                        .allowedMethods("GET", "POST", "PUT", "DELETE")
-                        .allowCredentials(true);
+                        .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
+                        .allowedHeaders("*")  // Allow all headers
+                        .allowCredentials(true)
+                        .maxAge(3600);  // Cache preflight requests for 1 hour
             }
         };
     }
