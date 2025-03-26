@@ -30,36 +30,55 @@ const Register = () => {
     }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     let newErrors = {};
 
-    if (!formData.firstName.trim()) {
-      newErrors.firstName = "First name is required";
-    }
-
-    if (!formData.lastName.trim()) {
-      newErrors.lastName = "Last name is required";
-    }
-
-    if (!validateEmail(formData.email)) {
-      newErrors.email = "Please enter a valid Brunel University email address";
-    }
-
-    if (!validatePassword(formData.password)) {
-      newErrors.password = "Password must be at least 8 characters, include a letter, a number, and a special character";
-    }
-
-    if (formData.password !== formData.confirmPassword) {
-      newErrors.confirmPassword = "Passwords do not match";
-    }
+    if (!formData.firstName.trim()) newErrors.firstName = "First name is required";
+    if (!formData.lastName.trim()) newErrors.lastName = "Last name is required";
+    if (!validateEmail(formData.email)) newErrors.email = "Please enter a valid Brunel University email address";
+    if (!validatePassword(formData.password)) newErrors.password = "Password must be at least 8 characters, include a letter, a number, and a special character";
+    if (formData.password !== formData.confirmPassword) newErrors.confirmPassword = "Passwords do not match";
 
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
-    } else {
-      setErrors({});
-      alert("Registration Successful!");
-      navigate('/signin');
+      return;
+    }
+
+    setErrors({});
+    
+    console.log("Submitting registration form:", formData); // Debugging log
+
+    try {
+      const response = await fetch("http://localhost:8080/api/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          firstName: formData.firstName,
+          lastName: formData.lastName,
+          email: formData.email,
+          password: formData.password,
+          role: formData.role
+        }),
+      });
+
+      console.log("Response received:", response); // Debugging log
+
+      const data = await response.json();
+
+      if (response.ok) {
+        alert(data.message);
+        navigate("/signin"); // Redirect to sign-in page after successful registration
+      } else {
+        if (typeof data === 'object' && !data.message) {
+          setErrors(data);
+        } else {
+          alert(data.message || "Registration failed!");
+        }
+      }
+    } catch (error) {
+      console.error("Error:", error);
+      alert("Registration failed! Server might be unavailable.");
     }
   };
 
@@ -67,13 +86,13 @@ const Register = () => {
     <div className="register-container">
 
       <header className="navbar">
-      <a className="logo">TutorBridge</a>
+        <a className="logo">TutorBridge</a>
       </header>
-    
+
       <div className="main-content">
         <div className="card-container">
           <h2 className="form-title">Create Account</h2>
-          
+
           <form onSubmit={handleSubmit}>
             <div className="input-group">
               <input
