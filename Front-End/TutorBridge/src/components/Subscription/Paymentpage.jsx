@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import "./Paymentstyle.css"; 
 
@@ -17,6 +17,14 @@ const PaymentPage = () => {
   });
   
   const [errors, setErrors] = useState({});
+  const [defaultCard, setDefaultCard] = useState(null);
+
+  // Load default card only
+  useEffect(() => {
+    const cards = JSON.parse(localStorage.getItem('userCards') || '[]');
+    const foundDefault = cards.find(card => card.isDefault);
+    setDefaultCard(foundDefault || null);
+  }, []);
 
   const inputChange = (e) => {
     const { name, value } = e.target;
@@ -24,6 +32,20 @@ const PaymentPage = () => {
       ...prev,
       [name]: value,
     }));
+  };
+
+  // Fill form with default card data
+  const handleUseDefaultCard = () => {
+    if (defaultCard) {
+      const [firstName, lastName] = defaultCard.name.split(" ");
+      setinputInfo({
+        firstName: firstName || "",
+        lastName: lastName || "",
+        cardNumber: defaultCard.cardNumber,
+        expiryDate: defaultCard.expiry,
+        cvv: "",
+      });
+    }
   };
 
   const validateFirstName = (name) => /^[a-zA-Z\s]+$/.test(name);
@@ -35,7 +57,7 @@ const PaymentPage = () => {
   const validateForm = () => {
     let newErrors = {};
     if (!validateFirstName(inputInfo.firstName)) newErrors.firstName = "Enter a valid first name.";
-    if (!validateLastName(inputInfo.lastName)) newErrors.lastName = "Enter a valid  last-name.";
+    if (!validateLastName(inputInfo.lastName)) newErrors.lastName = "Enter a valid last-name.";
     if (!validateCardNumber(inputInfo.cardNumber)) newErrors.cardNumber = "Card number must be 16 digits (NO SPACES).";
     if (!validateExpiryDate(inputInfo.expiryDate)) newErrors.expiryDate = "Enter a valid expiry date (MM/YY).";
     if (!validateCVV(inputInfo.cvv)) newErrors.cvv = "CVV must be 3 digits.";
@@ -66,6 +88,15 @@ const PaymentPage = () => {
             <p className="selected-plan">
               You selected: <strong>{optedPlan.label} - ${optedPlan.price}</strong>
             </p>
+          )}
+
+          {/* Default card button only */}
+          {defaultCard && (
+            <div className="default-select-button">
+              <button type="button" onClick={handleUseDefaultCard} className="default-badge">
+                Use Default
+              </button>
+            </div>
           )}
 
           <form onSubmit={handleSubmit}>
@@ -129,9 +160,18 @@ const PaymentPage = () => {
               {errors.cvv && <p className="error">{errors.cvv}</p>}
             </div>
 
-            <button type="submit" className="submit-button">
-              Confirm Payment
-            </button>
+            <div className="button-group">
+              <button
+                type="button"
+                className="sayed-back-text-button"
+                onClick={() => navigate(-1)}
+              >
+                Go Back
+              </button>
+              <button type="submit" className="submit-button">
+                Confirm Payment
+              </button>
+            </div>
           </form>
         </div>
       </div>

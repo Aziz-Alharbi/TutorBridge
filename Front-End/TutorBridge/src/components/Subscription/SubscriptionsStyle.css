@@ -1,107 +1,158 @@
-.dashboard-container {
-  display: flex;
-  height: 75vh !important;
-  background: #ffffff;
-}
-
-.sidebar {
-  width: 180px;
-  padding: 8px; 
-  background: #2c3e50;
-  color: white;
-  display: flex;
-  flex-direction: column;
-  gap: 15px;
-}
-
-.sidebar h2 {
-  text-align: center;
-  margin-bottom: 15px; 
-  color: white;
-  font-size: 18px; 
-}
-
-.sidebar button {
-  width: 100%;
-  padding: 8px; 
-  background: #3498db;
-  color: rgb(0, 0, 0);
-  font-size: 14px; 
-  cursor: pointer;
-  border-radius: 15px;
-}
-
-.sidebar button:hover {
-  background: #1d5b85;
-}
-
-.main-content {
-  flex: 2;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-}
-
-.subscription-wrapper {
-  display: flex;
-  justify-content: space-between;
-  gap: 20px;
-  width: 90%;
-  max-width: 800px; 
-  margin: auto;
-}
-
-.subscription-category {
-  flex: 1;
-  background: #ffffff;
-  padding: 12px;
-  border-radius: 10px;
-  box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.1);
-  text-align: center;
-  min-height: 144px; 
-  max-width: 380px; 
-}
-
-.subscription-heading {
-  font-size: 16px;
-  font-weight: bold;
-  margin-bottom: 10px;
-}
-
-.subscription-content {
-  display: flex;
-  flex-direction: column;
-  gap: 1px; 
-  align-items: center;
-}
-
-.proceed-button-container {
-  display: flex;
-  justify-content: center;
-  margin-top: 15px; 
-}
-
-
-.subscription-option {
-  background: transparent;
-  border: 2.5px solid #000000;
-  padding: 10px 20px;
-  border-radius: 10px;
-  font-size: 16px;
-  cursor: pointer;
-  transition: background-color 0.3s ease, color 0.3s ease;
-  color: rgb(0, 0, 0);
-}
-
-
-.subscription-option:hover {
-  background-color: #4c7ca6;
-  color: white;
-}
-
-.subscription-option.selected {
-  background-color: #4c7ca6 !important;
-  color: white;
-}
+.sayed-dashboard-container {
+    display: flex;
+    height: 75vh !important;
+    background: #ffffff;
+  }
+  
+  .sayed-sidebar {
+    width: 180px;
+    padding: 8px;
+    background: #2c3e50;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+  
+  .sayed-sidebar h2 {
+    text-align: center;
+    margin-bottom: 15px;
+    color: white;
+    font-size: 18px;
+  }
+  
+  .sayed-sidebar button {
+    width: 100%;
+    padding: 8px;
+    background: #3498db;
+    color: rgb(0, 0, 0);
+    font-size: 14px;
+    cursor: pointer;
+    border-radius: 15px;
+  }
+  
+  .sayed-sidebar button:hover {
+    background: #1d5b85;
+  }
+  
+  .sayed-main-content {
+    flex: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+  
+  .sayed-subscription-wrapper {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    width: 90%;
+    max-width: 800px;
+    margin: auto;
+  }
+  
+  .sayed-subscription-category {
+    flex: 1;
+    background: #ffffff;
+    padding: 12px;
+    border-radius: 10px;
+    box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.1);
+    text-align: center;
+    min-height: 144px;
+    max-width: 380px;
+    height: 375px;
+  }
+  
+  .sayed-subscription-heading {
+    font-size: 16px;
+    font-weight: bold;
+    margin-bottom: 10px;
+  }
+  
+  .sayed-subscription-content {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    align-items: center;
+  }
+  
+  .sayed-proceed-button-container {
+    display: flex;
+    justify-content: center;
+    gap: 20px; /* space between buttons */
+    margin-top: 30px;
+  }
+  
+  /* ✅ Proceed to Payment button */
+  .sayed-confirm-button {
+    background-color: #4caf50;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+  }
+  
+  .sayed-confirm-button:hover {
+    background-color: #43a047;
+  }
+  
+  /* 🔙 Back button next to Proceed */
+  .sayed-back-text-button {
+    background-color: #e0e0e0;
+    color: #333;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+  }
+  
+  .sayed-back-text-button:hover {
+    background-color: #cfcfcf;
+  }
+  
+  /* 🔙 Legacy back text style (if needed elsewhere) */
+  .sayed-back-text {
+    font-size: 16px;
+    font-weight: 500;
+    color: #333;
+    cursor: pointer;
+    margin: 16px 24px;
+    display: inline-block;
+    transition: color 0.2s ease;
+  }
+  
+  .sayed-back-text:hover {
+    color: #007bff;
+    text-decoration: underline;
+  }
+  
+  .sayed-subscription-option {
+    background: transparent;
+    border: 2.5px solid #000000;
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background-color 0.3s ease, color 0.3s ease;
+    color: rgb(0, 0, 0);
+  }
+  
+  .sayed-subscription-option:hover {
+    background-color: #4c7ca6;
+    color: white;
+  }
+  
+  .sayed-subscription-option.sayed-selected {
+    background-color: #4c7ca6 !important;
+    color: white;
+  }
+  
