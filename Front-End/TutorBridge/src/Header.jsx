@@ -28,13 +28,16 @@ const Header = () => {
              
              
               <li className="nav-item" >
-                <a href="/Search" className="nav-link text-white" style={{ fontSize: '20px' }}>Home</a>
+                <a href="/Home" className="nav-link text-white" style={{ fontSize: '20px' }}>Home</a>
               </li>
               <li className="nav-item">
                  <Link to="/Booking" className="nav-link text-white" style={{ fontSize: '20px' }}>Booking</Link>
               </li>
               <li className="nav-item">
               <Link to="/progress" className="nav-link text-white" style={{ fontSize: '20px' }}>Progress</Link>
+              </li>
+              <li className="nav-item">
+              <Link to="/Message" className="nav-link text-white" style={{ fontSize: '20px' }}>Message</Link>
               </li>
               <li className="nav-item">
               <Link to="/subscriptions" className="nav-link text-white" style={{ fontSize: '20px' }}>
