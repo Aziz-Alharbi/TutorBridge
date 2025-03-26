@@ -1,12 +1,22 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import '/src/components/Booking/Calendar.css';
 import axios from 'axios';
 import BookingForm from './BookingForm';
 import BookedInfo from './BookedInfo';
 
-function TutorCalendar() {
-  const { tutorId } = useParams();
+const TutorCalendar = ({ tutorId, viewMode, studentId }) => {
+  const { tutorId: paramTutorId } = useParams(); // Get tutor ID from URL if available
+  const finalTutorId = tutorId || paramTutorId; // Use prop first, fallback to URL
+
+
+  const location = useLocation();
+  const queryParams = new URLSearchParams(location.search);
+  const paramStudentId = queryParams.get("studentId");
+  const finalStudentId = studentId || paramStudentId; 
+
+
+  
   const [tutor, setTutor] = useState(null);
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
@@ -58,12 +68,13 @@ function TutorCalendar() {
   const days = generateWeekDays();
 
   useEffect(() => {
-    axios.get(`http://localhost:8080/api/bookings/${tutorId}?weekOffset=${currentWeekOffset}`)
+    axios.get(`http://localhost:8080/api/bookings/${finalTutorId}?weekOffset=${currentWeekOffset}`)
+
       .then((response) => {
         setTutor(response.data.tutor);
         const fetchedBookings = response.data.bookings;
   
-        // ✅ Fix: Ensure bookings are properly saved in state
+        // Fix: Ensure bookings are properly saved in state
         setBookedSlots(new Set(fetchedBookings.map(booking => ({
           id: booking.id, // Store the ID too
           key: `${booking.day}-${booking.time}` // Keep existing key
@@ -74,7 +85,9 @@ function TutorCalendar() {
       .catch((error) => {
         console.error("Error fetching tutor or bookings:", error);
       });
-  }, [tutorId, currentWeekOffset, bookedSlots]); // ✅ Depend on bookedSlots to refetch after booking
+  }, [finalTutorId, currentWeekOffset, bookedSlots]); 
+
+
 
 
   const hours = ["9 AM", "10 AM", "11 AM", "12 PM", "1 PM", "2 PM", "3 PM", "4 PM", "5 PM", "6 PM", "7 PM"];
@@ -112,8 +125,8 @@ function TutorCalendar() {
     setBookedSlots((prevSlots) => new Set([...prevSlots, slotKey])); // Update state
   
     // ✅ Force backend refetch to persist data
-    axios.get(`http://localhost:8080/api/bookings/${tutorId}?weekOffset=${currentWeekOffset}`)
-      .then((response) => {
+    axios.get(`http://localhost:8080/api/bookings/${finalTutorId}?weekOffset=${currentWeekOffset}`)
+    .then((response) => {
         const fetchedBookings = response.data.bookings;
         const updatedBookedSet = new Set(
           fetchedBookings.map(booking => `${booking.day}-${booking.time}`)
@@ -135,12 +148,22 @@ function TutorCalendar() {
 
     
     <div className="container bg-light pt-4 rounded border mt-4 mb-4 border border-dark p-3" style={{ height: '920px', width: '1000px' }}>
-      <h3 className="text-center" style={{ marginBottom: '10px' }}>
-        {tutor ? `Available Slots for ${tutor.firstName} ${tutor.lastName}` : "Loading..."}
-      </h3>
-      <button className="btn btn-secondary fw-bold mb-3" onClick={() => navigate('/Home')}>
-        Back
-      </button>
+      
+      {viewMode === "student" ? (
+  <div>
+    <h3 className="text-center" style={{ marginBottom: '10px' }}>
+      {tutor ? `Available Slots for ${tutor.firstName} ${tutor.lastName}` : "Loading..."}
+    </h3>
+
+    <button className="btn btn-secondary fw-bold mb-3" onClick={() => navigate('/Home')}>
+      Back
+    </button>
+  </div>
+) : (
+  <h3 className="text-center" style={{ marginBottom: '10px' }}>
+    {tutor ? `Available Slots for ${tutor.firstName} ${tutor.lastName}` : "Loading..."}
+  </h3>
+)}
       
 
         <div className="text-center ">
@@ -201,6 +224,8 @@ function TutorCalendar() {
           handleClose={() => setOpen(false)} 
           tutor={tutor} 
           slot={selectedSlot} 
+         // studentId={studentId} 
+          studentId={finalStudentId}
           onConfirm={handleBookingSuccess}  
         />
       )}

@@ -17,10 +17,10 @@ const Content = () => {
 
 
   const [data, setData] = useState([]);
-  const [userRole, setUserRole] = useState(localStorage.getItem("userRole") || "student");
-
+  
  
-
+  const [userRole, setUserRole] = useState(localStorage.getItem("userRole") || "");
+  const [selectedId, setSelectedId] = useState("");
 
 
 
@@ -37,20 +37,20 @@ const Content = () => {
 
 
   useEffect(() => {
-      fetch(`http://localhost:8080/api/data?role=${userRole}`)
-        .then((res) => res.json())
-        .then((data) => {
-          if (Array.isArray(data)) {
-            setData(data);
-          } else {
-            setData([]); // Prevents map error if response is not an array
-          }
-        })
-        .catch((err) => {
-          console.error("Error fetching data:", err);
-          setData([]); // Handle errors gracefully
-        });
-    }, [userRole]);
+    fetch(`http://localhost:8080/api/data?role=${userRole}&id=${selectedId}`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (Array.isArray(data)) {
+          setData(data);
+        } else {
+          setData([]); // Prevents errors if response is not an array
+        }
+      })
+      .catch((err) => {
+        console.error("Error fetching data:", err);
+        setData([]);
+      });
+  }, [userRole, selectedId]);
 
 
 
@@ -65,8 +65,9 @@ const Content = () => {
     
     <>
 
-          <UserRoleSwitcher onRoleChange={setUserRole} />
-          <h2>Data for {userRole}</h2>
+          <UserRoleSwitcher onRoleChange={setUserRole} onIdChange={setSelectedId} />
+
+          <h2>Data for {userRole} (ID: {selectedId})</h2>
 
 
       {/* Header Buttons */}
@@ -161,8 +162,8 @@ const Content = () => {
 
         {activeView === 'Tutor Calendar' && (
           <div className="mb-4 ">
-            <TutorCalendar />
-          </div>
+    <TutorCalendar tutorId={selectedId} userRole={userRole} viewMode="owner"/>  {/* Pass selectedId here */}
+    </div>
         )} 
 
       {/* Content Section */}
@@ -185,3 +186,14 @@ const Content = () => {
 };
 
 export default Content;
+
+
+
+
+
+
+
+
+
+
+

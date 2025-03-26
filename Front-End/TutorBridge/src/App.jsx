@@ -48,7 +48,6 @@ function App() {
           <Route path="/register" element={<Register />} />
           <Route path="/MileStone" element={<MileStone />} />
           <Route path="/calendar/:tutorId" element={<TutorCalendar />} />
-
         </Routes>
       </Layout>
     </Router>

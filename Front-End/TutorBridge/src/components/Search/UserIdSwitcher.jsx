@@ -1,25 +1,46 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
-const UserIdSwitcher = ({ onIdChange }) => {
-  const defaultId = localStorage.getItem("userId") || "1"; // Default ID
-  const [userId, setUserId] = useState(defaultId);
+const UserRoleSwitcher = ({ onRoleChange, onIdChange }) => {
+  const [userRole, setUserRole] = useState(""); // No default role
+  const [selectedId, setSelectedId] = useState(""); // No default ID
+  const ids = ["1", "2", "3"]; // IDs for both roles
 
-  const handleChange = (e) => {
+  // Handle role selection
+  const handleRoleChange = (e) => {
+    const role = e.target.value;
+    setUserRole(role);
+    localStorage.setItem("userRole", role);
+    onRoleChange(role);
+    setSelectedId(""); // Reset ID when role changes
+  };
+
+  // Handle ID selection
+  const handleIdChange = (e) => {
     const id = e.target.value;
-    setUserId(id);
-    localStorage.setItem("userId", id);
+    setSelectedId(id);
     onIdChange(id);
   };
 
   return (
-    <select onChange={handleChange} value={userId}>
-      <option value="1">Student ID 1</option>
-      <option value="2">Student ID 2</option>
-      <option value="3">Student ID 3</option>
-      <option value="101">Tutor ID 101</option>
-      <option value="102">Tutor ID 102</option>
-    </select>
+    <div>
+      {/* Role Dropdown */}
+      <select onChange={handleRoleChange} value={userRole}>
+        <option value="" disabled>Select Role</option>
+        <option value="student">Student</option>
+        <option value="tutor">Tutor</option>
+      </select>
+
+      {/* ID Dropdown (Disabled if no role is selected) */}
+      <select onChange={handleIdChange} value={selectedId} disabled={!userRole}>
+        <option value="" disabled>Select ID</option>
+        {ids.map((id) => (
+          <option key={id} value={id}>
+            {id}
+          </option>
+        ))}
+      </select>
+    </div>
   );
 };
 
-export default UserIdSwitcher;
+export default UserRoleSwitcher;
