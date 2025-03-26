@@ -48,6 +48,7 @@ function ProfileBox({ tutor }) {
 
 
               <button className="fw-bold d-none d-md-block"           onClick={() => navigate(`/message`)}      style={{  padding: '5px 5px', backgroundColor: "#06485e", color: "white" }}>
+
                 Message me
               </button>
 

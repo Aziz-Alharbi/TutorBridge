@@ -16,6 +16,7 @@ import axios from "axios";
 
 
 
+
 const Search = () => {
   const [tutors, setTutors] = useState([]);
   const [data, setData] = useState([]);
@@ -182,9 +183,8 @@ const [formData, setFormData] = useState({
 
 
 
-
-
             <div className="justify-content-center bg-light p-3 rounded border bg-light" style={{  marginBottom: '100px' }}>
+
             <h1 className="text-center mt-7 mb-4 " style={{ paddingBottom: '15px' }}>Tutor List</h1>
             <div className="bg-light p-4 rounded border border-dark" style={{  maxHeight: "55vh", minHeight: "40vh", overflowY: "auto" }}>
               {tutors.length > 0 ? (

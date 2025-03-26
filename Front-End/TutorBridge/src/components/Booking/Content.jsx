@@ -25,6 +25,7 @@ const Content = () => {
   const [selectedId] = useState(localStorage.getItem("userId") || "");
 
 
+
   useEffect(() => {
     axios.get(`http://localhost:8080/api/tutors/${tutorId}`)
       .then((response) => {
@@ -65,7 +66,6 @@ const Content = () => {
     
     <>
 
-          
 
 
       {/* Header Buttons */}
