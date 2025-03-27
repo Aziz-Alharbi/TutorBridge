@@ -1936,4 +1936,60 @@ canvas {
   font-size: 16px;
   font-weight: 600;
   color: #333;
+}/* Style for all dropdown menus */
+.goals-dropdown, .needs-dropdown, select {
+  background-color: white !important;
+  color: black !important;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  padding: 8px 12px;
+  width: 100%;
+  font-size: 16px;
+  appearance: menulist; /* Show the dropdown arrow */
+}
+
+/* Style for dropdown options */
+.goals-dropdown option, .needs-dropdown option, select option {
+  background-color: white;
+  color: black;
+  padding: 8px;
+}
+
+/* Hover state for dropdowns */
+.goals-dropdown:hover, .needs-dropdown:hover, select:hover {
+  border-color: #999;
+}
+
+/* Focus state for dropdowns */
+.goals-dropdown:focus, .needs-dropdown:focus, select:focus {
+  outline: none;
+  border-color: #4a90e2;
+  box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.2);
+}
+
+/* Ensure selected tags are readable */
+.selected-item {
+  background-color: #e8f0fe;
+  color: #1a73e8;
+  border: 1px solid #c6dafc;
+  padding: 5px 10px;
+  margin: 5px;
+  border-radius: 4px;
+  display: inline-block;
+}
+
+/* Style for the remove button in selection tags */
+.remove-item-btn {
+  background: none;
+  border: none;
+  color: #666;
+  margin-left: 5px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+/* Change placeholder text color to be more visible */
+::placeholder {
+  color: #999;
+  opacity: 1;
 }
