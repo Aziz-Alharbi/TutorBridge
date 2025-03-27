@@ -1,9 +1,14 @@
 package com.example.demo.models;
 
 import jakarta.persistence.*;
+import lombok.*;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "tutors")
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
 public class Tutor {
 
     @Id
@@ -15,10 +20,18 @@ public class Tutor {
     @Column(name = "first_name", length = 50, nullable = false)
     private String firstName;
 
-    @Column(name = "last_name", length = 50, nullable = false)
+    @Column(nullable = false, length = 50)
     private String lastName;
 
-    @Column(name = "rating")
+    @Column(nullable = false, unique = true)
+    private String email;
+
+    @Column(nullable = false)
+    private String password;
+
+    @Column(length = 255)
+    private String subject;
+
     private Integer rating;
 
     @Column(name = "speciality")
