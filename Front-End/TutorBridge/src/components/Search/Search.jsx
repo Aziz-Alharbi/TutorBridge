@@ -14,9 +14,6 @@ import axios from "axios";
 
 
 
-
-
-
 const Search = () => {
   const [tutors, setTutors] = useState([]);
   const [data, setData] = useState([]);

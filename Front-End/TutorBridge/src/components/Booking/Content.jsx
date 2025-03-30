@@ -18,12 +18,9 @@ const Content = () => {
   const [data, setData] = useState([]);
   
  
-  // const [userRole, setUserRole] = useState(localStorage.getItem("userRole") || "");
-  // const [selectedId, setSelectedId] = useState("");
-
+  
   const [userRole] = useState(localStorage.getItem("userRole") || "");
   const [selectedId] = useState(localStorage.getItem("userId") || "");
-
 
 
   useEffect(() => {
