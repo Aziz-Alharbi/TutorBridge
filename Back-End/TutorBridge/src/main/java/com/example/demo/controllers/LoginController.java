@@ -5,6 +5,7 @@ import com.example.demo.dto.LoginResponse;
 import com.example.demo.services.LoginService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -19,8 +20,15 @@ public class LoginController {
         this.loginService = loginService;
     }
 
+//    @PostMapping("/login")
+//    public LoginResponse loginUser(@RequestBody @Valid LoginRequest request) {
+//        return loginService.loginUser(request);
+//    }
+
     @PostMapping("/login")
-    public LoginResponse loginUser(@RequestBody @Valid LoginRequest request) {
-        return loginService.loginUser(request);
+    public ResponseEntity<LoginResponse> loginUser(@RequestBody @Valid LoginRequest request) {
+        LoginResponse response = loginService.loginUser(request);
+        return ResponseEntity.ok(response);
     }
+
 }

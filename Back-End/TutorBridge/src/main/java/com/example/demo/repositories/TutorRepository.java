@@ -1,6 +1,9 @@
 package com.example.demo.repositories;
 
 import com.example.demo.models.Tutor;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 import java.util.Optional;
@@ -25,4 +28,11 @@ public interface TutorRepository extends JpaRepository <Tutor, Long> {
         //  Filter by speciality first, then search by full name (first + last name together)
         List<Tutor> findBySpecialityAndFirstNameContainingIgnoreCaseAndLastNameContainingIgnoreCase(
                 String speciality, String firstName, String lastName);
+
+        Optional<Tutor> findByEmail(@NotBlank(message = "Email is required") @Email(message = "Invalid email format") String email);
+
+        boolean existsByEmail(@NotBlank(message = "Email is required") @Email(message = "Invalid email format") @Pattern(
+                regexp = "^[a-zA-Z0-9._%+-]+@brunel\\.ac\\.uk$",
+                message = "Email must be a valid Brunel University email"
+        ) String email);
 }

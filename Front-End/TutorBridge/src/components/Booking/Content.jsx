@@ -4,7 +4,6 @@ import TutorCalendar from '/src/components/Booking/TutorCalendar';
 import CurrentBooking from '/src/components/Booking/CurrentBookings';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import { useParams } from 'react-router-dom';
-import UserRoleSwitcher from "../Search/UserRoleSwitcher";
 
 import axios from 'axios';
 import MoreInfoModal from './MoreInfoModal';
@@ -19,10 +18,11 @@ const Content = () => {
   const [data, setData] = useState([]);
   
  
-  const [userRole, setUserRole] = useState(localStorage.getItem("userRole") || "");
-  const [selectedId, setSelectedId] = useState("");
+  // const [userRole, setUserRole] = useState(localStorage.getItem("userRole") || "");
+  // const [selectedId, setSelectedId] = useState("");
 
-
+  const [userRole] = useState(localStorage.getItem("userRole") || "");
+  const [selectedId] = useState(localStorage.getItem("userId") || "");
 
 
   useEffect(() => {
@@ -65,9 +65,7 @@ const Content = () => {
     
     <>
 
-          <UserRoleSwitcher onRoleChange={setUserRole} onIdChange={setSelectedId} />
-
-          <h2>Data for {userRole} (ID: {selectedId})</h2>
+          
 
 
       {/* Header Buttons */}
@@ -131,8 +129,10 @@ const Content = () => {
 
 
       {/* Heading Section */}
-      <div className="text-center mb-4" >
-      {activeView === 'My Booking' && <h2 className="fw-bold">Current Bookings</h2>}
+      <div className="text-center mb-4 " >
+      {activeView === 'My Booking' 
+      // && <h1 >Current Bookings</h1>
+      }
       
       </div>
 

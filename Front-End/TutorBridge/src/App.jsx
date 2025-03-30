@@ -15,6 +15,7 @@ import Search from "./components/Search/Search";
 import MileStone from "./components/MileStone/BronzeCertificate"
 import Message from './components/ChatBox/Message';
 import TutorCalendar from './components/Booking/TutorCalendar';
+import CardManagement from "./components/Subscription/CardManagement.jsx";
 
 const Layout = ({ children }) => {
   const location = useLocation();
@@ -47,6 +48,7 @@ function App() {
           <Route path="/MileStone" element={<MileStone />} />
           <Route path="/Message" element={<Message />} />
           <Route path="/calendar/:tutorId" element={<TutorCalendar />} />
+          <Route path="/manage-cards" element={<CardManagement />} />
         </Routes>
       </Layout>
     </Router>

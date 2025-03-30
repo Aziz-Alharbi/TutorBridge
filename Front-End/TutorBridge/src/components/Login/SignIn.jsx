@@ -48,18 +48,42 @@ const SignIn = () => {
 
       const data = await response.json();
 
-      if (data.success) {
-        alert(data.message);
-        navigate("/Search");
+      // if (data.success) {
+      //   alert(data.message);
+      //   navigate("/Search");
+      // } else {
+      //   alert(data.message);
+      // }
+
+      console.log("Login response:", data);
+
+
+      if 
+       (data.success) 
+      {
+        localStorage.setItem("userRole", data.role);
+        localStorage.setItem("userId", data.id);
+        navigate("/home"); 
       } else {
         alert(data.message);
       }
-
-    } catch (error) {
-      console.error("Login error:", error);
-      alert("An error occurred. Please try again later.");
+    } catch (err) {
+      console.error("Login error:", err);
+      alert("Something went wrong.");
     }
   };
+  //     if (response.status === 200) {
+  //       navigate("/Home");
+  //     } else {
+  //       alert("Login failed");
+  //     }
+
+
+  //   } catch (error) {
+  //     console.error("Login error:", error);
+  //     alert("An error occurred. Please try again later.");
+  //   }
+  // };
 
   return (
     <div className="sign-in-container">

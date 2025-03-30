@@ -15,16 +15,17 @@ import axios from "axios";
 
 
 
-import UserRoleSwitcher from "./UserRoleSwitcher";
 
 const Search = () => {
   const [tutors, setTutors] = useState([]);
   const [data, setData] = useState([]);
  //const [userRole, setUserRole] = useState(localStorage.getItem("userRole") || "student");
   const [searchTerm, setSearchTerm] = useState("");
+   // localStorage.setItem("userRole", response.role);
 
   const [userRole, setUserRole] = useState(localStorage.getItem("userRole") || "");
     const [selectedId, setSelectedId] = useState("1");
+
 
 const [formData, setFormData] = useState({
 
@@ -47,7 +48,7 @@ const [formData, setFormData] = useState({
   useEffect(() => {
     axios.get(`http://localhost:8080/api/tutors`, {
       params: {
-        search: searchTerm || null, // Apply search only if not empty
+        search: searchTerm || null, // Applby search only if not empty
         subject: formData.degreeProgram || null, // Apply subject filter only if selected
       },
     })
@@ -92,8 +93,6 @@ const [formData, setFormData] = useState({
   return (
     <>
     <div> 
-      <UserRoleSwitcher onRoleChange={setUserRole} />
-      <h2>Data for {userRole}</h2>
 
       {/* Common content for both roles */}
       <div>
@@ -150,11 +149,7 @@ const [formData, setFormData] = useState({
       {userRole === "student" && (
         <div>
           <div className="container rounded justify-content-between" style={{ width: '100vw', minHeight: '65vh', marginTop: '50px' }}>
-           
-           
-           
-           
-           
+
             <h1 className="text-center mt-7 mb-4 fw-bold" style={{ padding: '30px 0px', marginTop: '0px' }}>Search</h1>
             <div className="d-flex justify-content-center mb-3 " style={{ backgroundColor: '#4c7ca6' }}>
             <a className="text-white fw-bold fs-3 text-decoration-none d-none d-md-block" style={{ margin: '13px 0px', padding: '0px 15px'}} >TutorBridge</a>
@@ -189,7 +184,7 @@ const [formData, setFormData] = useState({
 
 
 
-            <div className="justify-content-center bg-light p-3 rounded border bg-dark" style={{  marginBottom: '100px' }}>
+            <div className="justify-content-center bg-light p-3 rounded border bg-light" style={{  marginBottom: '100px' }}>
             <h1 className="text-center mt-7 mb-4 " style={{ paddingBottom: '15px' }}>Tutor List</h1>
             <div className="bg-light p-4 rounded border border-dark" style={{  maxHeight: "55vh", minHeight: "40vh", overflowY: "auto" }}>
               {tutors.length > 0 ? (
@@ -212,32 +207,7 @@ const [formData, setFormData] = useState({
 
 
 
-          {/* Become a Tutor Section */}
-          {/* <div className="container mt-5 rounded justify-content-between" style={{ width: '70vw', marginBottom: '10px', minHeight: '65vh', padding: '50px 0px' }}>
-            <h2 className="text-center fw-bold"> Become a tutor! </h2>
-            <div className="d-flex container justify-content-between bg-light" style={{ width: '70vw', marginBottom: '50px', height: '45vh', padding: '50px 0px' }}>
-              <div className="container-2" style={{ marginLeft: "0px" }}>
-                <div className="rounded rounded-border rounded-circle bg-secondary"
-                  style={{ width: "250px", height: "250px", backgroundSize: "cover", backgroundImage: `url(${Submit})` }}>
-                </div>
-                <h4 className="text-center fw-bold">Submit</h4>
-              </div>
 
-              <div className="container-3" style={{ marginLeft: "20px" }}>
-                <div className="rounded rounded-border rounded-circle bg-secondary"
-                  style={{ width: "250px", height: "250px", backgroundSize: "cover", backgroundImage: `url(${Review})` }}>
-                </div>
-                <h4 className="text-center fw-bold">Under review</h4>
-              </div>
-
-              <div className="container-3" style={{ marginLeft: "20px" }}>
-                <div className="rounded rounded-border rounded-circle bg-secondary"
-                  style={{ width: "250px", height: "250px", backgroundSize: "cover", backgroundImage: `url(${Hired})` }}>
-                </div>
-                <h4 className="text-center fw-bold">Hired</h4>
-              </div>
-            </div>
-          </div> */}
         </div>
       )}
     </div> 

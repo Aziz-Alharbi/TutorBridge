@@ -1,7 +1,7 @@
 package com.example.demo.dto;
-import com.example.demo.Session.Session;
+import com.example.demo.models.Session;
 import com.example.demo.models.Tutor;
-import com.example.demo.TutorRating.TutorRating;
+
 import java.time.LocalDateTime;
 
 public class SessionResponseDTO {

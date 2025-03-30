@@ -33,17 +33,20 @@ public class LoginService {
         Optional<Student> studentOpt = studentRepository.findByEmail(request.getEmail());
         if (studentOpt.isPresent() &&
                 passwordEncoder.matches(request.getPassword(), studentOpt.get().getPassword())) {
-            return new LoginResponse("Student login successful", true, "student");
+            Student student = studentOpt.get();
+            return new LoginResponse("Student login successful", true, "student", student.getId());
         }
 
         // Try tutor
         Optional<Tutor> tutorOpt = tutorRepository.findByEmail(request.getEmail());
         if (tutorOpt.isPresent() &&
                 passwordEncoder.matches(request.getPassword(), tutorOpt.get().getPassword())) {
-            return new LoginResponse("Tutor login successful", true, "tutor");
+            Tutor tutor = tutorOpt.get();
+            return new LoginResponse("Tutor login successful", true, "tutor", tutor.getId());
         }
 
-        // If neither matched
-        return new LoginResponse("Invalid email or password", false, null);
+        // Login failed
+        return new LoginResponse("Invalid email or password", false, null, null);
     }
+
 }

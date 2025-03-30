@@ -6,12 +6,16 @@ import com.example.demo.models.Student;
 import com.example.demo.models.Tutor;
 import com.example.demo.repositories.StudentRepository;
 import com.example.demo.repositories.TutorRepository;
+import lombok.Getter;
+import lombok.Setter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@Getter
+@Setter
 public class RegistrationService {
 
     private final StudentRepository studentRepository;

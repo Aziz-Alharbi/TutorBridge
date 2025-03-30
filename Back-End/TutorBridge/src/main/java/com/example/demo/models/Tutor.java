@@ -2,20 +2,21 @@ package com.example.demo.models;
 
 import jakarta.persistence.*;
 import lombok.*;
+
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "tutors")
 @Data
-@NoArgsConstructor
 @AllArgsConstructor
 public class Tutor {
+
+    public Tutor() {
+    }
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
-
 
     @Column(name = "first_name", length = 50, nullable = false)
     private String firstName;
@@ -38,9 +39,23 @@ public class Tutor {
     private String speciality;
 
     @Column(name = "Bio")
-    private String Bio;
+    private String bio;
 
-    // Getters and Setters
+    @Column(nullable = false)
+    private LocalDateTime createdAt = LocalDateTime.now();
+
+    @Column(nullable = false)
+    private Boolean verified = false;
+
+    public Tutor(String firstName, String lastName, String email, String password) {
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.email = email;
+        this.password = password;
+    }
+
+    // Getters and Setters...
+
     public Long getId() {
         return id;
     }
@@ -73,9 +88,13 @@ public class Tutor {
         this.speciality = speciality;
     }
 
-    public String getBio() { return Bio;}
+    public String getBio() {
+        return bio;
+    }
 
-    public void setBio(String Bio) { this.Bio = Bio; }
+    public void setBio(String bio) {
+        this.bio = bio;
+    }
 
     public Integer getRating() {
         return rating;
@@ -84,4 +103,14 @@ public class Tutor {
     public void setRating(Integer rating) {
         this.rating = rating;
     }
+
+    public String getPassword() {
+        return password;
+    }
+
+
+    public void setVerified(Boolean verified) {
+        this.verified = verified;
+    }
+
 }
