@@ -1,7 +1,7 @@
 package com.example.demo.controllers;
 
-import com.example.demo.Session.Session;
-import com.example.demo.TutorRating.TutorRating;
+import com.example.demo.models.Session;
+import com.example.demo.models.TutorRating;
 import com.example.demo.dto.RatingRequestDTO;
 import com.example.demo.services.SessionService;
 import com.example.demo.services.TutorRatingService;

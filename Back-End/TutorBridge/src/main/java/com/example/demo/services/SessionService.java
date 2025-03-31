@@ -1,6 +1,6 @@
 package com.example.demo.services;
 
-import com.example.demo.Session.Session;
+import com.example.demo.models.Session;
 import com.example.demo.repositories.SessionRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
