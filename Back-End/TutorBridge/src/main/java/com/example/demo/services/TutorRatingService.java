@@ -1,7 +1,7 @@
 package com.example.demo.services;
 
-import com.example.demo.Session.Session;
-import com.example.demo.TutorRating.TutorRating;
+import com.example.demo.models.Session;
+import com.example.demo.models.TutorRating;
 import com.example.demo.models.Tutor;
 import com.example.demo.repositories.SessionRepository;
 import com.example.demo.repositories.TutorRatingRepository;
