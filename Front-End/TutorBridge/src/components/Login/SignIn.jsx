@@ -71,7 +71,9 @@ const SignIn = () => {
       console.error("Login error:", err);
       alert("Something went wrong.");
     }
-  };
+  }
+
+
   //     if (response.status === 200) {
   //       navigate("/Home");
   //     } else {
@@ -130,10 +132,11 @@ const SignIn = () => {
           </form>
         </div>
 
-        <footer className="footer">
+        
+      </div>
+      <footer className="footer">
           <p>&copy; {new Date().getFullYear()} TutorBridge. All rights reserved.</p>
         </footer>
-      </div>
     </div>
   );
 };
