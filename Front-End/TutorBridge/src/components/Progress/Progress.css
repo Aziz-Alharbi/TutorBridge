@@ -15,12 +15,39 @@
   gap: 8px;
 }
 
+/* THIS IS THE SECTION THAT NEEDS TO BE FIXED */
+/* Clean 2x2 Grid Layout */
 .content {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  grid-template-rows: repeat(2, 1fr);
-  gap: 15px;
-  padding: 8px;
+  display: grid !important;
+  grid-template-columns: repeat(2, 1fr) !important;
+  grid-template-rows: repeat(2, 1fr) !important;
+  gap: 15px !important;
+  width: 100% !important;
+  height: 100% !important;
+  background-color: transparent !important;
+}
+
+/* Remove default borders or dividers */
+.content > * {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  align-items: center !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 200px !important;
+  border: none !important;
+  background-color: #f5f5f5 !important;
+  border-radius: 8px !important;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1) !important;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .content {
+    grid-template-columns: 1fr !important;
+    grid-template-rows: repeat(4, auto) !important;
+  }
 }
 
 /* Card styles */
@@ -1567,8 +1594,7 @@ canvas {
   font-size: 16px;
   font-weight: 600;
   color: #333;
-}
-.card {
+}.card {
   border-radius: 8px;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   background-color: #fff;
@@ -1752,6 +1778,7 @@ canvas {
   font-weight: 600;
   color: #333;
 }
+
 /* Student Tracker Styles */
 .card {
   border-radius: 8px;
@@ -1936,7 +1963,9 @@ canvas {
   font-size: 16px;
   font-weight: 600;
   color: #333;
-}/* Style for all dropdown menus */
+}
+
+/* Style for all dropdown menus */
 .goals-dropdown, .needs-dropdown, select {
   background-color: white !important;
   color: black !important;
