@@ -1,6 +1,5 @@
 
 import React, { useEffect, useState } from 'react';
-import UserRoleSwitcher from "../Search/UserRoleSwitcher";
 import './Progress.css';
 
 // Import all components from the same directory
@@ -737,7 +736,6 @@ function ProgressTracking() {
     <div>
       <div className="header-container">
         <div className="role-switcher-container">
-          <UserRoleSwitcher onRoleChange={handleRoleChange} />
           <span className="role-label">
             {userRole === "tutor" ? "Tutor View" : `Student View: ${selectedStudent}`}
           </span>

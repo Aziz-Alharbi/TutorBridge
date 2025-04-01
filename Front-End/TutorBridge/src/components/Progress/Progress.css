@@ -1159,6 +1159,236 @@ canvas {
     gap: 10px;
   }
   
+  @keyframes slide-down {
+    from { transform: translateY(-20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  
+  @keyframes fade-out {
+    from { opacity: 1; }
+    to { opacity: 0; }
+  }
+  
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .header-container {
+      flex-direction: column;
+      gap: 12px;
+    }
+    
+    .right-buttons {
+      width: 100%;
+      justify-content: center;
+    }
+    
+    .select-student-container {
+      margin-left: 0;
+    }
+    
+    .content {
+      grid-template-columns: 1fr;  /* Change to 1 column on mobile */
+
+    }
+    
+    .card {
+      min-height: 200px; /* Reduced from 250px */
+    }
+    
+    .recommendation-item {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+    
+    .implementation-toggle {
+      align-self: flex-end;
+    }
+    
+    .dashboard-grid {
+      grid-template-columns: 1fr;
+    }
+    
+    .report-options {
+      grid-template-columns: 1fr;
+    }
+    
+    .grade-input-row {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+    }
+    
+    .grade-input-row select {
+      width: 100%;
+    }
+    
+    .comment-container {
+      margin-top: 10px;
+    }
+    
+    .comment-input {
+      padding: 6px 8px;
+    }
+  }
+  /* Add these styles to your existing CSS file */
+  
+  .dashboard-card {
+    margin-bottom: 20px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  
+  .dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 20px;
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #eaeaea;
+    cursor: pointer;
+  }
+  
+  .dashboard-header h3 {
+    margin: 0;
+    color: #2c3e50;
+    font-size: 1.3rem;
+  }
+  
+  .toggle-btn {
+    background: none;
+    border: none;
+    color: #3498db;
+    font-size: 1rem;
+    cursor: pointer;
+  }
+  
+  .dashboard-details {
+    padding: 0;
+  }
+  
+  .dashboard-section {
+    padding: 15px 20px;
+    border-bottom: 1px solid #eaeaea;
+  }
+  
+  .dashboard-section h4 {
+    margin: 0 0 15px 0;
+    color: #34495e;
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+  
+  /* More compact module recommendations styling */
+  .module-recommendations.compact {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 15px;
+  }
+  
+  .module-recommendation-card {
+    border: 1px solid #eaeaea;
+    border-radius: 6px;
+    overflow: hidden;
+    background-color: #fff;
+    transition: all 0.2s ease;
+  }
+  
+  .module-recommendation-card:hover {
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+  }
+  
+  .module-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 15px;
+    background-color: #f5f7fa;
+    cursor: pointer;
+  }
+  
+  .module-name {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 500;
+  }
+  
+  .expand-icon {
+    color: #7f8c8d;
+    font-size: 0.8rem;
+  }
+  
+  .recommendation-details {
+    padding: 10px 15px;
+  }
+  
+  .recommendation-category {
+    margin-bottom: 12px;
+  }
+  
+  .recommendation-category h6 {
+    margin: 0 0 5px 0;
+    font-size: 0.9rem;
+    color: #2980b9;
+    font-weight: 600;
+  }
+  
+  .recommendation-category p {
+    margin: 0;
+    font-size: 0.85rem;
+    color: #555;
+    line-height: 1.4;
+  }
+  
+  .performance-section {
+    background-color: #f9f9f9;
+  }
+  
+  .grades-placeholder-message {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px;
+    background-color: #fff;
+    border-radius: 6px;
+    border: 1px dashed #ddd;
+  }
+  
+  .grades-placeholder-message p {
+    margin: 0;
+    color: #7f8c8d;
+  }
+  
+  .btn-sm {
+    padding: 5px 10px;
+    font-size: 0.85rem;
+  }
+  
+  .report-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  
+  .report-btn {
+    padding: 8px 15px;
+    background-color: #3498db;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: background-color 0.2s;
+  }
+  
+  .report-btn:hover {
+    background-color: #2980b9;
+  }
   .select-tutor-container {
     margin-left: 0;
     width: 100%;

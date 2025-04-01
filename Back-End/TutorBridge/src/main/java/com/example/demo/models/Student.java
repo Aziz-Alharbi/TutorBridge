@@ -7,9 +7,12 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "students")
 @Data
-@NoArgsConstructor
+//@NoArgsConstructor
 @AllArgsConstructor
 public class Student {
+
+    public Student() {
+    }
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -37,4 +40,18 @@ public class Student {
         this.password = password;
         this.createdAt = LocalDateTime.now();
     }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public Long getId() {
+        return studentId;
+    }
+
+//    public void setId(Long id) {
+//        this.id = id;
+//    }
+
+
 }

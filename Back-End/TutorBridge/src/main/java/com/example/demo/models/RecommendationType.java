@@ -14,4 +14,10 @@ public class RecommendationType {
 
     @Column(name = "type_name", nullable = false, unique = true)
     private String typeName;
+
+
+
+    public String getTypeName() {
+        return typeName;
+    }
 }
