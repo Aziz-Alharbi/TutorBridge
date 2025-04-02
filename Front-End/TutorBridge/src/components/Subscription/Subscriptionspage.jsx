@@ -34,7 +34,7 @@ const Subscriptionspage = () => {
         <h2>Menu</h2>
         <button onClick={() => setSelectedpage("subscriptions")}>Subscriptions</button>
         <button onClick={() => navigate("/manage-cards")}>Card Management</button>
-        <button onClick={() => setSelectedpage("issues")}>Issues</button>
+        {/* <button onClick={() => setSelectedpage("issues")}>Issues</button> */}
       </aside>
 
       <main className="sayed-main-content">
