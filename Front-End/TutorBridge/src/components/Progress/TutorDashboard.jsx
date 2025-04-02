@@ -1,5 +1,4 @@
-import Re #
-ct, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import ChartWrapper from "./ChartWrapper";
 import PlaceholderMessage from "./PlaceholderMessage";
 import GradesCard from "./GradesCard";
