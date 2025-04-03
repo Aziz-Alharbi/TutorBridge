@@ -1,71 +1,184 @@
-.card-management-container {
-  width: 100%;
-  max-width: 400px;
-  margin: auto;
-  padding: 20px;
-  background: #ffffff;
-  border-radius: 8px;
-  box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+.card-management {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+.card-management h2 {
+  color: #333;
+  margin-bottom: 2rem;
+  text-align: center;
+}
+
+.error-message {
+  background-color: #ffebee;
+  color: #c62828;
+  padding: 1rem;
+  border-radius: 4px;
+  margin-bottom: 1rem;
+  text-align: center;
 }
 
 .card-form {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.card-form input {
-  padding: 10px;
-  border-radius: 10px;
-  background-color: #000000;
-}
-.card-form button {
-  padding: 10px;
-  background: #fdfdfd;
-  color: rgb(0, 0, 0);
-  border: none;
-  border-radius: 5px;
-  cursor: pointer;
-}
-.card-form button:hover {
-  background: #0056b3;
-}
-
-.card-list {
-  margin-top: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.card {
-  padding: 15px;
-  border: 1px solid #ddd;
+  background: white;
+  padding: 2rem;
   border-radius: 8px;
-  background: rgb(255, 255, 255);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  margin-bottom: 2rem;
+}
+
+.form-group {
+  margin-bottom: 1.5rem;
+}
+
+.form-row {
   display: flex;
-  flex-direction: column;
-  gap: 5px;
+  gap: 1rem;
 }
 
-.default-card {
-  border: 2px solid #535353;
-  background: #4c7ca6;
+.form-row .form-group {
+  flex: 1;
+  margin-bottom: 0;
 }
 
-.card button {
-  padding: 8px;
-  margin-top: 5px;
-  border: none;
-  background: #4c7ca6;
-  color: white;
-  cursor: pointer;
-  border-radius: 5px;
+label {
+  display: block;
+  margin-bottom: 0.5rem;
+  color: #555;
+  font-weight: 500;
 }
-.card button:hover {
-  background: #218838;
+
+input {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 1rem;
+  transition: border-color 0.2s;
+}
+
+input:focus {
+  outline: none;
+  border-color: #2196f3;
 }
 
 .error {
-  color: red;
-  font-size: 12px;
+  color: #c62828;
+  font-size: 0.875rem;
+  margin-top: 0.25rem;
+  display: block;
+}
+
+button {
+  background-color: #2196f3;
+  color: white;
+  padding: 0.75rem 1.5rem;
+  border: none;
+  border-radius: 4px;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  width: 100%;
+}
+
+button:hover {
+  background-color: #1976d2;
+}
+
+button:disabled {
+  background-color: #bdbdbd;
+  cursor: not-allowed;
+}
+
+.cards-list {
+  margin-top: 2rem;
+}
+
+.cards-list h3 {
+  color: #333;
+  margin-bottom: 1rem;
+}
+
+.card-item {
+  background: white;
+  padding: 1.5rem;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  margin-bottom: 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.card-info {
+  flex: 1;
+}
+
+.card-name {
+  font-weight: 500;
+  color: #333;
+  margin-bottom: 0.5rem;
+}
+
+.card-number {
+  color: #666;
+  margin-bottom: 0.25rem;
+}
+
+.card-expiry {
+  color: #666;
+  font-size: 0.875rem;
+}
+
+.card-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.set-default-btn {
+  background-color: #4caf50;
+  width: auto;
+}
+
+.set-default-btn:hover {
+  background-color: #388e3c;
+}
+
+.delete-btn {
+  background-color: #f44336;
+  width: auto;
+}
+
+.delete-btn:hover {
+  background-color: #d32f2f;
+}
+
+.cleanup-section {
+  background-color: #fff3cd;
+  border: 1px solid #ffeeba;
+  border-radius: 4px;
+  padding: 15px;
+  margin-bottom: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.cleanup-section p {
+  margin: 0;
+  color: #856404;
+}
+
+.cleanup-btn {
+  background-color: #dc3545;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.cleanup-btn:hover {
+  background-color: #c82333;
 }

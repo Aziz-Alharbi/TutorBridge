@@ -5,8 +5,8 @@ import Content from './components/Booking/Content';
 import Header from './Header';
 import Footer from './Footer';
 import Subscriptions from './components/Subscription/Subscriptionspage';
-import CardManagement from './components/Subscription/CardManagement'; 
 import PaymentPage from './components/Subscription/Paymentpage';
+import PaymentSuccess from './components/Subscription/PaymentSuccess';
 import Progress from './components/Progress/ProgressTracking';
 import SignIn from "./components/Login/SignIn";
 import Register from "./components/Login/Register";
@@ -16,7 +16,7 @@ import Search from "./components/Search/Search";
 import MileStone from "./components/MileStone/BronzeCertificate"
 import Message from './components/ChatBox/Message';
 import TutorCalendar from './components/Booking/TutorCalendar';
-// import CardManagement from "./components/Subscription/CardManagement.jsx";
+import CardManagement from "./components/Subscription/CardManagement.jsx";
 
 const Layout = ({ children }) => {
   const location = useLocation();
@@ -38,12 +38,12 @@ function App() {
         <Routes>
           <Route path="/Booking" element={<Content />} />
           <Route path="/subscriptions" element={<Subscriptions />} />
-          <Route path="/manage-cards" element={<CardManagement />} />  
           <Route path="/progress" element={<Progress />} />
           <Route path="/History" element={<History />} />
           <Route path="/Profile" element={<Profile />} />
           <Route path="/Home" element={<Search />} />
           <Route path="/Paymentpage" element={<PaymentPage />} />
+          <Route path="/payment-success" element={<PaymentSuccess />} />
           <Route path="/" element={<SignIn />} />
           <Route path="/signin" element={<SignIn />} />
           <Route path="/register" element={<Register />} />

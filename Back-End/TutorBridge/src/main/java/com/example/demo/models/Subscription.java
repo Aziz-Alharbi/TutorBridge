@@ -1,70 +1,124 @@
 package com.example.demo.models;
 
-import jakarta.persistence.*;
-import java.time.LocalDate;
+import java.time.LocalDateTime;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import lombok.Data;
 
 @Entity
 @Table(name = "subscriptions")
+@Data
 public class Subscription {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "subscriptions_id")
-    private Long subscriptionsId;
+    @Column(name = "subscription_id")
+    private Long id;
 
-    @Column(name = "student_id")
-    private Long studentId;
+    @ManyToOne(fetch = jakarta.persistence.FetchType.EAGER)
+    @JoinColumn(name = "student_id", nullable = false)
+    private Student student;
 
-    @Column(name = "id")
-    private Long tutorId;
-
-    @Column(length = 20)
-    private String status;
-
-    @Column(name = "start_date")
-    private LocalDate startDate;
-
-    @Column(name = "end_date")
-    private LocalDate endDate;
-
-    @Column(name = "renewal_date")
-    private LocalDate renewalDate;
-
-    @Column(name = "plan_name", length = 50)
+    @Column(name = "plan_name", nullable = false)
     private String planName;
 
+    @Column(name = "price", nullable = false)
+    private Double price;
+
+    @Column(name = "hours", nullable = false)
+    private Integer hours;
+
+    @Column(name = "start_date", nullable = false)
+    private LocalDateTime startDate;
+
+    @Column(name = "end_date", nullable = false)
+    private LocalDateTime endDate;
+
+    @Column(name = "active", nullable = false)
+    private boolean active;
+
     public Subscription() {
+        this.startDate = LocalDateTime.now();
+        this.active = true;
     }
 
-    public Long getSubscriptionsId() { return subscriptionsId; }
+    public Subscription(Student student, String planName, Double price, Integer hours) {
+        this();
+        this.student = student;
+        this.planName = planName;
+        this.price = price;
+        this.hours = hours;
+        this.endDate = this.startDate.plusMonths(1); // Set end date to 1 month from start
+    }
 
-    public void setSubscriptionsId(Long subscriptionsId) { this.subscriptionsId = subscriptionsId; }
+    // Explicit getters and setters to ensure proper JPA mapping
+    public Long getId() {
+        return id;
+    }
 
-    public Long getStudentId() { return studentId; }
+    public void setId(Long id) {
+        this.id = id;
+    }
 
-    public void setStudentId(Long studentId) { this.studentId = studentId; }
+    public Student getStudent() {
+        return student;
+    }
 
-    public Long getTutorId() { return tutorId; }
+    public void setStudent(Student student) {
+        this.student = student;
+    }
 
-    public void setTutorId(Long tutorId) { this.tutorId = tutorId; }
+    public String getPlanName() {
+        return planName;
+    }
 
-    public String getStatus() { return status; }
+    public void setPlanName(String planName) {
+        this.planName = planName;
+    }
 
-    public void setStatus(String status) { this.status = status; }
+    public Double getPrice() {
+        return price;
+    }
 
-    public LocalDate getStartDate() { return startDate; }
+    public void setPrice(Double price) {
+        this.price = price;
+    }
 
-    public void setStartDate(LocalDate startDate) { this.startDate = startDate; }
+    public Integer getHours() {
+        return hours;
+    }
 
-    public LocalDate getEndDate() { return endDate; }
+    public void setHours(Integer hours) {
+        this.hours = hours;
+    }
 
-    public void setEndDate(LocalDate endDate) { this.endDate = endDate; }
+    public LocalDateTime getStartDate() {
+        return startDate;
+    }
 
-    public LocalDate getRenewalDate() { return renewalDate; }
+    public void setStartDate(LocalDateTime startDate) {
+        this.startDate = startDate;
+    }
 
-    public void setRenewalDate(LocalDate renewalDate) { this.renewalDate = renewalDate; }
+    public LocalDateTime getEndDate() {
+        return endDate;
+    }
 
-    public String getPlanName() { return planName; }
+    public void setEndDate(LocalDateTime endDate) {
+        this.endDate = endDate;
+    }
 
-    public void setPlanName(String planName) { this.planName = planName; }
-}
+    public boolean isActive() {
+        return active;
+    }
+
+    public void setActive(boolean active) {
+        this.active = active;
+    }
+} 

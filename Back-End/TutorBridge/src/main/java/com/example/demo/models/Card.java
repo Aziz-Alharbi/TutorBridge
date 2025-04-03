@@ -1,56 +1,54 @@
 package com.example.demo.models;
 
-import jakarta.persistence.*;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import lombok.Data;
 
 @Entity
 @Table(name = "cards")
+@Data
 public class Card {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long cardId;
+    private Long id;
 
-    @Column(name = "student_id")
-    private Long studentId;
+    @Column(nullable = true)
+    private String name;
 
-    @Column(name = "card_brand", length = 30)
-    private String cardBrand;
-
-    @Column(name = "card_number", length = 50)
+    @Column(name = "card_number", nullable = true)
     private String cardNumber;
 
+    @Column(nullable = true)
+    private String expiry;
+
+    @Column(nullable = true)
+    private String cvv;
+
     @Column(name = "is_default")
-    private Boolean isDefault;
+    @com.fasterxml.jackson.annotation.JsonProperty("isDefault")
+    private boolean isDefault = false;
 
-    @Column(name = "id")
-    private Long tutorId;
+    @ManyToOne
+    @JoinColumn(name = "student_id", nullable = false)
+    @JsonIgnore
+    private Student student;
 
-    public Card() {
+    public Card() {}
+
+    public Card(String name, String cardNumber, String expiry, String cvv, boolean isDefault, Student student) {
+        this.name = name;
+        this.cardNumber = cardNumber;
+        this.expiry = expiry;
+        this.cvv = cvv;
+        this.isDefault = isDefault;
+        this.student = student;
     }
-
-
-
-    public Long getCardId() { return cardId; }
-
-    public void setCardId(Long cardId) { this.cardId = cardId; }
-
-    public Long getStudentId() { return studentId;}
-
-    public void setStudentId(Long studentId) { this.studentId = studentId;   }
-
-    public String getCardBrand() { return cardBrand;}
-
-    public void setCardBrand(String cardBrand) {this.cardBrand = cardBrand; }
-
-    public String getCardNumber() { return cardNumber;}
-
-    public void setCardNumber(String cardNumber) { this.cardNumber = cardNumber; }
-
-    public Boolean getIsDefault() { return isDefault; }
-
-    public void setIsDefault(Boolean isDefault) { this.isDefault = isDefault;}
-
-    public Long getTutorId() { return tutorId; }
-
-    public void setTutorId(Long tutorId) { this.tutorId = tutorId; }
-}
+} 
