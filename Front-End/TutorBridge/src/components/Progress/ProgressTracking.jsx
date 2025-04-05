@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react';
 
+
+import React, { useEffect, useState } from 'react';
 import './Progress.css';
 
 // Import all components from the same directory

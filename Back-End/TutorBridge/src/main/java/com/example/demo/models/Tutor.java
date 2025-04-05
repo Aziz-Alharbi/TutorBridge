@@ -55,6 +55,10 @@ public class Tutor {
     }
 
     // Getters and Setters...
+<<<<<<< HEAD
+=======
+
+>>>>>>> main
 
     public Long getId() {
         return id;

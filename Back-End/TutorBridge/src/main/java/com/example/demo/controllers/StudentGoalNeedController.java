@@ -13,7 +13,7 @@ import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/students/{studentId}/goals-needs")
-@CrossOrigin(origins = "http://localhost:5180", allowCredentials = "true")
+@CrossOrigin(origins = "http://localhost:5181", allowCredentials = "true")
 public class StudentGoalNeedController {
 
     private final StudentGoalNeedService studentGoalNeedService;
