@@ -5,7 +5,7 @@ import axios from 'axios';
 import BookingForm from './BookingForm';
 import BookedInfo from './BookedInfo';
 
-const TutorCalendar = ({ tutorId, viewMode, studentId }) => {
+const TutorCalendar = ({ tutorId, viewMode, studentId, booking }) => {
   const { tutorId: paramTutorId } = useParams(); // Get tutor ID from URL if available
   const finalTutorId = tutorId || paramTutorId; // Use prop first, fallback to URL
 
@@ -75,10 +75,14 @@ const TutorCalendar = ({ tutorId, viewMode, studentId }) => {
         const fetchedBookings = response.data.bookings;
   
         // Fix: Ensure bookings are properly saved in state
+        
+
         setBookedSlots(new Set(fetchedBookings.map(booking => ({
-          id: booking.id, // Store the ID too
-          key: `${booking.day}-${booking.time}` // Keep existing key
+          id: booking.id,
+          key: `${booking.day}-${booking.time}`,// Keep existing key
+          status: booking.status
         }))));
+        
         
         
       })
@@ -191,8 +195,10 @@ const TutorCalendar = ({ tutorId, viewMode, studentId }) => {
           {days.map((day, dayIndex) => (
             <div className="calendar-column" key={dayIndex}>
               {hours.map((hour, hourIndex) => {
-          const slotKey = `${days[dayIndex].fullDate}-${hour}`; 
-          const isBooked = Array.from(bookedSlots).some(booking => booking.key === slotKey);
+          const slotKey = `${days[dayIndex].fullDate}-${hour}`;
+          const slot = Array.from(bookedSlots).find(b => b.key === slotKey); 
+          const isBooked = !!slot;
+          const isOld = slot?.status === "old";          
           return (
                   <div
                     className="calendar-slot fw-bold"
@@ -204,7 +210,8 @@ const TutorCalendar = ({ tutorId, viewMode, studentId }) => {
                     }}
                                     
                     style={{
-                      backgroundColor: isBooked ? '#ff69b4' : '#bce0fd',
+                      backgroundColor: isOld ? '#003366' : isBooked ? '#ff69b4' : '#bce0fd',
+                      color: isOld ? 'white' : 'black',
                       cursor: isBooked ? 'pointer' : 'pointer' 
 
                     }}

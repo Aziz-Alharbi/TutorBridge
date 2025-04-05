@@ -81,6 +81,8 @@ function CurrentBookingBox({ student, booking }) {
           <div className="col-3 text-center">
             {/* <div className="rounded-circle bg-warning mx-auto" style={{ width: "100px", height: "100px", backgroundSize: "cover", backgroundImage: `url(${starImage})`}}></div>
             <h4 className="fw-bold">{student.rating}</h4> */}
+
+            {booking.status}
           </div>
         </div>
       </div>
