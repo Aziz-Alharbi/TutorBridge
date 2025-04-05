@@ -13,10 +13,7 @@ import java.util.List;
 @Repository
 public interface TutorRepository extends JpaRepository <Tutor, Long> {
 
-<<<<<<< HEAD
-=======
 
->>>>>>> main
         List<Tutor> findBySpecialityContainingIgnoreCase(String speciality);
 
         //  Search by first OR last name
@@ -39,8 +36,5 @@ public interface TutorRepository extends JpaRepository <Tutor, Long> {
                 regexp = "^[a-zA-Z0-9._%+-]+@brunel\\.ac\\.uk$",
                 message = "Email must be a valid Brunel University email"
         ) String email);
-<<<<<<< HEAD
 }
-=======
-}
->>>>>>> main
+

@@ -25,16 +25,6 @@ const Content = () => {
   const [selectedId] = useState(localStorage.getItem("userId") || "");
 
 
-  useEffect(() => {
-    axios.get(`http://localhost:8080/api/tutors/${tutorId}`)
-      .then((response) => {
-        setTutor(response.data);
-      })
-      .catch((error) => {
-        console.error("Error fetching tutor:", error);
-      });
-  }, [tutorId]);
-
 
   useEffect(() => {
     fetch(`http://localhost:8080/api/data?role=${userRole}&id=${selectedId}`)
@@ -65,7 +55,9 @@ const Content = () => {
     
     <>
 
-          
+<div className="text-center mt-3">
+  <h5>User Role: {userRole} | User ID: {selectedId}</h5>
+</div>
 
 
       {/* Header Buttons */}

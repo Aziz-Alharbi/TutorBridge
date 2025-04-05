@@ -15,8 +15,5 @@ public class WebConfig implements WebMvcConfigurer {
                 .allowedHeaders("*");
     }
 
-<<<<<<< HEAD
-=======
 
->>>>>>> main
 }

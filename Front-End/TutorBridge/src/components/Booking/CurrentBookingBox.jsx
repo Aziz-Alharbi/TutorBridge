@@ -49,7 +49,7 @@ function CurrentBookingBox({ student, booking }) {
             <div className="d-flex justify-content-around" >
 
 
-              <button className="fw-bold " style={{ padding: "5px 5px", backgroundColor: "#06485e", color: "white" }}>
+              <button className="fw-bold " onClick={() => navigate(`/message`)}  style={{ padding: "5px 5px", backgroundColor: "#06485e", color: "white" }}>
                 Message me
               </button>
 
@@ -104,3 +104,5 @@ function CurrentBookingBox({ student, booking }) {
 }
 
 export default CurrentBookingBox;
+
+

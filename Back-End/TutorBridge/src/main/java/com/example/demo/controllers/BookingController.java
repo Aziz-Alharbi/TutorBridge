@@ -1,8 +1,11 @@
 package com.example.demo.controllers;
 
+//import com.example.demo.dto.UnavailableSlotRequest;
 import com.example.demo.models.Booking;
+import com.example.demo.models.Student;
 import com.example.demo.models.Tutor;
 import com.example.demo.repositories.BookingRepository;
+import com.example.demo.repositories.StudentRepository;
 import com.example.demo.services.BookingService;
 import com.example.demo.repositories.TutorRepository;
 import org.springframework.http.ResponseEntity;
@@ -19,12 +22,13 @@ public class BookingController {
     private final BookingService bookingService;
     private final TutorRepository tutorRepository;
     private final BookingRepository bookingRepository; // Declare BookingRepository
+    private StudentRepository studentRepository;
 
-
-    public BookingController(BookingService bookingService, TutorRepository tutorRepository, BookingRepository bookingRepository) {
+    public BookingController(BookingService bookingService, TutorRepository tutorRepository, BookingRepository bookingRepository, StudentRepository studentRepository) {
         this.bookingService = bookingService;
         this.tutorRepository = tutorRepository;
         this.bookingRepository = bookingRepository;
+        this.studentRepository = studentRepository;
     }
 
 
@@ -52,10 +56,61 @@ public class BookingController {
         return ResponseEntity.ok(response);
     }
 
-    @GetMapping("/current")
-    public List<Booking> getCurrentBookings() {
-        return bookingRepository.findApprovedBookings();
+
+
+//    @GetMapping("/student/{studentId}")
+//    public List<Booking> getBookingsByStudent(@PathVariable Long studentId) {
+//        return bookingService.getBookingsByStudentId(studentId);
+//    }
+
+    @GetMapping("/student/{studentId}")
+    public List<Map<String, Object>> getBookingsByStudent(@PathVariable Long studentId) {
+        List<Booking> bookings = bookingService.getBookingsByStudentId(studentId);
+        return bookings.stream().map(booking -> {
+            Map<String, Object> data = new HashMap<>();
+            data.put("booking", booking);
+            Tutor tutor = tutorRepository.findById(booking.getTutorId()).orElse(null);
+            data.put("tutor", tutor);
+            return data;
+        }).toList();
     }
+
+
+//    @GetMapping("/tutor/{tutorId}")
+//    public List<Booking> getBookingsByTutor(@PathVariable Long tutorId) {
+//        return bookingService.getBookingsByTutor(tutorId);
+//    }
+
+    @GetMapping("/tutor/{tutorId}")
+    public List<Map<String, Object>> getBookingsByTutor(@PathVariable Long tutorId) {
+        List<Booking> bookings = bookingService.getBookingsByTutor(tutorId);
+        return bookings.stream().map(booking -> {
+            Map<String, Object> data = new HashMap<>();
+            data.put("booking", booking);
+            // studentId is stored in booking
+            Student student = studentRepository.findById(booking.getStudentId()).orElse(null);
+            data.put("student", student);
+            return data;
+        }).toList();
+    }
+
+
+
+
+
+//    @PostMapping("/unavailable")
+//    public Booking markUnavailable(@RequestBody UnavailableSlotRequest request) {
+//        Booking booking = new Booking();
+//        booking.setDay(request.getDay());
+//        booking.setTime(request.getTime());
+//        booking.setStatus("unavailable");
+//        booking.setUnavailable(true);
+//
+//        booking.setTutorId(request.getTutorId());
+//
+//        return bookingRepository.save(booking);
+//    }
+
 
 
 
