@@ -23,11 +23,16 @@ public class BookingService {
 
 
 
-
     public List<Booking> getBookingsByTutor(Long tutorId) {
-        return bookingRepository.findByTutorId(tutorId);
+        return bookingRepository.findByTutorId(tutorId)
+                .stream()
+                .filter(booking -> !booking.isUnavailable()) // Exclude black/unavailable slots
+                .toList();
     }
 
+    public List<Booking> getBookingsByStudentId(Long studentId) {
+        return bookingRepository.findByStudentId(studentId);
+    }
 
     public Booking saveBooking(Booking booking) {
         if (booking.getTutorId() == null || booking.getStudentId() == null || booking.getTime() == null || booking.getDay() == null) {

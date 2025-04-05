@@ -6,7 +6,7 @@ import starImage from "../../assets/Star.png";
 
 import { useNavigate } from "react-router-dom";
 
-function CurrentBookingProfile({ tutor }) {
+function CurrentBookingProfile({ tutor, booking }) {
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
   const [selectedTutor, setSelectedTutor] = useState(null);  // State for modal tutor
@@ -15,6 +15,8 @@ function CurrentBookingProfile({ tutor }) {
     setSelectedTutor(tutor);
     setOpen(true);
   };
+
+  
   return (
 
 
@@ -35,15 +37,13 @@ function CurrentBookingProfile({ tutor }) {
           </div>
 
           <div className="col-6">
-            <p className="border rounded p-2">
-              {tutor.bio || "No bio available"}
-
-            
-            </p>
+          <h4 className="border rounded p-2">
+                {booking.day || "No booking day"} at {booking.time || "No booking time"}
+              </h4>
             <div className="d-flex justify-content-around" >
 
 
-              <button className="fw-bold " style={{ padding: "5px 5px", backgroundColor: "#06485e", color: "white" }}>
+              <button className="fw-bold " onClick={() => navigate(`/message`)}  style={{ padding: "5px 5px", backgroundColor: "#06485e", color: "white" }}>
                 Message me
               </button>
 
@@ -69,8 +69,8 @@ function CurrentBookingProfile({ tutor }) {
 
 
           <div className="col-3 text-center">
-            <div className="rounded-circle bg-warning mx-auto" style={{ width: "100px", height: "100px", backgroundSize: "cover", backgroundImage: `url(${starImage})`}}></div>
-            <h4 className="fw-bold">{tutor.rating}</h4>
+            {/* <div className="rounded-circle bg-warning mx-auto" style={{ width: "100px", height: "100px", backgroundSize: "cover", backgroundImage: `url(${starImage})`}}></div>
+            <h4 className="fw-bold">{tutor.rating}</h4> */}
           </div>
         </div>
       </div>

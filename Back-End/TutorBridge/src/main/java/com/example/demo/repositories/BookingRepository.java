@@ -8,6 +8,7 @@ import java.util.List;
 
 public interface BookingRepository extends JpaRepository<Booking, Long> {
     List<Booking> findByTutorId(Long tutorId);
+    List<Booking> findByStudentId(Long studentId);
 
 
     @Query("SELECT b FROM Booking b WHERE b.status = 'proposed'")
