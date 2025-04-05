@@ -25,7 +25,10 @@ const CurrentBookings = () => {
 
           try {
         const res = await axios.get(url);
-        const enriched = res.data.map((entry) => {
+        const enriched = res.data
+        .filter(entry => entry.booking.status !== "old")
+
+        .map((entry) => {
           if (userRole === "student") return { tutor: entry.tutor, booking: entry.booking };
           if (userRole === "tutor") return { student: entry.student, booking: entry.booking };
 

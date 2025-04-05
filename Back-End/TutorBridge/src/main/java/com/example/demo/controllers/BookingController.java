@@ -57,14 +57,9 @@ public class BookingController {
     }
 
 
-
-//    @GetMapping("/student/{studentId}")
-//    public List<Booking> getBookingsByStudent(@PathVariable Long studentId) {
-//        return bookingService.getBookingsByStudentId(studentId);
-//    }
-
     @GetMapping("/student/{studentId}")
     public List<Map<String, Object>> getBookingsByStudent(@PathVariable Long studentId) {
+        bookingService.updateOldBookingsStatus();
         List<Booking> bookings = bookingService.getBookingsByStudentId(studentId);
         return bookings.stream().map(booking -> {
             Map<String, Object> data = new HashMap<>();
@@ -76,10 +71,7 @@ public class BookingController {
     }
 
 
-//    @GetMapping("/tutor/{tutorId}")
-//    public List<Booking> getBookingsByTutor(@PathVariable Long tutorId) {
-//        return bookingService.getBookingsByTutor(tutorId);
-//    }
+
 
     @GetMapping("/tutor/{tutorId}")
     public List<Map<String, Object>> getBookingsByTutor(@PathVariable Long tutorId) {
