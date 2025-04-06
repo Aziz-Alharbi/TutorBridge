@@ -1,4 +1,5 @@
 
+
 import React, { useEffect, useState } from 'react';
 
 import './Progress.css';
@@ -954,3 +955,5 @@ function ProgressTracking() {
     </div>
   );
 }
+
+export default ProgressTracking;
