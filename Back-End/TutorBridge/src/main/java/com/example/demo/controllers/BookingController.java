@@ -32,10 +32,34 @@ public class BookingController {
     }
 
 
+//    @PostMapping
+//    public Booking createBooking(@RequestBody Booking booking) {
+//        return bookingService.saveBooking(booking);
+//    }
+
     @PostMapping
-    public Booking createBooking(@RequestBody Booking booking) {
-        return bookingService.saveBooking(booking);
+    public ResponseEntity<?> createBooking(@RequestBody Booking booking) {
+        Student student = studentRepository.findById(booking.getStudentId()).orElse(null);
+        if (student == null) {
+            return ResponseEntity.status(404).body(Map.of("error", "Student not found"));
+        }
+
+        boolean canBook = bookingService.canBook(student);
+        if (!canBook) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Booking limit reached. Please upgrade your subscription."));
+        }
+
+        Booking saved = bookingService.saveBooking(booking);
+        return ResponseEntity.ok(saved);
     }
+
+
+
+
+
+
+
+
 
     @DeleteMapping("/{bookingId}")
     public ResponseEntity<?> deleteBooking(@PathVariable Long bookingId) {

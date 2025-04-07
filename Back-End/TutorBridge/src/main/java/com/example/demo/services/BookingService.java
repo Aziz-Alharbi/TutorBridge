@@ -1,7 +1,10 @@
 package com.example.demo.services;
 
 import com.example.demo.models.Booking;
+import com.example.demo.models.Student;
+import com.example.demo.models.Subscription;
 import com.example.demo.repositories.BookingRepository;
+import com.example.demo.repositories.SubscriptionRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -16,6 +19,10 @@ public class BookingService {
 
     @Autowired
     private final BookingRepository bookingRepository;
+
+    @Autowired
+    private SubscriptionRepository subscriptionRepository;
+
 
     public BookingService(BookingRepository bookingRepository) {
         this.bookingRepository = bookingRepository;
@@ -72,4 +79,19 @@ public class BookingService {
         }
         return bookingRepository.save(booking);
     }
+    public boolean canBook(Student student) {
+        int activeBookings = bookingRepository.countByStudentIdAndStatusIn(
+                student.getId(), List.of("proposed", "confirmed")
+        );
+
+        Subscription subscription = subscriptionRepository.findActiveByStudent(student.getId());
+
+        int allowed = 3; // default for no subscription
+        if (subscription != null) {
+            allowed = subscription.getHours(); // or a custom logic based on planName
+        }
+
+        return activeBookings < allowed;
+    }
+
 }
