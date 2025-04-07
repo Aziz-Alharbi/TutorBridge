@@ -16,6 +16,29 @@ function CurrentBookingBox({ student, booking }) {
     setSelectedStudent(student);
     setOpen(true);
   };
+
+  const approveBooking = () => {
+    fetch(`http://localhost:8080/api/bookings/status/${booking.id}?status=confirmed`, {
+      method: "PUT"
+    })
+      .then(() => {
+        alert("Booking approved");
+        // Optionally update UI, e.g., show green or refresh
+      })
+      .catch(err => console.error("Error approving:", err));
+  };
+  
+  const rejectBooking = () => {
+    fetch(`http://localhost:8080/api/bookings/${booking.id}`, {
+      method: "DELETE"
+    })
+      .then(() => {
+        alert("Booking rejected");
+        // Optionally update UI, e.g., remove from list
+      })
+      .catch(err => console.error("Error rejecting:", err));
+  };
+  
   return (
 
 
@@ -54,12 +77,12 @@ function CurrentBookingBox({ student, booking }) {
               </button>
 
 
-              <button className="fw-bold btn btn-warning" style={{ padding: "10px 10px",  color: "white" }}>
+              <button className="fw-bold btn btn-warning" style={{ padding: "10px 10px",  color: "white" }} onClick={rejectBooking}>
                 Reject
               </button>
 
 
-              <button className="fw-bold btn btn-success" style={{ padding: "10px 10px",  color: "white" }}>
+              <button className="fw-bold btn btn-success" style={{ padding: "10px 10px",  color: "white" }} onClick={approveBooking}>
                 Approve
               </button>
 

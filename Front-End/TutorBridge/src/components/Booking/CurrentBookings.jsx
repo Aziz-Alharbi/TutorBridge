@@ -66,9 +66,16 @@ const CurrentBookings = () => {
               <CurrentBookingProfile key={tutor.id} tutor={tutor} booking={booking} />
             ))
           ) : (
-            people.map(({student , booking}) => (
-              <CurrentBookingBox key={student.id} student={student} booking={booking}/>
-            ))
+            // people.map(({student , booking}) => (
+              
+            //   <CurrentBookingBox key={student.id} student={student} booking={booking}/>
+            // ))
+
+            people.map(({ student, booking }) => {
+              if (!student) return null;
+              return <CurrentBookingBox key={student.id} student={student} booking={booking} />;
+            })
+            
           )
         ) : (
           <h4 className="text-center fw-bold mt-3">You don't have any bookings</h4>

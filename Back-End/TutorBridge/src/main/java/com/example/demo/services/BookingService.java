@@ -58,7 +58,7 @@ public class BookingService {
     public List<Booking> getBookingsByTutor(Long tutorId) {
         return bookingRepository.findByTutorId(tutorId)
                 .stream()
-                .filter(booking -> !booking.isUnavailable()) // Exclude black/unavailable slots
+//                .filter(booking -> !booking.isUnavailable()) // Exclude black/unavailable slots
                 .toList();
     }
 
