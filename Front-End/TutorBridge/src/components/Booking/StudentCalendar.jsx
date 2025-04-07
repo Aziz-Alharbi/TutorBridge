@@ -16,6 +16,7 @@ function StudentCalendar({ studentId: propStudentId }) {
   const [selectedBookedSlot, setSelectedBookedSlot] = useState(null);
   const [currentWeekOffset, setCurrentWeekOffset] = useState(0);
 
+
   const getMonthLabel = () => {
     const today = new Date();
     today.setDate(today.getDate() + currentWeekOffset * 7);
@@ -48,7 +49,9 @@ function StudentCalendar({ studentId: propStudentId }) {
         setBookedSlots(new Set(fetchedBookings.map(entry => ({
           id: entry.booking.id,
           key: `${entry.booking.day}-${entry.booking.time}`,
-          studentId: entry.booking.studentId
+          studentId: entry.booking.studentId,
+          status: entry.booking.status,
+          unavailable: entry.booking.unavailable
         }))));
       })
       .catch((error) => console.error("Error fetching bookings:", error));
@@ -79,11 +82,23 @@ function StudentCalendar({ studentId: propStudentId }) {
       .catch(error => console.error("Error canceling booking:", error));
   };
 
+  // const handleBookingSuccess = (fullDate, hour) => {
+  //   const slotKey = `${fullDate}-${hour}`;
+  //   setBookedSlots(prev => new Set([...prev, { id: Date.now(), key: slotKey, studentId }]));
+  //   setOpen(false);
+  // };
+
   const handleBookingSuccess = (fullDate, hour) => {
     const slotKey = `${fullDate}-${hour}`;
-    setBookedSlots(prev => new Set([...prev, { id: Date.now(), key: slotKey, studentId }]));
+    setBookedSlots(prev => new Set([...prev, {
+      id: Date.now(),
+      key: slotKey,
+      studentId,
+      status: "proposed"
+    }]));
     setOpen(false);
   };
+
 
   return (
     <div className="container bg-light pt-4 rounded border mt-4 mb-4 border border-dark p-3" style={{ height: '920px', width: '1000px' }}>
@@ -107,16 +122,34 @@ function StudentCalendar({ studentId: propStudentId }) {
                 const slot = Array.from(bookedSlots).find(b => b.key === slotKey);
                 const isBooked = !!slot;
                 const isMine = slot?.studentId == studentId;
+                const isOld = slot?.status === "old";
+                const isUnavailable = slot?.unavailable;
 
                 return (
                   <div
                     className="calendar-slot fw-bold"
                     key={hourIndex}
-                    onClick={() => handleSlotClick(dayIndex, hour)}
-                    style={{
-                      backgroundColor: isBooked ? (isMine ? '#ff69b4' : '#d3d3d3') : '#bce0fd',
-                      cursor: 'pointer',
-                    }}
+                    onClick={() => {
+                      if (isOld|| isUnavailable) return;
+                      handleSlotClick(dayIndex, hour)}}
+
+                    
+                      style={{
+                        backgroundColor: isOld
+                          ? '#003366'
+                          : isUnavailable
+                          ? 'black'
+                          : slot?.status === 'confirmed'
+                          ? 'green'
+                          : isBooked
+                          ? (isMine ? '#ff69b4' : '#d3d3d3')
+                          : '#bce0fd',
+                        color: isOld || isUnavailable ? 'white' : 'black',
+                        cursor: isUnavailable ? 'not-allowed' : 'pointer'
+                      }}
+                      
+
+                    
                   >
                     {hour}
                   </div>

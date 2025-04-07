@@ -11,7 +11,9 @@ const EmptySlot = ({ open, handleClose, slot, tutorId, onMarkUnavailable }) => {
       time: slot.hour,
       status: "unavailable", 
       unavailable: true
+      
     }).then(() => {
+      console.log({ tutorId, day: slot.day, time: slot.hour });
       onMarkUnavailable(slot.day, slot.hour);
       handleClose();
     }).catch((err) => {
