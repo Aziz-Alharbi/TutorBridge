@@ -1,0 +1,52 @@
+spring:
+  profiles:
+    active: ${ACTIVE_PROFILE:dev}
+    main:
+      allow-bean-definition-overriding: true
+  # Optional: Jackson configuration if needed
+  jackson:
+    default-property-inclusion: non_null
+    serialization:
+      fail-on-empty-beans: false # We don't want it to fail on empty beans
+      close-closeable: true
+      flush-after-write-value: true
+      write-date-keys-as-timestamps: true
+    deserialization:
+      fail-on-unknown-properties: false # We don't want it to fail on unknown properties
+
+  datasource:
+    url: jdbc:postgresql://${POSTGRESQL_HOST}:${POSTGRESQL_PORT}/${POSTGRESQL_DATABASE}?sslmode=require
+    username: ${POSTGRESQL_USERNAME}
+    password: ${POSTGRESQL_PASSWORD}
+
+  jpa:
+    open-in-view: false
+    database-platform: org.hibernate.dialect.PostgreSQLInnoDBDialect
+    generate-ddl: true
+    show-sql: false
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        globally_quoted_identifiers: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: false
+        logging:
+          level:
+            org.hibernate.SQL: ERROR
+            org.hibernate.type.descriptor.sql.BasicBinder: ERROR
+  servlet:
+    multipart:
+      enabled: true # Enable multipart file uploads
+      max-file-size: 10MB # Maximum file size for a single file
+      max-request-size: 10MB # Maximum request size (total size of all files)
+      file-size-threshold: 2KB # Size threshold after which files will be written to disk
+
+server:
+  port: ${CONTAINER_PORT:8080}
+  error:
+    path: /user/error
+    whitelabel:
+      enabled: false
+
+

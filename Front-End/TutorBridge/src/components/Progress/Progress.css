@@ -1,0 +1,752 @@
+/* ==========================================================================
+   BASE STYLES
+   ========================================================================== */
+
+/* Box sizing and reset */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: #333;
+  background-color: #f5f5f5;
+  line-height: 1.5;
+}
+
+/* Typography */
+h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: #2c3e50;
+}
+
+h4 {
+  margin: 0 0 15px 0;
+  font-size: 16px;
+  font-weight: 500;
+  color: #333;
+}
+
+/* ==========================================================================
+   LAYOUT
+   ========================================================================== */
+
+/* Header bar */
+.header-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+  padding: 12px 15px;
+  background-color: #f5f5f5;
+  border-radius: 6px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+
+.right-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+/* Student info bar */
+.student-tutor-info {
+  margin: 15px 20px 0;
+  padding: 10px 15px;
+  background-color: #e8f4f8;
+  border-radius: 6px;
+  border-left: 4px solid #2196f3;
+  color: #2c3e50;
+  font-size: 14px;
+}
+
+.student-tutor-info p {
+  margin: 0;
+}
+
+.student-tutor-info strong {
+  font-weight: 600;
+  color: #2196f3;
+}
+
+/* Quadrant Grid Layout */
+.content {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: auto auto;
+  gap: 15px;
+  width: 100%;
+  margin-bottom: 20px;
+}
+
+/* ==========================================================================
+   CARD COMPONENTS
+   ========================================================================== */
+
+/* Base Card Style */
+.card {
+  background-color: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  padding: 20px;
+  height: 100%;
+  min-height: 250px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  border: 1px solid rgba(0, 0, 0, 0.03);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.card h3 {
+  margin-top: 0;
+  margin-bottom: 15px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #eee;
+}
+
+/* Card Header with Expand/Collapse */
+.progress-header,
+.dashboard-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 0 10px 0;
+  margin-bottom: 15px;
+  border-bottom: 1px solid #eee;
+}
+
+.toggle-btn,
+.details-toggle {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 30px;
+  height: 30px;
+  background-color: #5f85db;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.toggle-btn:hover,
+.details-toggle:hover {
+  background-color: #4a6baa;
+}
+
+/* Module Selection Card */
+.module-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  margin-bottom: 20px;
+}
+
+.module-card-header h3 {
+  margin: 0;
+  padding: 0;
+  border-bottom: none;
+}
+
+.module-card-buttons {
+  display: flex;
+  gap: 10px;
+}
+
+/* ==========================================================================
+   FORM ELEMENTS
+   ========================================================================== */
+
+/* Dropdowns */
+.module-dropdown,
+.goals-dropdown,
+.needs-dropdown,
+.select-student-dropdown,
+.select-tutor-dropdown,
+select {
+  padding: 8px 12px;
+  border: 1px solid #2196f3;
+  border-radius: 4px;
+  background-color: white;
+  font-size: 14px;
+  font-weight: 500;
+  color: #333;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  transition: all 0.2s ease;
+  min-width: 180px;
+}
+
+.module-dropdown:hover,
+.goals-dropdown:hover,
+.needs-dropdown:hover,
+.select-student-dropdown:hover,
+.select-tutor-dropdown:hover,
+select:hover {
+  border-color: #0b7dda;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15);
+}
+
+.module-dropdown:focus,
+.goals-dropdown:focus,
+.needs-dropdown:focus,
+.select-student-dropdown:focus,
+.select-tutor-dropdown:focus,
+select:focus {
+  outline: none;
+  border-color: #0b7dda;
+  box-shadow: 0 0 0 2px rgba(33, 150, 243, 0.25);
+}
+
+.select-student-dropdown:disabled,
+select:disabled {
+  background-color: #e9ecef;
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* Buttons */
+.btn {
+  padding: 8px 15px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.btn-primary {
+  background-color: #2196f3;
+  color: white;
+}
+
+.btn-primary:hover {
+  background-color: #0b7dda;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15);
+}
+
+.btn-secondary {
+  background-color: #f5f5f5;
+  color: #333;
+  border: 1px solid #ddd;
+}
+
+.btn-secondary:hover {
+  background-color: #e5e5e5;
+}
+
+.btn-danger {
+  background-color: #dc3545;
+  color: white;
+  border: none;
+}
+
+.btn-danger:hover {
+  background-color: #bd2130;
+}
+
+.btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* Selected Items */
+.selected-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 15px;
+}
+
+.selected-item {
+  display: inline-flex;
+  align-items: center;
+  background-color: #e3f2fd;
+  padding: 6px 10px;
+  border-radius: 4px;
+  font-size: 13px;
+  color: #2196f3;
+  font-weight: 500;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  position: relative;
+  justify-content: space-between;
+}
+
+.remove-item-btn {
+  background: none;
+  border: none;
+  color: #777;
+  cursor: pointer;
+  margin-left: 6px;
+  font-size: 16px;
+  transition: color 0.2s;
+}
+
+.remove-item-btn:hover {
+  color: #f44336;
+}
+
+/* ==========================================================================
+   MODULE SELECTION
+   ========================================================================== */
+
+.module-selection-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 15px;
+  gap: 10px;
+}
+
+.modules-counter {
+  font-size: 14px;
+  color: #666;
+  font-weight: 500;
+  background-color: #f5f5f5;
+  padding: 6px 10px;
+  border-radius: 4px;
+  text-align: center;
+}
+
+.module-selection-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.module-chart-container {
+  width: 100%;
+  position: relative;
+  margin-top: 10px;
+  min-height: 200px;
+}
+
+/* ==========================================================================
+   CHARTS AND VISUALIZATIONS
+   ========================================================================== */
+
+/* Canvas container for charts */
+canvas {
+  width: 100%;
+  max-height: 200px;
+  margin: auto;
+}
+
+.grades-chart-container,
+.needs-chart-container {
+  height: 200px;
+  position: relative;
+  margin-top: 15px;
+}
+
+/* Progress bars and indicators */
+.module-progress-container {
+  height: 8px;
+  background-color: #e9ecef;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-top: auto;
+}
+
+.module-progress-bar {
+  height: 100%;
+  background: linear-gradient(to right, #5f85db, #90b8f8);
+  border-radius: 10px;
+  transition: width 0.8s ease-in-out;
+}
+
+/* Login activity chart (Student Tracker) */
+.login-calendar {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.calendar-day {
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  height: 90px;
+  display: flex;
+  flex-direction: column;
+  background-color: white;
+  transition: all 0.2s ease;
+}
+
+.day-header {
+  background-color: #f5f5f5;
+  padding: 5px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: 5px 5px 0 0;
+}
+
+.day-date {
+  font-size: 20px;
+  font-weight: 600;
+  height: 35px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.login-indicator {
+  flex-grow: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 5px;
+  text-align: center;
+}
+
+.login-count {
+  background-color: rgba(76, 175, 80, 0.2);
+  color: #2e7d32;
+  border-radius: 12px;
+  padding: 3px 8px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: help;
+}
+
+.has-login {
+  border-left: 4px solid #4caf50;
+}
+
+.today {
+  border: 2px solid #4a90e2;
+}
+
+/* ==========================================================================
+   PLACEHOLDERS
+   ========================================================================== */
+
+/* All placeholders standardized to the same color and style */
+.placeholder-message,
+.progress-overview-placeholder,
+.goals-placeholder,
+.grades-placeholder,
+.needs-placeholder,
+.module-placeholder,
+.tracker-placeholder,
+.recommendations-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  text-align: center;
+  color: #666;
+  background-color: #e3f2fd; /* Standardized placeholder background */
+  border-radius: 8px;
+  padding: 30px 20px;
+  font-size: 0.95em;
+}
+
+.placeholder-icon {
+  font-size: 32px;
+  margin-bottom: 12px;
+  color: #555;
+}
+
+.placeholder-title,
+.placeholder-message h4 {
+  margin: 0 0 10px 0;
+  color: #444;
+  font-weight: 500;
+  font-size: 18px;
+}
+
+.placeholder-description,
+.placeholder-message p {
+  margin: 0 0 8px 0;
+  line-height: 1.4;
+  max-width: 300px;
+}
+
+/* ==========================================================================
+   MODALS AND OVERLAYS
+   ========================================================================== */
+
+/* Modal styles */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.modal-content {
+  background-color: white;
+  padding: 20px;
+  border-radius: 6px;
+  width: 90%;
+  max-width: 450px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+}
+
+.modal-content h2 {
+  margin-top: 0;
+  color: #333;
+  border-bottom: 1px solid #eee;
+  padding-bottom: 8px;
+  font-size: 1.3em;
+}
+
+.modal-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 15px;
+}
+
+/* Message overlay styles */
+.message-overlay {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1001;
+  background-color: #4CAF50;
+  color: white;
+  padding: 15px 25px;
+  border-radius: 5px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+  animation: fadeInOut 3s ease-in-out;
+}
+
+@keyframes fadeInOut {
+  0% { opacity: 0; }
+  20% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* ==========================================================================
+   LOADING AND ERROR STATES
+   ========================================================================== */
+
+.loading-message,
+.error-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 30px 20px;
+  margin: 20px;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.loading-message {
+  background-color: #f8f9fa;
+}
+
+.error-message {
+  background-color: #fef2f2;
+  border: 1px solid #fee2e2;
+  color: #ef4444;
+}
+
+.loading-spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid rgba(0, 0, 0, 0.1);
+  border-left-color: #5f85db;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 15px;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.error-icon {
+  font-size: 32px;
+  margin-bottom: 15px;
+}
+
+/* ==========================================================================
+   MODULE-SPECIFIC COMPONENTS
+   ========================================================================== */
+
+/* Goals and needs components */
+.section-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+  margin: 20px 0 15px 0;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.dropdown-container {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.submit-button {
+  background-color: #3498db;
+  color: white;
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 4px;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  margin-top: 20px;
+}
+
+.submit-button:hover {
+  background-color: #2980b9;
+}
+
+.comments-section {
+  margin-top: 20px;
+}
+
+.comments-textarea {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  resize: vertical;
+  font-family: inherit;
+  min-height: 80px;
+}
+
+/* ==========================================================================
+   RESPONSIVE ADJUSTMENTS
+   ========================================================================== */
+
+@media (max-width: 1023px) {
+  /* Tablet adjustments */
+  .content {
+    gap: 10px;
+  }
+  
+  .card {
+    padding: 15px;
+    min-height: 200px;
+  }
+}
+
+@media (max-width: 768px) {
+  /* Mobile adjustments */
+  .header-container {
+    flex-direction: column;
+    gap: 12px;
+  }
+  
+  .right-buttons {
+    width: 100%;
+    justify-content: center;
+  }
+  
+  .select-student-container,
+  .select-tutor-container {
+    margin-left: 0;
+    width: 100%;
+  }
+  
+  .select-student-dropdown,
+  .select-tutor-dropdown {
+    width: 100%;
+  }
+  
+  /* Switch to single column */
+  .content {
+    grid-template-columns: 1fr;
+    grid-template-rows: repeat(4, auto);
+  }
+  
+  .card {
+    min-height: 180px;
+  }
+  
+  .module-card-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 15px;
+  }
+  
+  .module-card-buttons {
+    width: 100%;
+  }
+  
+  .login-calendar {
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(2, auto);
+  }
+  
+  .calendar-day {
+    height: 70px;
+  }
+  
+  .day-date {
+    font-size: 16px;
+  }
+}/* Fix for the module-card nested inside the content grid */
+.content > .card.module-card {
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+/* Ensure direct children of content have consistent styling */
+.content > div {
+  background-color: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  border: 1px solid rgba(0, 0, 0, 0.03);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+/* Ensure the quadrant structure is enforced */
+.content {
+  display: grid !important;
+  grid-template-columns: repeat(2, 1fr) !important;
+  grid-auto-rows: minmax(250px, auto) !important;
+  gap: 15px !important;
+  width: 100% !important;
+  margin-bottom: 20px !important;
+}
+
+/* Remove default margin for components in grid cells */
+.content > * {
+  margin: 0 !important;
+}
