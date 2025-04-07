@@ -130,7 +130,7 @@ const Content = () => {
 
         {activeView === 'student calendar' && (
           <div className="mb-4 ">
-            <StudentCalendar />
+            <StudentCalendar  />
           </div>
         )} 
 
