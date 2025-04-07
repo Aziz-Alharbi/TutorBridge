@@ -3,7 +3,8 @@ import { Modal, Button, TextField } from "@mui/material";
 import React, { useState } from "react";
 import axios from 'axios';
 
-const BookingForm = ({ open, handleClose, tutor, slot, onConfirm }) => {
+
+const BookingForm = ({ open, handleClose, tutor, slot, onConfirm, studentId }) => {
   if (!tutor || !slot) return null;
 
   const [location, setLocation] = useState("");
@@ -15,12 +16,14 @@ const BookingForm = ({ open, handleClose, tutor, slot, onConfirm }) => {
   const handleSubmit = () => {
     const bookingData = {
       tutorId: tutor.id,
-      studentId: 3,  // Ensure this ID exists in the database
+      studentId: studentId,  // Ensure this ID exists in the database
       time: slot.hour,  
       day: slot.day,  // ✅ Should be full date (YYYY-MM-DD)
       status: "proposed",
+      
     };
-  
+    console.log("Booking data being sent:", bookingData);
+
     console.log("Sending booking data:", bookingData); // Debugging log
   
     axios.post("http://localhost:8080/api/bookings", bookingData)

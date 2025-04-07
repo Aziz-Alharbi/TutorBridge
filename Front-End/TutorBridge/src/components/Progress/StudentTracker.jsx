@@ -8,9 +8,11 @@ const StudentTracker = ({ studentData }) => {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [showTrackerDetails, setShowTrackerDetails] = useState(true);
   const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(null);
   
-  // Dummy data - will be replaced with database fetch
+  // Real login data from API
   const [loginData, setLoginData] = useState({});
+  const [loginStats, setLoginStats] = useState(null);
   
   // Update the current date every minute for real-time display
   useEffect(() => {
@@ -18,24 +20,78 @@ const StudentTracker = ({ studentData }) => {
     return () => clearInterval(timer);
   }, []);
   
-  // Generate dummy login data based on student engagement score
+  // Fetch real login data from the backend
   useEffect(() => {
-    // Simulate loading from database
-    setIsLoading(true);
-    
-    // Create timeout to simulate fetch from backend
-    const timeout = setTimeout(() => {
-      if (studentData) {
+    const fetchLoginData = async () => {
+      if (!studentData || !studentData.id) {
+        setIsLoading(false);
+        return;
+      }
+      
+      setIsLoading(true);
+      setError(null);
+      
+      try {
+        // Determine date range based on week offset
+        const today = new Date();
+        const startOfWeek = new Date(today);
+        const dayOfWeek = startOfWeek.getDay() || 7; // 0 is Sunday, 7 for compatibility
+        startOfWeek.setDate(startOfWeek.getDate() - dayOfWeek + 1 + (currentWeekOffset * 7)); // Get Monday
+        
+        const endOfWeek = new Date(startOfWeek);
+        endOfWeek.setDate(endOfWeek.getDate() + 6); // Get Sunday
+        
+        // Format dates for API
+        const startDate = startOfWeek.toISOString().split('T')[0];
+        const endDate = endOfWeek.toISOString().split('T')[0];
+        
+        // Fetch login stats from the API
+        const response = await fetch(`http://localhost:8080/api/logins/stats/user/${studentData.id}`);
+        
+        if (!response.ok) {
+          throw new Error(`API request failed with status ${response.status}`);
+        }
+        
+        const data = await response.json();
+        setLoginStats(data.stats);
+        
+        // Process the daily login data into our format
+        const processedData = {};
+        
+        if (data.stats && data.stats.dailyLogins) {
+          // Convert dailyLogins into our data structure
+          // In our API, dailyLogins is an object with day names as keys
+          weekDates.forEach(date => {
+            const dayName = date.toLocaleDateString('en-US', { weekday: 'long' });
+            const count = data.stats.dailyLogins[dayName] || 0;
+            
+            if (count > 0) {
+              const dateString = date.toISOString().split('T')[0];
+              processedData[dateString] = {
+                count: count,
+                timestamps: [] // We don't have specific timestamps in our API yet
+              };
+            }
+          });
+        }
+        
+        setLoginData(processedData);
+      } catch (err) {
+        console.error("Error fetching login data:", err);
+        setError(err.message);
+        
+        // Fall back to using dummy data if the API fails
         const dummyData = generateDummyLoginData();
         setLoginData(dummyData);
+      } finally {
+        setIsLoading(false);
       }
-      setIsLoading(false);
-    }, 800);
+    };
     
-    return () => clearTimeout(timeout);
-  }, [studentData]);
+    fetchLoginData();
+  }, [studentData, currentWeekOffset]);
   
-  // Function to generate dummy login data
+  // Keep the generateDummyLoginData function as a fallback
   const generateDummyLoginData = () => {
     // Use the engagement score to create a plausible login pattern
     const score = studentData.tracker ? studentData.tracker[studentData.tracker.length - 1] : 3;
@@ -136,14 +192,20 @@ const StudentTracker = ({ studentData }) => {
   const startDateFormatted = formatDate(weekDates[0]);
   const endDateFormatted = formatDate(weekDates[6]);
 
-  // Calculate total logins for the current week view
-  const totalWeeklyLogins = weekDates.reduce((total, date) => {
+  // Calculate total logins for the current week view using API data if available
+  const totalWeeklyLogins = loginStats ? loginStats.weeklyLogins : weekDates.reduce((total, date) => {
     const loginInfo = getLoginInfo(date);
     return total + loginInfo.count;
   }, 0);
   
   // Find the most active day of the week
   const findMostActiveDay = () => {
+    // Use data from API if available
+    if (loginStats && loginStats.mostActiveDay) {
+      return `${loginStats.mostActiveDay} (${loginStats.mostActiveCount} logins)`;
+    }
+    
+    // Otherwise calculate from current week data
     let maxLogins = 0;
     let mostActiveDay = "";
     
@@ -156,6 +218,33 @@ const StudentTracker = ({ studentData }) => {
     });
     
     return maxLogins > 0 ? `${mostActiveDay} (${maxLogins} logins)` : "No logins this week";
+  };
+  
+  // Get the last login time
+  const getLastLoginTime = () => {
+    // This would ideally come from the API
+    let lastLogin = null;
+    
+    Object.entries(loginData).forEach(([dateStr, data]) => {
+      if (data.timestamps && data.timestamps.length > 0) {
+        const dateObj = new Date(`${dateStr}T${data.timestamps[data.timestamps.length - 1]}`);
+        if (!lastLogin || dateObj > lastLogin) {
+          lastLogin = dateObj;
+        }
+      }
+    });
+    
+    if (lastLogin) {
+      return lastLogin.toLocaleString('en-US', {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    }
+    
+    return "No recent logins";
   };
   
   // Toggle tracker details visibility
@@ -175,6 +264,11 @@ const StudentTracker = ({ studentData }) => {
       {isLoading ? (
         <div className="loading-container">
           <p>Loading login activity data...</p>
+        </div>
+      ) : error ? (
+        <div className="error-container">
+          <p>Error loading login data: {error}</p>
+          <p>Displaying estimated data instead.</p>
         </div>
       ) : !showTrackerDetails ? (
         <PlaceholderMessage
@@ -246,6 +340,10 @@ const StudentTracker = ({ studentData }) => {
             <div className="summary-item">
               <span className="summary-label">Most Active Day:</span>
               <span className="summary-value">{findMostActiveDay()}</span>
+            </div>
+            <div className="summary-item">
+              <span className="summary-label">Last Login:</span>
+              <span className="summary-value">{getLastLoginTime()}</span>
             </div>
             <div className="summary-item">
               <span className="summary-label">Current Time:</span>

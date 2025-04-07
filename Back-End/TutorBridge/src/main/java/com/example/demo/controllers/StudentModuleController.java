@@ -10,7 +10,7 @@ import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/students/{studentId}/modules")
-@CrossOrigin(origins = "http://localhost:5181", allowCredentials = "true")
+@CrossOrigin(origins = "http://localhost:5173")
 public class StudentModuleController {
     private final StudentModuleService studentModuleService;
 

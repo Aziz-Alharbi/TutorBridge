@@ -12,15 +12,28 @@ import java.util.List;
 
 @Repository
 public interface TutorRepository extends JpaRepository <Tutor, Long> {
-        List<Tutor> findByFirstNameContainingIgnoreCaseOrLastNameContainingIgnoreCase(String firstName, String lastName);
+
+
         List<Tutor> findBySpecialityContainingIgnoreCase(String speciality);
-        List<Tutor> findByFirstNameContainingIgnoreCaseAndSpecialityContainingIgnoreCaseOrLastNameContainingIgnoreCaseAndSpecialityContainingIgnoreCase(
-                String firstName, String speciality, String lastName, String speciality2);
 
-    Optional<Tutor> findByEmail(@NotBlank(message = "Email is required") @Email(message = "Invalid email format") String email);
+        //  Search by first OR last name
+        List<Tutor> findByFirstNameContainingIgnoreCaseOrLastNameContainingIgnoreCase(String firstName, String lastName);
 
-    boolean existsByEmail(@NotBlank(message = "Email is required") @Email(message = "Invalid email format") @Pattern(
-            regexp = "^[a-zA-Z0-9._%+-]+@brunel\\.ac\\.uk$",
-            message = "Email must be a valid Brunel University email"
-    ) String email);
+        //  Search by first + last name together (if space is detected in the search input)
+        List<Tutor> findByFirstNameContainingIgnoreCaseAndLastNameContainingIgnoreCase(String firstName, String lastName);
+
+        //  Filter by speciality first, then search by first OR last name
+        List<Tutor> findBySpecialityAndFirstNameContainingIgnoreCaseOrSpecialityAndLastNameContainingIgnoreCase(
+                String speciality, String firstName, String speciality2, String lastName);
+
+        //  Filter by speciality first, then search by full name (first + last name together)
+        List<Tutor> findBySpecialityAndFirstNameContainingIgnoreCaseAndLastNameContainingIgnoreCase(
+                String speciality, String firstName, String lastName);
+
+        Optional<Tutor> findByEmail(@NotBlank(message = "Email is required") @Email(message = "Invalid email format") String email);
+
+        boolean existsByEmail(@NotBlank(message = "Email is required") @Email(message = "Invalid email format") @Pattern(
+                regexp = "^[a-zA-Z0-9._%+-]+@brunel\\.ac\\.uk$",
+                message = "Email must be a valid Brunel University email"
+        ) String email);
 }

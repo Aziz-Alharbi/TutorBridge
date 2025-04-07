@@ -26,10 +26,20 @@ const CurrentBookings = () => {
 
 
       <div className="d-flex justify-content-center" style= {{marginBottom:'100px'}}>
-      <div className="bg-light p-4 rounded border" style={{ minWidth: "70vw", maxHeight: "60vh", overflowY: "auto" }}>
-        {tutors.map((tutor) => (
+      <div className="bg-light p-4 rounded border" style={{ minWidth: "70vw", maxHeight: "60vh", minHeight: "40vh", overflowY: "auto" }}>
+        
+        
+      
+        
+      {tutors.length > 0 ? (
+        tutors.map((tutor) => (
           <CurrentBookingProfile key={tutor.id} tutor={tutor} />
-        ))}
+        ))
+      ) : (
+        <h4 className="text-center fw-bold mt-3"> You don't have any bookings </h4>
+      )}
+        
+        
       </div>
       </div>
 

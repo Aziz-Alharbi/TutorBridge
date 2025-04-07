@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import ChartWrapper from "./ChartWrapper";
 import PlaceholderMessage from "./PlaceholderMessage";
 
-const GoalsNeeds = ({ selectedModules, studentData }) => {
+const GoalsNeeds = ({ selectedModules, studentData, onGoalsNeedsChange }) => {
     const [modulesData, setModulesData] = useState({});
     const [selectedGoals, setSelectedGoals] = useState([]);
     const [selectedNeeds, setSelectedNeeds] = useState([]);
@@ -20,6 +20,18 @@ const GoalsNeeds = ({ selectedModules, studentData }) => {
     useEffect(() => {
         console.log("Student data received:", studentData);
     }, [studentData]);
+
+    // Notify parent component of changes in goals and needs
+    useEffect(() => {
+        if (onGoalsNeedsChange && typeof onGoalsNeedsChange === 'function') {
+            onGoalsNeedsChange({
+                goals: selectedGoals.map(goal => getDisplayText(goal)),
+                needs: selectedNeeds.map(need => getDisplayText(need)),
+                customComments,
+                hasData: selectedGoals.length > 0 || selectedNeeds.length > 0 || customComments.trim() !== ''
+            });
+        }
+    }, [selectedGoals, selectedNeeds, customComments, onGoalsNeedsChange]);
 
     // Fetch goals and needs for selected modules
     useEffect(() => {
@@ -157,7 +169,6 @@ const GoalsNeeds = ({ selectedModules, studentData }) => {
                 // Call the backend API to delete all goals and needs for this student
                 const response = await fetch(`${API_BASE_URL}/api/students/${studentId}/goals-needs`, {
                     method: 'DELETE',
-                    credentials: 'include',
                     headers: {
                         'Content-Type': 'application/json'
                     }
@@ -172,6 +183,17 @@ const GoalsNeeds = ({ selectedModules, studentData }) => {
                 setSelectedGoals([]);
                 setSelectedNeeds([]);
                 setCustomComments('');
+                
+                // Notify parent component that data has changed (for StudentNeeds component)
+                if (onGoalsNeedsChange && typeof onGoalsNeedsChange === 'function') {
+                    onGoalsNeedsChange({
+                        goals: [],
+                        needs: [],
+                        customComments: '',
+                        hasData: false,
+                        deleted: true // Signal that this was a deletion operation
+                    });
+                }
                 
                 setSuccessMessage('All goals and needs have been deleted.');
                 
@@ -269,7 +291,7 @@ const GoalsNeeds = ({ selectedModules, studentData }) => {
         }]
     };
 
-    // Submit handler - now without page reload
+    // Modified Submit handler with better error handling
     const handleSubmitGoalsNeeds = async () => {
         try {
             setIsLoading(true);
@@ -283,167 +305,203 @@ const GoalsNeeds = ({ selectedModules, studentData }) => {
                 return;
             }
             
-            let successCount = 0;
-            let hasErrors = false;
+            // Build student goal need entries to submit to API
+            const studentGoalNeeds = [];
             
-            // Submit goals
+            // Add goals
             for (const goalStr of selectedGoals) {
                 const [moduleName, goalId] = goalStr.split(':');
-                
-                try {
-                    console.log(`Submitting goal ID: ${goalId} for student: ${studentId}`);
-                    const response = await fetch(`${API_BASE_URL}/api/students/${studentId}/goals-needs`, {
-                        method: 'POST',
-                        credentials: 'include',
-                        headers: {
-                            'Content-Type': 'application/json'
-                        },
-                        body: JSON.stringify({
-                            goalNeedId: parseInt(goalId),
-                            customComment: ''
-                        })
-                    });
-                    
-                    if (response.ok) {
-                        successCount++;
-                    } else {
-                        const errorText = await response.text();
-                        console.error(`Failed to submit goal ${goalId}: ${errorText}`);
-                        hasErrors = true;
-                    }
-                } catch (goalErr) {
-                    console.error(`Error submitting goal ${goalId}:`, goalErr);
-                    hasErrors = true;
-                }
+                studentGoalNeeds.push({
+                    goalNeedId: parseInt(goalId),
+                    customComment: ''
+                });
             }
             
-            // Submit needs
+            // Add needs
             for (const needStr of selectedNeeds) {
                 const [moduleName, needId] = needStr.split(':');
-                
-                try {
-                    console.log(`Submitting need ID: ${needId} for student: ${studentId}`);
-                    const response = await fetch(`${API_BASE_URL}/api/students/${studentId}/goals-needs`, {
-                        method: 'POST',
-                        credentials: 'include',
-                        headers: {
-                            'Content-Type': 'application/json'
-                        },
-                        body: JSON.stringify({
-                            goalNeedId: parseInt(needId),
-                            customComment: ''
-                        })
-                    });
-                    
-                    if (response.ok) {
-                        successCount++;
-                    } else {
-                        const errorText = await response.text();
-                        console.error(`Failed to submit need ${needId}: ${errorText}`);
-                        hasErrors = true;
-                    }
-                } catch (needErr) {
-                    console.error(`Error submitting need ${needId}:`, needErr);
-                    hasErrors = true;
-                }
+                studentGoalNeeds.push({
+                    goalNeedId: parseInt(needId),
+                    customComment: ''
+                });
             }
             
-            // Submit custom comment if provided
+            // Add custom comment if provided
             if (customComments.trim()) {
-                try {
-                    // Find the first available goal or need to attach the comment to
-                    let goalNeedId = 0;
-                    
-                    // Try to get the first goal/need ID from the selections
-                    if (selectedGoals.length > 0) {
-                        const [, firstGoalId] = selectedGoals[0].split(':');
-                        goalNeedId = parseInt(firstGoalId);
-                    } else if (selectedNeeds.length > 0) {
-                        const [, firstNeedId] = selectedNeeds[0].split(':');
-                        goalNeedId = parseInt(firstNeedId);
-                    } else {
-                        // If no selections, get the first goal/need from the first module
-                        const firstModuleName = selectedModules[0]?.name || selectedModules[0];
-                        const moduleGoals = modulesData[firstModuleName]?.goals || [];
-                        const moduleNeeds = modulesData[firstModuleName]?.needs || [];
+                // Find an ID to attach the comment to, or use a default
+                let goalNeedId = 0;
+                
+                if (selectedGoals.length > 0) {
+                    const [, firstGoalId] = selectedGoals[0].split(':');
+                    goalNeedId = parseInt(firstGoalId);
+                } else if (selectedNeeds.length > 0) {
+                    const [, firstNeedId] = selectedNeeds[0].split(':');
+                    goalNeedId = parseInt(firstNeedId);
+                } else {
+                    // Try to find a goal/need from available modules
+                    for (const moduleName of Object.keys(modulesData)) {
+                        const moduleGoals = modulesData[moduleName]?.goals || [];
+                        const moduleNeeds = modulesData[moduleName]?.needs || [];
                         
                         if (moduleGoals.length > 0) {
                             goalNeedId = moduleGoals[0].id;
+                            break;
                         } else if (moduleNeeds.length > 0) {
                             goalNeedId = moduleNeeds[0].id;
-                        } else {
-                            // Fallback to ID 1 if nothing else is available
-                            goalNeedId = 1;
+                            break;
                         }
                     }
                     
-                    console.log(`Submitting custom comment with goal/need ID: ${goalNeedId} for student: ${studentId}`);
-                    const response = await fetch(`${API_BASE_URL}/api/students/${studentId}/goals-needs`, {
+                    // Fallback to ID 1 if nothing else is available
+                    if (goalNeedId === 0) goalNeedId = 1;
+                }
+                
+                studentGoalNeeds.push({
+                    goalNeedId: goalNeedId,
+                    customComment: customComments
+                });
+            }
+            
+            // Submit all goal/need selections in a single request instead of multiple
+            // This is a new endpoint you'll need to create on the backend
+            console.log("Submitting student goal needs:", studentGoalNeeds);
+            
+            // Try to use the batch endpoint first (create this on your backend)
+            try {
+                const batchResponse = await fetch(`${API_BASE_URL}/api/students/${studentId}/goals-needs/batch`, {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(studentGoalNeeds)
+                });
+                
+                if (batchResponse.ok) {
+                    setSuccessMessage('Your goals and needs have been saved successfully!');
+                    
+                    // Notify parent component about the changes
+                    if (onGoalsNeedsChange && typeof onGoalsNeedsChange === 'function') {
+                        // Transform goal and need objects to simple strings for the parent component
+                        const transformedGoals = selectedGoals.map(getDisplayText);
+                        const transformedNeeds = selectedNeeds.map(getDisplayText);
+                        
+                        onGoalsNeedsChange({
+                            goals: transformedGoals,
+                            needs: transformedNeeds,
+                            customComments: customComments,
+                            hasData: transformedGoals.length > 0 || transformedNeeds.length > 0 || customComments.trim() !== ''
+                        });
+                    }
+                    
+                    setTimeout(() => setSuccessMessage(null), 3000);
+                    return;
+                }
+                
+                // If batch endpoint fails or doesn't exist, fall back to individual requests
+                console.log("Batch submission failed, falling back to individual requests");
+            } catch (batchErr) {
+                console.log("Batch endpoint not available, falling back to individual requests", batchErr);
+            }
+            
+            // Fall back to individual requests (original approach)
+            let successCount = 0;
+            let failedItems = [];
+            
+            for (const item of studentGoalNeeds) {
+                try {
+                    // Make sure URLs are correctly formatted 
+                    const url = `${API_BASE_URL}/api/students/${studentId}/goals-needs`;
+                    console.log(`Submitting to: ${url}`, item);
+                    
+                    const response = await fetch(url, {
                         method: 'POST',
-                        credentials: 'include',
                         headers: {
+                            'Accept': 'application/json',
                             'Content-Type': 'application/json'
                         },
-                        body: JSON.stringify({
-                            goalNeedId: goalNeedId,
-                            customComment: customComments
-                        })
+                        body: JSON.stringify(item)
                     });
                     
                     if (response.ok) {
                         successCount++;
                     } else {
-                        const errorText = await response.text();
-                        console.error(`Failed to submit custom comment: ${errorText}`);
-                        hasErrors = true;
+                        const status = response.status;
+                        let errorMessage = `Status ${status}`;
+                        
+                        try {
+                            const errorText = await response.text();
+                            console.error(`API Error (${status}):`, errorText);
+                            errorMessage = errorText || errorMessage;
+                        } catch (textErr) {
+                            console.error("Couldn't read error response", textErr);
+                        }
+                        
+                        failedItems.push({
+                            goalNeedId: item.goalNeedId,
+                            error: errorMessage
+                        });
                     }
-                } catch (commentErr) {
-                    console.error('Error submitting custom comment:', commentErr);
-                    hasErrors = true;
+                } catch (itemErr) {
+                    console.error("Network error:", itemErr);
+                    failedItems.push({
+                        goalNeedId: item.goalNeedId,
+                        error: itemErr.message || "Network error"
+                    });
                 }
             }
             
-            // Report results without reloading the page
+            // Report results
+            if (successCount === studentGoalNeeds.length) {
+                setSuccessMessage('Your goals and needs have been saved successfully!');
+            } else if (successCount > 0) {
+                setSuccessMessage(`Partially successful! ${successCount} of ${studentGoalNeeds.length} items saved.`);
+            } else {
+                const firstError = failedItems.length > 0 
+                    ? failedItems[0].error 
+                    : "Please try again.";
+                
+                setError(`Failed to save your selections. ${firstError}`);
+            }
+            
+            // Notify parent component if any items were successfully submitted
             if (successCount > 0) {
-                if (hasErrors) {
-                    setSuccessMessage(`Partially successful! ${successCount} items saved, but some failed.`);
-                } else {
-                    setSuccessMessage('Your goals and needs have been saved successfully!');
+                // Notify parent component about the changes
+                if (onGoalsNeedsChange && typeof onGoalsNeedsChange === 'function') {
+                    // Transform goal and need objects to simple strings for the parent component
+                    const transformedGoals = selectedGoals.map(getDisplayText);
+                    const transformedNeeds = selectedNeeds.map(getDisplayText);
+                    
+                    onGoalsNeedsChange({
+                        goals: transformedGoals,
+                        needs: transformedNeeds,
+                        customComments: customComments,
+                        hasData: transformedGoals.length > 0 || transformedNeeds.length > 0 || customComments.trim() !== ''
+                    });
                 }
                 
                 // Hide success message after 3 seconds
                 setTimeout(() => {
                     setSuccessMessage(null);
                 }, 3000);
-            } else {
-                setError('Failed to save your selections. Please try again.');
             }
             
         } catch (err) {
             console.error('Error in submission process:', err);
-            setError(`Error: ${err.message}`);
+            setError(`Failed to save your selections. Please try again.`);
         } finally {
             setIsLoading(false);
         }
     };
 
     return (
-        <div className="card">
-            <div className="card-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div className="goals-needs-container">
+            <div className="goals-needs-header">
                 <h3>Goals and Needs</h3>
                 {selectedModules && selectedModules.length > 0 && (
-                    <button
+                    <button 
                         onClick={handleDeleteAllGoalsNeeds}
-                        style={{
-                            backgroundColor: '#f44336',
-                            color: 'white',
-                            border: 'none',
-                            borderRadius: '4px',
-                            padding: '6px 12px',
-                            cursor: 'pointer',
-                            fontSize: '14px'
-                        }}
-                        aria-label="Delete all goals and needs"
+                        className="delete-all-button"
                     >
                         Delete All
                     </button>
@@ -453,23 +511,24 @@ const GoalsNeeds = ({ selectedModules, studentData }) => {
             {isLoading ? (
                 <div className="loading-message">Loading goals and needs for your selected modules...</div>
             ) : error ? (
-                <div className="error-notification" style={{ color: 'red', marginBottom: '10px' }}>{error}</div>
+                <div className="error-notification">{error}</div>
             ) : successMessage ? (
-                <div className="success-notification" style={{ color: 'green', marginBottom: '10px' }}>{successMessage}</div>
+                <div className="success-notification">{successMessage}</div>
             ) : null}
             
             {!areModulesSelected ? (
-                <PlaceholderMessage
-                    icon="📚"
-                    title="Please Select Your Modules"
-                    messages={[
-                        "Use the dropdown menu above to select between 1 and 3 modules.",
-                        "Your module selections will appear here."
-                    ]}
-                    className="module-placeholder"
-                />
+                <div className="progress-placeholder">
+                    <div className="placeholder-icon">📚</div>
+                    <h2 className="placeholder-title">Please Select Your Modules</h2>
+                    <p className="placeholder-text">
+                        Goals and needs information will be displayed once you have selected your modules.
+                    </p>
+                    <p className="placeholder-text">
+                        Use the Module Selection section to choose between 1 and 3 modules.
+                    </p>
+                </div>
             ) : (
-                <div className="goals-needs-controls">
+                <div className="goals-needs-content">
                     {/* Goals Section */}
                     <div className="section-title">Select Goal (0-2 per module)</div>
                     
@@ -477,24 +536,15 @@ const GoalsNeeds = ({ selectedModules, studentData }) => {
                         const moduleName = typeof module === 'object' ? module.name : module;
                         return (
                             <div key={`module-goals-${moduleIndex}`} className="module-section">
-                                <div className="module-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                <div className="module-header">
                                     <h4>{moduleName} Goals</h4>
-                                    <div style={{ display: 'flex', alignItems: 'center' }}>
-                                        <div className="selection-count" style={{ marginRight: '10px' }}>
+                                    <div className="module-actions">
+                                        <div className="selection-count">
                                             {countGoalsForModule(moduleName)}/2 selected
                                         </div>
                                         <button
                                             onClick={() => handleDeleteModuleGoalsNeeds(moduleName)}
-                                            style={{
-                                                backgroundColor: '#f44336',
-                                                color: 'white',
-                                                border: 'none',
-                                                borderRadius: '4px',
-                                                padding: '4px 8px',
-                                                cursor: 'pointer',
-                                                fontSize: '12px'
-                                            }}
-                                            aria-label={`Delete ${moduleName} goals and needs`}
+                                            className="delete-module-button"
                                         >
                                             Delete
                                         </button>
@@ -502,47 +552,28 @@ const GoalsNeeds = ({ selectedModules, studentData }) => {
                                 </div>
                                 <div className="dropdown-container">
                                     <select
-                                        className="goals-dropdown"
+                                        className="dropdown-select"
                                         onChange={(e) => handleGoalDropdownChange(e, moduleName, 0)}
-                                        style={{
-                                            backgroundColor: 'white',
-                                            color: 'black',
-                                            border: '1px solid #ccc',
-                                            borderRadius: '4px',
-                                            padding: '8px 12px',
-                                            width: '100%',
-                                            marginBottom: '10px'
-                                        }}
                                     >
                                         <option value="">Select Goal 1</option>
                                         {modulesData[moduleName]?.goals.map((goal, i) => (
                                             <option 
                                                 key={`goal-option-1-${i}`} 
                                                 value={goal.id}
-                                                style={{ backgroundColor: 'white', color: 'black' }}
                                             >
                                                 {getDescription(goal)}
                                             </option>
                                         ))}
                                     </select>
                                     <select
-                                        className="goals-dropdown"
+                                        className="dropdown-select"
                                         onChange={(e) => handleGoalDropdownChange(e, moduleName, 1)}
-                                        style={{
-                                            backgroundColor: 'white',
-                                            color: 'black',
-                                            border: '1px solid #ccc',
-                                            borderRadius: '4px',
-                                            padding: '8px 12px',
-                                            width: '100%'
-                                        }}
                                     >
                                         <option value="">Select Goal 2</option>
                                         {modulesData[moduleName]?.goals.map((goal, i) => (
                                             <option 
                                                 key={`goal-option-2-${i}`} 
                                                 value={goal.id}
-                                                style={{ backgroundColor: 'white', color: 'black' }}
                                             >
                                                 {getDescription(goal)}
                                             </option>
@@ -568,47 +599,28 @@ const GoalsNeeds = ({ selectedModules, studentData }) => {
                                 </div>
                                 <div className="dropdown-container">
                                     <select
-                                        className="needs-dropdown"
+                                        className="dropdown-select"
                                         onChange={(e) => handleNeedDropdownChange(e, moduleName, 0)}
-                                        style={{
-                                            backgroundColor: 'white',
-                                            color: 'black',
-                                            border: '1px solid #ccc',
-                                            borderRadius: '4px',
-                                            padding: '8px 12px',
-                                            width: '100%',
-                                            marginBottom: '10px'
-                                        }}
                                     >
                                         <option value="">Select Need 1</option>
                                         {modulesData[moduleName]?.needs.map((need, i) => (
                                             <option 
                                                 key={`need-option-1-${i}`} 
                                                 value={need.id}
-                                                style={{ backgroundColor: 'white', color: 'black' }}
                                             >
                                                 {getDescription(need)}
                                             </option>
                                         ))}
                                     </select>
                                     <select
-                                        className="needs-dropdown"
+                                        className="dropdown-select"
                                         onChange={(e) => handleNeedDropdownChange(e, moduleName, 1)}
-                                        style={{
-                                            backgroundColor: 'white',
-                                            color: 'black',
-                                            border: '1px solid #ccc',
-                                            borderRadius: '4px',
-                                            padding: '8px 12px',
-                                            width: '100%'
-                                        }}
                                     >
                                         <option value="">Select Need 2</option>
                                         {modulesData[moduleName]?.needs.map((need, i) => (
                                             <option 
                                                 key={`need-option-2-${i}`} 
                                                 value={need.id}
-                                                style={{ backgroundColor: 'white', color: 'black' }}
                                             >
                                                 {getDescription(need)}
                                             </option>
@@ -634,7 +646,7 @@ const GoalsNeeds = ({ selectedModules, studentData }) => {
                     {/* Your Selections */}
                     <div className="section-title">Your Selections</div>
                     
-                    <div className="selected-items">
+                    <div className="selected-items-container">
                         {selectedModules.map((module, moduleIndex) => {
                             const moduleName = typeof module === 'object' ? module.name : module;
                             const moduleGoals = selectedGoals.filter(g => g.startsWith(`${moduleName}:`));
@@ -645,31 +657,31 @@ const GoalsNeeds = ({ selectedModules, studentData }) => {
                             }
                             
                             return (
-                                <div key={`summary-${moduleIndex}`}>
+                                <div key={`summary-${moduleIndex}`} className="module-selections">
                                     {moduleGoals.map((goal, i) => (
-                                        <span key={`goal-tag-${i}`} className="selected-item">
-                                            {getDisplayText(goal)}
+                                        <div key={`goal-tag-${i}`} className="selected-tag">
+                                            <span className="tag-text">{getDisplayText(goal)}</span>
                                             <button 
                                                 onClick={() => setSelectedGoals(prev => prev.filter(g => g !== goal))}
-                                                className="remove-item-btn"
+                                                className="remove-tag-button"
                                                 aria-label={`Remove ${getDisplayText(goal)}`}
                                             >
                                                 ×
                                             </button>
-                                        </span>
+                                        </div>
                                     ))}
                                     
                                     {moduleNeeds.map((need, i) => (
-                                        <span key={`need-tag-${i}`} className="selected-item">
-                                            {getDisplayText(need)}
+                                        <div key={`need-tag-${i}`} className="selected-tag">
+                                            <span className="tag-text">{getDisplayText(need)}</span>
                                             <button 
                                                 onClick={() => setSelectedNeeds(prev => prev.filter(n => n !== need))}
-                                                className="remove-item-btn"
+                                                className="remove-tag-button"
                                                 aria-label={`Remove ${getDisplayText(need)}`}
                                             >
                                                 ×
                                             </button>
-                                        </span>
+                                        </div>
                                     ))}
                                 </div>
                             );
@@ -677,39 +689,347 @@ const GoalsNeeds = ({ selectedModules, studentData }) => {
                     </div>
 
                     {/* Additional Goals and Needs */}
-                    <div className="comment-container">
+                    <div className="comments-section">
                         <label htmlFor="custom-comments">Additional Goals and Needs:</label>
                         <textarea
                             id="custom-comments"
-                            className="comment-input"
+                            className="comments-textarea"
                             value={customComments}
                             onChange={(e) => setCustomComments(e.target.value)}
                             placeholder="Enter any additional goals or needs not listed above..."
                             rows="4"
-                            style={{ backgroundColor: 'white', color: 'black' }}
                         ></textarea>
                     </div>
 
                     <button
-                        className="submit-goals-needs"
+                        className="submit-button"
                         onClick={handleSubmitGoalsNeeds}
                         disabled={isLoading}
-                        style={{
-                            backgroundColor: '#4a90e2',
-                            color: 'white',
-                            border: 'none',
-                            borderRadius: '4px',
-                            padding: '10px 16px',
-                            cursor: 'pointer',
-                            fontSize: '16px',
-                            width: '100%',
-                            marginTop: '20px'
-                        }}
                     >
                         Submit
                     </button>
                 </div>
             )}
+
+            <style jsx>{`
+                /* Main Container */
+                .goals-needs-container {
+                    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+                    background-color: #f8f9fa;
+                    border-radius: 8px;
+                    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+                    padding: 0;
+                    margin-bottom: 20px;
+                    overflow: hidden;
+                }
+
+                /* Header */
+                .goals-needs-header {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    padding: 16px 20px;
+                    border-bottom: 1px solid #e0e0e0;
+                }
+
+                .goals-needs-header h3 {
+                    font-size: 24px;
+                    font-weight: 600;
+                    margin: 0;
+                    color: #333;
+                }
+
+                /* Content Area */
+                .goals-needs-content {
+                    padding: 20px;
+                }
+
+                /* Progress Overview Style Placeholder */
+                .progress-placeholder {
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    justify-content: center;
+                    text-align: center;
+                    background-color: #f5f7fa;
+                    padding: 60px 20px;
+                    min-height: 400px;
+                }
+
+                .placeholder-icon {
+                    font-size: 48px;
+                    margin-bottom: 30px;
+                }
+
+                .placeholder-title {
+                    font-size: 28px;
+                    font-weight: 600;
+                    color: #333;
+                    margin-bottom: 25px;
+                }
+
+                .placeholder-text {
+                    font-size: 18px;
+                    color: #666;
+                    margin: 8px 0;
+                    max-width: 600px;
+                }
+
+                /* Buttons */
+                .delete-all-button {
+                    background-color: #e74c3c;
+                    color: white;
+                    border: none;
+                    border-radius: 4px;
+                    padding: 8px 16px;
+                    font-size: 14px;
+                    cursor: pointer;
+                    font-weight: 500;
+                    transition: background-color 0.2s;
+                }
+
+                .delete-all-button:hover {
+                    background-color: #c0392b;
+                }
+
+                .delete-module-button {
+                    background-color: #
+                    background-color: #e74c3c;
+                    color: white;
+                    border: none;
+                    border-radius: 4px;
+                    padding: 5px 10px;
+                    font-size: 12px;
+                    cursor: pointer;
+                    transition: background-color 0.2s;
+                }
+
+                .delete-module-button:hover {
+                    background-color: #c0392b;
+                }
+
+                /* Section Headers */
+                .section-title {
+                    font-size: 18px;
+                    font-weight: 600;
+                    color: #333;
+                    margin: 20px 0 15px 0;
+                    padding-bottom: 8px;
+                    border-bottom: 1px solid #e0e0e0;
+                }
+
+                /* Module Sections */
+                .module-section {
+                    background-color: #fff;
+                    border-radius: 8px;
+                    padding: 15px;
+                    margin-bottom: 15px;
+                    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+                }
+
+                .module-header {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    margin-bottom: 12px;
+                }
+
+                .module-header h4 {
+                    font-size: 16px;
+                    font-weight: 600;
+                    margin: 0;
+                    color: #333;
+                }
+
+                .module-actions {
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                }
+
+                .selection-count {
+                    font-size: 14px;
+                    color: #666;
+                }
+
+                /* Dropdowns */
+                .dropdown-container {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 10px;
+                }
+
+                .dropdown-select {
+                    width: 100%;
+                    padding: 10px 12px;
+                    border: 1px solid #ccc;
+                    border-radius: 4px;
+                    font-size: 14px;
+                    color: #333;
+                    background-color: white;
+                    appearance: none;
+                    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23333' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+                    background-repeat: no-repeat;
+                    background-position: right 10px center;
+                    padding-right: 30px;
+                }
+
+                .dropdown-select:focus {
+                    outline: none;
+                    border-color: #3498db;
+                    box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+                }
+
+                /* Chart Container */
+                .chart-container {
+                    height: 300px;
+                    width: 100%;
+                    margin: 20px 0;
+                }
+
+                /* Selected Items */
+                .selected-items-container {
+                    display: flex;
+                    flex-wrap: wrap;
+                    gap: 10px;
+                    margin-bottom: 20px;
+                }
+
+                .module-selections {
+                    display: flex;
+                    flex-wrap: wrap;
+                    gap: 8px;
+                    width: 100%;
+                }
+
+                .selected-tag {
+                    display: flex;
+                    align-items: center;
+                    background-color: #edf7ff;
+                    border: 1px solid #c5e0f5;
+                    border-radius: 4px;
+                    padding: 6px 10px;
+                    font-size: 14px;
+                }
+
+                .tag-text {
+                    margin-right: 8px;
+                    color: #2c3e50;
+                }
+
+                .remove-tag-button {
+                    background: none;
+                    border: none;
+                    color: #7f8c8d;
+                    font-size: 16px;
+                    line-height: 1;
+                    cursor: pointer;
+                    padding: 0;
+                    margin-left: auto;
+                }
+
+                .remove-tag-button:hover {
+                    color: #e74c3c;
+                }
+
+                /* Comments Section */
+                .comments-section {
+                    margin: 20px 0;
+                }
+
+                .comments-section label {
+                    display: block;
+                    font-size: 16px;
+                    font-weight: 500;
+                    margin-bottom: 10px;
+                    color: #333;
+                }
+
+                .comments-textarea {
+                    width: 100%;
+                    padding: 12px;
+                    border: 1px solid #ccc;
+                    border-radius: 4px;
+                    font-size: 14px;
+                    line-height: 1.5;
+                    resize: vertical;
+                    background-color: white;
+                    color: #333;
+                }
+
+                .comments-textarea:focus {
+                    outline: none;
+                    border-color: #3498db;
+                    box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+                }
+
+                /* Submit Button */
+                .submit-button {
+                    background-color: #3498db;
+                    color: white;
+                    width: 100%;
+                    padding: 12px;
+                    border: none;
+                    border-radius: 4px;
+                    font-size: 16px;
+                    font-weight: 500;
+                    cursor: pointer;
+                    transition: background-color 0.2s;
+                    margin-top: 20px;
+                }
+
+                .submit-button:hover {
+                    background-color: #2980b9;
+                }
+
+                .submit-button:disabled {
+                    background-color: #95a5a6;
+                    cursor: not-allowed;
+                }
+
+                /* Notification Messages */
+                .loading-message,
+                .error-notification,
+                .success-notification {
+                    padding: 15px 20px;
+                    margin: 10px 0;
+                    border-radius: 4px;
+                    font-size: 14px;
+                    text-align: center;
+                }
+
+                .loading-message {
+                    background-color: #f8f9fa;
+                    color: #495057;
+                    border: 1px solid #e9ecef;
+                }
+
+                .error-notification {
+                    background-color: #f8d7da;
+                    color: #721c24;
+                    border: 1px solid #f5c6cb;
+                }
+
+                .success-notification {
+                    background-color: #d4edda;
+                    color: #155724;
+                    border: 1px solid #c3e6cb;
+                }
+
+                /* Responsive Adjustments */
+                @media (max-width: 768px) {
+                    .module-header {
+                        flex-direction: column;
+                        align-items: flex-start;
+                        gap: 8px;
+                    }
+
+                    .module-actions {
+                        width: 100%;
+                        justify-content: space-between;
+                    }
+                }
+            `}</style>
         </div>
     );
 };

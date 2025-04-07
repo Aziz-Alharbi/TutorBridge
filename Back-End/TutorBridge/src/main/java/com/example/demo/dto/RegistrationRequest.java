@@ -5,7 +5,6 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import lombok.Getter;
 import lombok.Setter;
-
 @Getter
 @Setter
 public class RegistrationRequest {
@@ -33,4 +32,12 @@ public class RegistrationRequest {
 
     @NotBlank(message = "Role is required")
     private String role;
+
+
+
+    public String getFirstName() { return firstName; }
+    public String getLastName() { return lastName; }
+    public String getEmail() { return email; }
+    public String getPassword() { return password; }
+    public String getRole() { return role; }
 }

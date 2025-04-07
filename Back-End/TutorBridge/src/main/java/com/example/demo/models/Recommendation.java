@@ -24,4 +24,22 @@ public class Recommendation {
 
     @Column(nullable = false)
     private String action;
+
+
+
+    public String getRecommendation() {
+        return recommendation;
+    }
+
+    public String getAction() {
+        return action;
+    }
+
+    public RecommendationType getType() { // Or change return type to String if needed
+        return type;
+    }
+
+
+
+
 }

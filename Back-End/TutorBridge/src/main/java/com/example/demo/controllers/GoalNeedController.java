@@ -11,7 +11,7 @@ import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/goals-needs")
-@CrossOrigin(origins = "http://localhost:5181", allowCredentials = "true")
+@CrossOrigin(origins = "http://localhost:5173")
 public class GoalNeedController {
     private final GoalNeedService goalNeedService;
 

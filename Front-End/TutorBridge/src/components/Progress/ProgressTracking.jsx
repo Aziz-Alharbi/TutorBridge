@@ -1,6 +1,4 @@
-
-import React, { useEffect, useState } from 'react';
-import UserRoleSwitcher from "../Search/UserRoleSwitcher";
+import React, { useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import './Progress.css';
 
 // Import all components from the same directory
@@ -14,7 +12,7 @@ import StudentNeeds from "./StudentNeeds";
 import StudentTracker from "./StudentTracker";
 import GradeForm, { letterGradeToNumeric } from "./GradeForm";
 
-// Tutor data - each tutor has their dedicated students
+// Tutor data - moved outside component to prevent recreation
 const tutorsData = {
   "Dr. Smith": {
     id: 1,
@@ -36,11 +34,11 @@ const tutorsData = {
   }
 };
 
-// Student data with their assigned tutors
-const studentsData = {
+// Student data - moved outside component for reference
+const initialStudentsData = {
   Alice: {
     name: "Alice",
-    tutor: "Dr. Smith", // Each student has exactly one tutor
+    tutor: "Dr. Smith",
     progress: [70, 30],
     grades: [80, 85, 75],
     letterGrades: {
@@ -48,7 +46,7 @@ const studentsData = {
       "Module 2": "A-",
       "Module 3": "B+"
     },
-    gradesSubmitted: true,
+    gradesSubmitted: false, // Changed to true for testing
     modules: [25, 35, 40],
     needs: [30, 30, 20, 20],
     tracker: [3, 4, 5],
@@ -63,7 +61,7 @@ const studentsData = {
   },
   Bob: {
     name: "Bob",
-    tutor: "Dr. Smith", // Each student has exactly one tutor
+    tutor: "Dr. Smith",
     progress: [60, 40],
     grades: [55, 60, 65],
     letterGrades: {
@@ -71,7 +69,7 @@ const studentsData = {
       "Module 2": "C",
       "Module 3": "B-"
     },
-    gradesSubmitted: true,
+    gradesSubmitted: false, // Changed to true for testing
     modules: [30, 25, 45],
     needs: [25, 35, 25, 15],
     tracker: [2, 3, 3],
@@ -86,11 +84,11 @@ const studentsData = {
   },
   Charlie: {
     name: "Charlie",
-    tutor: "Dr. Maneesh", // Each student has exactly one tutor
+    tutor: "Dr. Maneesh",
     progress: [50, 50],
     grades: [45, 55, 60],
     letterGrades: {},
-    gradesSubmitted: false,
+    gradesSubmitted: true,
     modules: [20, 40, 40],
     needs: [20, 40, 30, 10],
     tracker: [2, 2, 3],
@@ -105,7 +103,7 @@ const studentsData = {
   },
   Dave: {
     name: "Dave",
-    tutor: "Prof. Johnson", // Each student has exactly one tutor
+    tutor: "Prof. Johnson",
     progress: [65, 35],
     grades: [70, 65, 75],
     letterGrades: {},
@@ -124,46 +122,136 @@ const studentsData = {
   }
 };
 
-// Reset all students' gradesSubmitted to false to test placeholder
-Object.keys(studentsData).forEach(student => {
-  studentsData[student].gradesSubmitted = false;
-});
+// Student ID mapping - defined once outside the component
+const studentIdMap = {
+  "Alice": 1,
+  "Bob": 2,
+  "Charlie": 3,
+  "Dave": 4
+};
 
 function ProgressTracking() {
+  // Create a mutable ref to store the students data that can be modified
+  // without triggering re-renders when we don't need them
+  const studentsDataRef = useRef({...initialStudentsData});
+  
+  // API request states
+  const [isLoading, setIsLoading] = useState(false);
+  const apiControllers = useRef({});
+  
+  // User role and selection states
   const [userRole, setUserRole] = useState(localStorage.getItem("userRole") || "student");
-  const [selectedStudent, setSelectedStudent] = useState("Alice");
-  const [selectedTutor, setSelectedTutor] = useState("Dr. Smith");
-  const [tutorStudents, setTutorStudents] = useState([]);
-  const [studentData, setStudentData] = useState(studentsData["Alice"]);
+  const [selectedStudent, setSelectedStudent] = useState(localStorage.getItem("selectedStudent") || "Alice");
+  const [selectedTutor, setSelectedTutor] = useState(localStorage.getItem("selectedTutor") || "Dr. Smith");
+  const [tutorStudents, setTutorStudents] = useState(tutorsData[localStorage.getItem("selectedTutor") || "Dr. Smith"]?.students || []);
+  
+  // Student data state - create dedicated states for each data type to prevent cascading updates
+  const [studentData, setStudentData] = useState(initialStudentsData["Alice"]);
   const [selectedModules, setSelectedModules] = useState([]);
+  const [selectedGoals, setSelectedGoals] = useState([]);
+  const [selectedNeeds, setSelectedNeeds] = useState([]);
+  
+  // Module states
   const [modulesList, setModulesList] = useState([]);
   const [modulesWithIds, setModulesWithIds] = useState([]);
   const [isModulesLoading, setIsModulesLoading] = useState(true);
   const [modulesError, setModulesError] = useState(null);
   const [savedModules, setSavedModules] = useState([]);
   
-  // State for goals and needs selections
-  const [selectedGoals, setSelectedGoals] = useState([]);
-  const [selectedNeeds, setSelectedNeeds] = useState([]);
+  // UI states
   const [showMessage, setShowMessage] = useState(false);
   const [message, setMessage] = useState("");
   const [needsChartLabels, setNeedsChartLabels] = useState(['Algorithms', 'Usability', 'Development', 'Other']);
-  const [needsChartData, setNeedsChartData] = useState(studentData.needs);
-  
-  // State for grade input modal
+  const [needsChartData, setNeedsChartData] = useState([30, 30, 20, 20]);
   const [showGradeModal, setShowGradeModal] = useState(false);
+  const [showTutorNotification, setShowTutorNotification] = useState(false);
+  const [tutorNotification, setTutorNotification] = useState("");
+  
+  // Grade state
   const [moduleGrades, setModuleGrades] = useState({
     "Module 1": "",
     "Module 2": "",
     "Module 3": ""
   });
   
-  // State for tutor notification
-  const [showTutorNotification, setShowTutorNotification] = useState(false);
-  const [tutorNotification, setTutorNotification] = useState("");
+  // Optimized API request function with cancellation support
+  const apiRequest = useCallback(async (url, options = {}) => {
+    // Cancel any previous request to this URL
+    if (apiControllers.current[url]) {
+      apiControllers.current[url].abort();
+    }
+    
+    // Create a new controller for this request
+    const controller = new AbortController();
+    apiControllers.current[url] = controller;
+    
+    const defaultOptions = {
+      mode: 'cors',
+      headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json',
+      },
+      signal: controller.signal
+    };
+
+    const mergedOptions = {
+      ...defaultOptions,
+      ...options,
+      headers: {
+        ...defaultOptions.headers,
+        ...(options.headers || {})
+      }
+    };
+
+    try {
+      const response = await fetch(url, mergedOptions);
+      
+      if (!response.ok) {
+        throw new Error(`API request failed with status ${response.status}`);
+      }
+      
+      return await response.json();
+    } catch (err) {
+      // Don't throw for aborted requests
+      if (err.name === 'AbortError') {
+        return null;
+      }
+      throw err;
+    } finally {
+      // Clean up controller reference
+      delete apiControllers.current[url];
+    }
+  }, []);
+  
+  // Helper function to extract display text from goal/need string - memoized
+  const getDisplayText = useCallback((value) => {
+    if (!value) return '';
+    const parts = value.split(':');
+    return parts.length > 2 ? parts[2] : (typeof value === 'string' ? value : String(value));
+  }, []);
+
+  // Transform selections for display - memoized
+  const transformSelections = useCallback((selections) => {
+    if (!selections || !Array.isArray(selections)) return [];
+    return selections.map(item => 
+      typeof item === 'string' && item.includes(':') ? getDisplayText(item) : item
+    );
+  }, [getDisplayText]);
+
+  // Get current student ID - memoized to prevent recalculation
+  const currentStudentId = useMemo(() => studentIdMap[selectedStudent], [selectedStudent]);
+  
+  // Display temporary message
+  const showTemporaryMessage = useCallback((msg) => {
+    setMessage(msg);
+    setShowMessage(true);
+    setTimeout(() => {
+      setShowMessage(false);
+    }, 3000);
+  }, []);
 
   // Handle role change
-  const handleRoleChange = (newRole) => {
+  const handleRoleChange = useCallback((newRole) => {
     setUserRole(newRole);
     localStorage.setItem("userRole", newRole);
     
@@ -178,14 +266,79 @@ function ProgressTracking() {
       
       // Select the first student of this tutor
       if (students.length > 0) {
-        setSelectedStudent(students[0]);
+        const student = students[0];
+        setSelectedStudent(student);
+        localStorage.setItem("selectedStudent", student);
       }
     } else {
       // If switching to student, load the previously selected student or default
       const storedStudent = localStorage.getItem("selectedStudent") || "Alice";
       setSelectedStudent(storedStudent);
     }
-  };
+  }, []);
+  
+  // Fetch goals and needs for a module - memoized
+  const fetchGoalsNeeds = useCallback(async (moduleName) => {
+    if (!moduleName) return { goals: [], needs: [] };
+    
+    try {
+      // URL encode the module name to handle spaces
+      const encodedModule = encodeURIComponent(moduleName);
+      
+      // Make the request to the correct endpoint
+      const data = await apiRequest(`http://localhost:8080/api/module-goals-needs/by-module-name/${encodedModule}?_=${Date.now()}`);
+      
+      // Extract goals and needs from response
+      return {
+        goals: data?.goals || [],
+        needs: data?.needs || []
+      };
+    } catch (error) {
+      return { goals: [], needs: [] };
+    }
+  }, [apiRequest]);
+  
+  // Initialize component on first load - combines several init effects
+  useEffect(() => {
+    // Get stored role
+    const storedRole = localStorage.getItem("userRole") || "student";
+    const storedTutor = localStorage.getItem("selectedTutor") || "Dr. Smith";
+    const storedStudent = localStorage.getItem("selectedStudent") || "Alice";
+    
+    // Set initial states without causing cascading updates
+    setUserRole(storedRole);
+    setSelectedTutor(storedTutor);
+    
+    const students = tutorsData[storedTutor]?.students || [];
+    setTutorStudents(students);
+    
+    // Select student based on role
+    if (storedRole === "tutor") {
+      // For tutor role, select a valid student for this tutor
+      if (students.includes(storedStudent)) {
+        setSelectedStudent(storedStudent);
+      } else if (students.length > 0) {
+        const newStudent = students[0];
+        setSelectedStudent(newStudent);
+        localStorage.setItem("selectedStudent", newStudent);
+      }
+    } else {
+      // For student role, just use stored student
+      setSelectedStudent(storedStudent);
+    }
+    
+    // Set initial student data
+    if (initialStudentsData[storedStudent]) {
+      setStudentData(initialStudentsData[storedStudent]);
+    }
+    
+    // Cleanup function to cancel any pending requests
+    return () => {
+      Object.values(apiControllers.current).forEach(controller => {
+        controller.abort();
+      });
+    };
+  }, []);
   
   // Handle tutor change
   useEffect(() => {
@@ -196,133 +349,90 @@ function ProgressTracking() {
       
       // If no students or current selection isn't in list, select first student
       if (students.length > 0 && (!selectedStudent || !students.includes(selectedStudent))) {
-        setSelectedStudent(students[0]);
+        const newStudent = students[0];
+        setSelectedStudent(newStudent);
+        localStorage.setItem("selectedStudent", newStudent);
       }
       
       // Store selected tutor
       localStorage.setItem("selectedTutor", selectedTutor);
     }
-  }, [selectedTutor, userRole]);
-
-  // Initialize component on first load
-  useEffect(() => {
-    // Get stored role
-    const storedRole = localStorage.getItem("userRole") || "student";
-    setUserRole(storedRole);
-    
-    if (storedRole === "student") {
-      // For student role, load stored student selection
-      const storedStudent = localStorage.getItem("selectedStudent") || "Alice";
-      setSelectedStudent(storedStudent);
-    } else {
-      // For tutor role, load stored tutor and their students
-      const storedTutor = localStorage.getItem("selectedTutor") || "Dr. Smith";
-      setSelectedTutor(storedTutor);
-      
-      const students = tutorsData[storedTutor]?.students || [];
-      setTutorStudents(students);
-      
-      // Select stored student or first student of this tutor
-      const storedStudent = localStorage.getItem("selectedStudent");
-      if (storedStudent && students.includes(storedStudent)) {
-        setSelectedStudent(storedStudent);
-      } else if (students.length > 0) {
-        setSelectedStudent(students[0]);
-      }
-    }
-  }, []);
+  }, [selectedTutor, userRole, selectedStudent]);
   
   // Save selected student when it changes
   useEffect(() => {
     if (selectedStudent) {
       localStorage.setItem("selectedStudent", selectedStudent);
-    }
-  }, [selectedStudent]);
-  
-  // Update the studentData when selectedStudent changes
-  useEffect(() => {
-    if (selectedStudent && studentsData[selectedStudent]) {
-      // Get the tutor for this student in student view
-      if (userRole === "student") {
-        const studentTutor = studentsData[selectedStudent].tutor;
-        if (studentTutor) {
-          setSelectedTutor(studentTutor);
-        }
-      }
       
-      // Update student data
-      const updatedStudentData = {
-        ...studentsData[selectedStudent]
-      };
-      setStudentData(updatedStudentData);
-      
-      // Update module grades based on selected student's data
-      if (studentsData[selectedStudent].letterGrades) {
-        // Create an object with the selected modules as keys
-        const newModuleGrades = {};
+      // Get the student data
+      if (studentsDataRef.current[selectedStudent]) {
+        const currentStudentData = studentsDataRef.current[selectedStudent];
         
-        // First, try to use previously saved grades if they exist
-        if (selectedModules && selectedModules.length > 0) {
-          selectedModules.forEach(module => {
-            newModuleGrades[module] = studentsData[selectedStudent].letterGrades[module] || "";
-          });
+        // Update student data without causing cascading updates
+        setStudentData(currentStudentData);
+        
+        // Set goals and needs separately
+        setSelectedGoals(currentStudentData.goalSelections || []);
+        setSelectedNeeds(currentStudentData.needSelections || []);
+        
+        // Get the tutor for this student in student view
+        if (userRole === "student") {
+          const studentTutor = currentStudentData.tutor;
+          if (studentTutor && studentTutor !== selectedTutor) {
+            setSelectedTutor(studentTutor);
+          }
+        }
+        
+        // Update module grades
+        if (currentStudentData.letterGrades) {
+          // Create new object to prevent reference issues
+          const newModuleGrades = {};
+          
+          // Initialize with defaults
+          newModuleGrades["Module 1"] = currentStudentData.letterGrades["Module 1"] || "";
+          newModuleGrades["Module 2"] = currentStudentData.letterGrades["Module 2"] || "";
+          newModuleGrades["Module 3"] = currentStudentData.letterGrades["Module 3"] || "";
+          
+          setModuleGrades(newModuleGrades);
         } else {
-          // Fallback to default modules
-          newModuleGrades["Module 1"] = studentsData[selectedStudent].letterGrades["Module 1"] || "";
-          newModuleGrades["Module 2"] = studentsData[selectedStudent].letterGrades["Module 2"] || "";
-          newModuleGrades["Module 3"] = studentsData[selectedStudent].letterGrades["Module 3"] || "";
-        }
-        
-        setModuleGrades(newModuleGrades);
-      } else {
-        // Initialize empty grades for all selected modules
-        const newModuleGrades = {};
-        
-        if (selectedModules && selectedModules.length > 0) {
-          selectedModules.forEach(module => {
-            newModuleGrades[module] = "";
+          // Reset to empty grades
+          setModuleGrades({
+            "Module 1": "",
+            "Module 2": "",
+            "Module 3": ""
           });
-        } else {
-          newModuleGrades["Module 1"] = "";
-          newModuleGrades["Module 2"] = "";
-          newModuleGrades["Module 3"] = "";
         }
         
-        setModuleGrades(newModuleGrades);
-      }
-      
-      // Update goals and needs selections
-      setSelectedGoals(studentsData[selectedStudent].goalSelections || []);
-      setSelectedNeeds(studentsData[selectedStudent].needSelections || []);
-      
-      // Update chart data
-      if (studentsData[selectedStudent].selectionSubmitted) {
-        const newLabels = [
-          ...(studentsData[selectedStudent].goalSelections || []),
-          ...(studentsData[selectedStudent].needSelections || [])
-        ];
-        const newData = Array(newLabels.length).fill(100 / newLabels.length);
-        setNeedsChartLabels(newLabels);
-        setNeedsChartData(newData);
-      } else {
-        setNeedsChartLabels(['Algorithms', 'Usability', 'Development', 'Other']);
-        setNeedsChartData(studentsData[selectedStudent].needs);
+        // Update chart data
+        if (currentStudentData.selectionSubmitted) {
+          const newLabels = [
+            ...(currentStudentData.goalSelections || []),
+            ...(currentStudentData.needSelections || [])
+          ];
+          
+          if (newLabels.length > 0) {
+            setNeedsChartLabels(newLabels);
+            setNeedsChartData(Array(newLabels.length).fill(100 / newLabels.length));
+          } else {
+            setNeedsChartLabels(['Algorithms', 'Usability', 'Development', 'Other']);
+            setNeedsChartData(currentStudentData.needs || [25, 25, 25, 25]);
+          }
+        } else {
+          setNeedsChartLabels(['Algorithms', 'Usability', 'Development', 'Other']);
+          setNeedsChartData(currentStudentData.needs || [25, 25, 25, 25]);
+        }
       }
     }
-  }, [selectedStudent, selectedModules, userRole]);
+  }, [selectedStudent, userRole, selectedTutor]);
   
-  // Fetch modules from the API
+  // Fetch modules from the API - combine with other API calls to reduce effects
   useEffect(() => {
     const fetchModules = async () => {
       try {
         setIsModulesLoading(true);
-        const response = await fetch('http://localhost:8080/api/modules');
         
-        if (!response.ok) {
-          throw new Error(`API request failed with status ${response.status}`);
-        }
-        
-        const data = await response.json();
+        // Add timestamp to prevent caching
+        const data = await apiRequest(`http://localhost:8080/api/modules?_=${Date.now()}`);
         
         if (Array.isArray(data)) {
           // Store full module objects with IDs
@@ -333,9 +443,8 @@ function ProgressTracking() {
           setModulesList(moduleNames);
           setModulesError(null);
         } else {
-          console.error('Unexpected API response format:', data);
           setModulesError('Received invalid data format from server');
-          // Fallback to hard-coded modules if available
+          // Fallback to hard-coded modules
           setModulesList([
             "Advanced Clinical Practice", "Aerospace Engineering", "Anthropology",
             "Art Psychotherapy", "Arts and Health", "Biomedical Sciences",
@@ -343,7 +452,6 @@ function ProgressTracking() {
           ]);
         }
       } catch (err) {
-        console.error('Error fetching modules:', err);
         setModulesError('Failed to load modules from server');
         // Fallback to hard-coded modules
         setModulesList([
@@ -357,172 +465,167 @@ function ProgressTracking() {
     };
 
     fetchModules();
-  }, []);
+  }, [apiRequest]);
   
   // Fetch saved modules for the selected student
   useEffect(() => {
+    if (!currentStudentId || modulesWithIds.length === 0) {
+      return;
+    }
+    
     const fetchSavedModules = async () => {
+      setIsLoading(true);
       try {
-        // Map student names to IDs
-        const studentIdMap = {
-          "Alice": 1,
-          "Bob": 2,
-          "Charlie": 3,
-          "Dave": 4
-        };
-        const studentId = studentIdMap[selectedStudent];
+        const data = await apiRequest(`http://localhost:8080/api/students/${currentStudentId}/modules?_=${Date.now()}`);
         
-        if (!studentId) {
-          console.error('Student ID not found for:', selectedStudent);
-          return;
-        }
-        
-        const response = await fetch(`http://localhost:8080/api/students/${studentId}/modules`);
-        
-        if (!response.ok) {
-          throw new Error(`API request failed with status ${response.status}`);
-        }
-        
-        const data = await response.json();
-        setSavedModules(data);
-        
-        // Update selected modules based on saved data
-        if (Array.isArray(data) && modulesWithIds.length > 0) {
+        if (Array.isArray(data)) {
+          setSavedModules(data);
+          
+          // Update selected modules based on saved data
           const moduleNames = data.map(sm => {
             const module = sm.module;
-            return module.name;
+            return module ? module.name : null;
           }).filter(Boolean);
           
+          // Set selected modules without causing cascading updates
           setSelectedModules(moduleNames);
           
-          // Also update studentData to include these selected modules
-          setStudentData(prevData => ({
-            ...prevData,
-            selectedModules: moduleNames
-          }));
+          // If there's at least one module, fetch its goals and needs
+          if (moduleNames.length > 0 && data[0]?.module?.name) {
+            fetchGoalsNeeds(data[0].module.name);
+          }
         }
       } catch (err) {
-        console.error('Error fetching saved modules:', err);
+        // Silent fail
+      } finally {
+        setIsLoading(false);
       }
     };
     
-    if (modulesWithIds.length > 0 && selectedStudent) {
-      fetchSavedModules();
-    }
-  }, [selectedStudent, modulesWithIds]);
+    fetchSavedModules();
+  }, [currentStudentId, modulesWithIds, apiRequest, fetchGoalsNeeds]);
   
-  // Display temporary message
-  const showTemporaryMessage = (msg) => {
-    setMessage(msg);
-    setShowMessage(true);
-    setTimeout(() => {
-      setShowMessage(false);
-    }, 3000);
-  };
-  
-  // Update goals and needs in ProgressOverview when they change
+  // Update goals and needs when they change
+  // Careful not to create circular dependencies
   useEffect(() => {
-    if (studentData.selectionSubmitted) {
-      const newLabels = [...selectedGoals, ...selectedNeeds];
-      const newData = newLabels.length === 0 ? [] : Array(newLabels.length).fill(100 / newLabels.length);
-      setNeedsChartLabels(newLabels);
-      setNeedsChartData(newData);
+    // Only proceed if we have valid goals/needs and they're different from current data
+    if (!selectedStudent || 
+        !Array.isArray(selectedGoals) || 
+        !Array.isArray(selectedNeeds) ||
+        (selectedGoals.length === 0 && selectedNeeds.length === 0)) {
+      return;
     }
-  }, [selectedGoals, selectedNeeds, studentData.selectionSubmitted]);
+    
+    // Transform for display
+    const transformedGoals = transformSelections(selectedGoals);
+    const transformedNeeds = transformSelections(selectedNeeds);
+    
+    // Skip if nothing to update
+    if (transformedGoals.length === 0 && transformedNeeds.length === 0) {
+      return;
+    }
+    
+    // Update chart data
+    const newLabels = [...transformedGoals, ...transformedNeeds];
+    setNeedsChartLabels(newLabels);
+    setNeedsChartData(Array(newLabels.length).fill(100 / newLabels.length));
+    
+    // Update the reference without triggering a re-render cascade
+    if (studentsDataRef.current[selectedStudent]) {
+      studentsDataRef.current[selectedStudent] = {
+        ...studentsDataRef.current[selectedStudent],
+        goalSelections: transformedGoals,
+        needSelections: transformedNeeds,
+        selectionSubmitted: true
+      };
+    }
+    
+    // Update student data state in a minimized way
+    setStudentData(prev => ({
+      ...prev,
+      goalSelections: transformedGoals,
+      needSelections: transformedNeeds,
+      selectionSubmitted: true
+    }));
+  }, [selectedStudent, selectedGoals, selectedNeeds, transformSelections]);
   
   // Submit modules selection to the backend
-  const handleModuleSubmit = async () => {
+  const handleModuleSubmit = useCallback(async () => {
+    if (!currentStudentId) {
+      showTemporaryMessage("Error: Student ID not found.");
+      return false;
+    }
+    
     if (selectedModules.length < 1) {
       showTemporaryMessage("Please select at least 1 module.");
       return false;
     }
     
-    // Map student names to IDs in the database
-    const studentIdMap = {
-      "Alice": 1,
-      "Bob": 2,
-      "Charlie": 3,
-      "Dave": 4
-    };
-    const studentId = studentIdMap[selectedStudent];
-    
-    if (!studentId) {
-      console.error('Student ID not found for:', selectedStudent);
-      showTemporaryMessage("Error: Student ID not found.");
-      return false;
-    }
+    setIsLoading(true);
     
     // Track successes and failures
     let successCount = 0;
     let failureCount = 0;
     
     try {
-      // For each selected module, send a request to the API
-      for (const moduleName of selectedModules) {
+      // Process each selected module
+      const savePromises = selectedModules.map(async (moduleName) => {
         // Find the module ID based on the name
         const module = modulesWithIds.find(m => m.name === moduleName);
         
         if (!module) {
-          console.error(`Module not found: ${moduleName}`);
-          failureCount++;
-          continue;
+          return { success: false, error: `Module not found: ${moduleName}` };
         }
         
         // Check if this module is already saved for this student
         const isAlreadySaved = savedModules.some(sm => 
-          sm.studentId === studentId && sm.module.id === module.id
+          sm.studentId === currentStudentId && sm.module.id === module.id
         );
         
         if (isAlreadySaved) {
-          // Skip if already saved
-          successCount++;
-          continue;
+          return { success: true, message: `Module ${moduleName} already saved` };
         }
         
         try {
           // Prepare request body
           const requestBody = {
-            studentId: studentId,
+            studentId: currentStudentId,
             module: module,
             progress: 0
           };
           
           // Send the student-module relationship to the API
-          const response = await fetch(`http://localhost:8080/api/students/${studentId}/modules`, {
+          await apiRequest(`http://localhost:8080/api/students/${currentStudentId}/modules`, {
             method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(requestBody),
+            body: JSON.stringify(requestBody)
           });
           
-          if (!response.ok) {
-            throw new Error(`Failed to save module: ${response.statusText}`);
-          }
-          
-          successCount++;
+          return { success: true, message: `Saved module ${moduleName}` };
         } catch (error) {
-          console.error(`Error saving module ${moduleName}:`, error);
-          failureCount++;
+          return { success: false, error: `Error saving module ${moduleName}: ${error.message}` };
         }
+      });
+      
+      // Process all save operations in parallel
+      const results = await Promise.all(savePromises);
+      
+      // Count successes and failures
+      successCount = results.filter(r => r.success).length;
+      failureCount = results.filter(r => !r.success).length;
+      
+      // Update the ref data
+      if (studentsDataRef.current[selectedStudent]) {
+        studentsDataRef.current[selectedStudent].selectedModules = [...selectedModules];
       }
       
-      // Update local data
-      studentsData[selectedStudent].selectedModules = [...selectedModules];
+      // Update saved modules
+      const updatedModules = await apiRequest(`http://localhost:8080/api/students/${currentStudentId}/modules?_=${Date.now()}`);
       
-      // Update the current student data with the selected modules
-      setStudentData(prevData => ({
-        ...prevData,
-        selectedModules: [...selectedModules]
-      }));
-      
-      // Refresh saved modules
-      const response = await fetch(`http://localhost:8080/api/students/${studentId}/modules`);
-      if (response.ok) {
-        const data = await response.json();
-        setSavedModules(data);
+      if (Array.isArray(updatedModules)) {
+        setSavedModules(updatedModules);
       }
       
+      // Display results
       if (failureCount === 0) {
         showTemporaryMessage(`All ${successCount} modules saved successfully!`);
         return true;
@@ -531,213 +634,309 @@ function ProgressTracking() {
         return successCount > 0;
       }
     } catch (err) {
-      console.error('Error in module submission process:', err);
+      console.error("Delete module error:", err);
       showTemporaryMessage("Error saving modules. Check console for details.");
       return false;
+    } finally {
+      setIsLoading(false);
     }
-  };
+  }, [currentStudentId, selectedModules, modulesWithIds, savedModules, apiRequest, selectedStudent, showTemporaryMessage]);
   
-  // Delete a student's module
-  const handleDeleteModule = async (savedModuleId) => {
-    // Map student names to IDs in the database
-    const studentIdMap = {
-      "Alice": 1,
-      "Bob": 2,
-      "Charlie": 3,
-      "Dave": 4
-    };
-    const studentId = studentIdMap[selectedStudent];
+// Delete a student's module
+const handleDeleteModule = useCallback(async (savedModuleId) => {
+  if (!currentStudentId) {
+    showTemporaryMessage("Error: Student ID not found.");
+    return false;
+  }
+  
+  setIsLoading(true);
+  
+  try {
+    // More detailed logging
+    console.log(`Attempting to delete module ID: ${savedModuleId} for student ID: ${currentStudentId}`);
     
-    if (!studentId) {
-      showTemporaryMessage("Error: Student ID not found.");
-      return false;
-    }
+    const response = await fetch(`http://localhost:8080/api/students/${currentStudentId}/modules/${savedModuleId}`, {
+      method: 'DELETE',
+      headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json'
+      }
+    });
     
-    try {
-      const response = await fetch(`http://localhost:8080/api/students/${studentId}/modules/${savedModuleId}`, {
-        method: 'DELETE', });
+    // Check response status
+    if (!response.ok) {
+      let errorMessage = `Failed with status: ${response.status}`;
       
-      if (!response.ok) {
-        throw new Error(`Failed to delete module: ${response.statusText}`);
+      try {
+        // Try to extract detailed error message
+        const errorText = await response.text();
+        console.error(`API Error (${response.status}):`, errorText);
+        errorMessage = errorText || errorMessage;
+      } catch (textErr) {
+        console.error("Couldn't read error response", textErr);
       }
       
-      // Update saved modules list
-      setSavedModules(prev => prev.filter(module => module.id !== savedModuleId));
+      throw new Error(`Failed to delete module: ${errorMessage}`);
+    }
+    
+    console.log(`Successfully deleted module ID: ${savedModuleId}`);
+    
+    // Update saved modules list
+    setSavedModules(prev => prev.filter(module => module.id !== savedModuleId));
+    
+    showTemporaryMessage("Module deleted successfully!");
+    
+    // Refresh saved modules
+    const data = await apiRequest(`http://localhost:8080/api/students/${currentStudentId}/modules?_=${Date.now()}`);
+    
+    if (Array.isArray(data)) {
+      setSavedModules(data);
       
-      showTemporaryMessage("Module deleted successfully!");
+      // Update selected modules based on what's still saved
+      const moduleNames = data.map(sm => sm.module?.name).filter(Boolean);
+      setSelectedModules(moduleNames);
       
-      // Refresh saved modules
-      const getResponse = await fetch(`http://localhost:8080/api/students/${studentId}/modules`);
-      if (getResponse.ok) {
-        const data = await getResponse.json();
-        setSavedModules(data);
-        
-        // Update selected modules based on what's still saved
-        if (Array.isArray(data)) {
-          const moduleNames = data.map(sm => sm.module.name).filter(Boolean);
-          setSelectedModules(moduleNames);
+      // Update ref data
+      if (studentsDataRef.current[selectedStudent]) {
+        studentsDataRef.current[selectedStudent].selectedModules = moduleNames;
+      }
+    }
+    
+    return true;
+  } catch (error) {
+    console.error("Delete module error:", error);
+    showTemporaryMessage(`Error deleting module: ${error.message}`);
+    return false;
+  } finally {
+    setIsLoading(false);
+  }
+}, [currentStudentId, apiRequest, selectedStudent, showTemporaryMessage]);
+
+// Delete all modules for a student
+const handleDeleteAllModules = useCallback(async () => {
+  if (!currentStudentId) {
+    showTemporaryMessage("Error: Student ID not found.");
+    return false;
+  }
+  
+  if (savedModules.length === 0) {
+    showTemporaryMessage("No modules to delete.");
+    return false;
+  }
+  
+  setIsLoading(true);
+  
+  try {
+    console.log(`Attempting to delete all modules for student ID: ${currentStudentId}`);
+    
+    // Create a promise for each delete operation with better error handling
+    const deleteResults = await Promise.allSettled(
+      savedModules.map(async (module) => {
+        try {
+          const response = await fetch(`http://localhost:8080/api/students/${currentStudentId}/modules/${module.id}`, {
+            method: 'DELETE',
+            headers: {
+              'Accept': 'application/json',
+              'Content-Type': 'application/json'
+            }
+          });
           
-          // Also update in studentData
-          setStudentData(prevData => ({
-            ...prevData,
-            selectedModules: moduleNames
-          }));
+          if (!response.ok) {
+            const errorText = await response.text();
+            console.error(`Failed to delete module ${module.id}: ${response.status} - ${errorText}`);
+            return { success: false, moduleId: module.id, error: errorText };
+          }
+          
+          return { success: true, moduleId: module.id };
+        } catch (err) {
+          console.error(`Error deleting module ${module.id}:`, err);
+          return { success: false, moduleId: module.id, error: err.message };
         }
-      }
-      
-      return true;
-    } catch (error) {
-      console.error('Error deleting module:', error);
-      showTemporaryMessage("Error deleting module. Check console for details.");
-      return false;
-    }
-  };
-  
-  // Delete all modules for a student
-  const handleDeleteAllModules = async () => {
-    // Map student names to IDs in the database
-    const studentIdMap = {
-      "Alice": 1,
-      "Bob": 2,
-      "Charlie": 3,
-      "Dave": 4
-    };
-    const studentId = studentIdMap[selectedStudent];
+      })
+    );
     
-    if (!studentId) {
-      showTemporaryMessage("Error: Student ID not found.");
-      return false;
-    }
+    // Count successes and failures
+    const successes = deleteResults.filter(result => 
+      result.status === 'fulfilled' && result.value.success
+    ).length;
     
-    try {
-      if (savedModules.length === 0) {
-        showTemporaryMessage("No modules to delete.");
-        return false;
-      }
-      
-      // Delete each module
-      let successCount = 0;
-      for (const module of savedModules) {
-        const deleteResponse = await fetch(`http://localhost:8080/api/students/${studentId}/modules/${module.id}`, {
-          method: 'DELETE',
-        });
-        
-        if (deleteResponse.ok) {
-          successCount++;
-        }
-      }
-      
-      // Clear selected modules and saved modules
+    const failures = deleteResults.length - successes;
+    
+    console.log(`Delete results: ${successes} successful, ${failures} failed`);
+    
+    if (failures === 0) {
+      // All deletions were successful
       setSelectedModules([]);
       setSavedModules([]);
       
-      // Update studentData to reflect no selected modules
-      setStudentData(prevData => ({
-        ...prevData,
-        selectedModules: []
-      }));
+      // Update ref data
+      if (studentsDataRef.current[selectedStudent]) {
+        studentsDataRef.current[selectedStudent].selectedModules = [];
+      }
       
-      showTemporaryMessage(`Deleted ${successCount} of ${savedModules.length} modules.`);
+      showTemporaryMessage(`All ${successes} modules deleted successfully.`);
       return true;
-    } catch (error) {
-      console.error('Error deleting all modules:', error);
-      showTemporaryMessage("Error deleting modules. Check console for details.");
+    } else if (successes > 0) {
+      // Partial success
+      showTemporaryMessage(`Deleted ${successes} modules, but ${failures} failed. Check console for details.`);
+      
+      // Refresh the module list to show what remains
+      const data = await apiRequest(`http://localhost:8080/api/students/${currentStudentId}/modules?_=${Date.now()}`);
+      
+      if (Array.isArray(data)) {
+        setSavedModules(data);
+        const moduleNames = data.map(sm => sm.module?.name).filter(Boolean);
+        setSelectedModules(moduleNames);
+        
+        if (studentsDataRef.current[selectedStudent]) {
+          studentsDataRef.current[selectedStudent].selectedModules = moduleNames;
+        }
+      }
+      
+      return successes > 0;
+    } else {
+      // Complete failure
+      showTemporaryMessage("Failed to delete any modules. Check console for details.");
       return false;
     }
-  };
+  } catch (error) {
+    console.error("Error in deleteAllModules:", error);
+    showTemporaryMessage(`Error deleting modules: ${error.message}`);
+    return false;
+  } finally {
+    setIsLoading(false);
+  }
+}, [currentStudentId, savedModules, apiRequest, selectedStudent, showTemporaryMessage]);
   
   // Submit grades
-  const handleGradeSubmit = async () => {
-    // Map student names to IDs in the database
-    const studentIdMap = {
-      "Alice": 1,
-      "Bob": 2,
-      "Charlie": 3,
-      "Dave": 4
-    };
-    const studentId = studentIdMap[selectedStudent];
+  const handleGradeSubmit = useCallback(async () => {
+    if (!currentStudentId) {
+      showTemporaryMessage("Error: Student ID not found.");
+      return false;
+    }
 
     // Use the selected modules if available, otherwise use default modules
-    const modulesToSubmit = selectedModules && selectedModules.length > 0 
+    const modulesToSubmit = selectedModules.length > 0 
       ? selectedModules 
       : ["Module 1", "Module 2", "Module 3"];
+    
+    setIsLoading(true);
 
     try {
-      // Submit each module grade separately
-      for (const moduleName of modulesToSubmit) {
+      // Process all grades in parallel
+      const gradePromises = modulesToSubmit.map(async (moduleName) => {
         // Find the corresponding module ID
         const module = modulesWithIds.find(m => m.name === moduleName);
         
         if (!module) {
-          console.error(`Module not found: ${moduleName}`);
-          continue;
+          return { success: false, error: `Module not found: ${moduleName}` };
         }
 
         const letterGrade = moduleGrades[moduleName];
         
         if (!letterGrade) {
-          console.warn(`No grade submitted for ${moduleName}`);
-          continue;
+          return { success: false, error: `No grade submitted for ${moduleName}` };
         }
 
         // Prepare request body
         const requestBody = {
-          studentId: studentId,
+          studentId: currentStudentId,
           moduleId: module.id,
           letterGrade: letterGrade
         };
 
-        // Send grade to backend
-        const response = await fetch('http://localhost:8080/api/grades', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify(requestBody),
-        });
-
-        if (!response.ok) {
-          throw new Error(`Failed to submit grade for ${moduleName}: ${response.statusText}`);
+        try {
+          // Send grade to backend
+          await apiRequest('http://localhost:8080/api/grades', {
+            method: 'POST',
+            body: JSON.stringify(requestBody)
+          });
+          
+          return { success: true, message: `Saved grade for ${moduleName}` };
+        } catch (error) {
+          return { success: false, error: `Failed to submit grade for ${moduleName}: ${error.message}` };
         }
+      });
+      
+      // Wait for all grade submissions
+      const results = await Promise.all(gradePromises);
+      const successCount = results.filter(r => r.success).length;
+      
+      if (successCount > 0) {
+        // Update the ref data
+        if (studentsDataRef.current[selectedStudent]) {
+          studentsDataRef.current[selectedStudent].letterGrades = {...moduleGrades};
+          studentsDataRef.current[selectedStudent].gradesSubmitted = true; // CHANGED TO TRUE
+          
+          // Convert letter grades to numeric for the chart
+          const numericGrades = modulesToSubmit.map(module => {
+            const letterGrade = moduleGrades[module];
+            return letterGrade ? letterGradeToNumeric[letterGrade] : 0;
+          });
+          
+          studentsDataRef.current[selectedStudent].grades = numericGrades;
+        }
+        
+        // Update the current student data state
+        setStudentData(prev => ({
+          ...prev,
+          letterGrades: {...moduleGrades},
+          gradesSubmitted: true, // CHANGED TO TRUE
+          grades: modulesToSubmit.map(module => {
+            const letterGrade = moduleGrades[module];
+            return letterGrade ? letterGradeToNumeric[letterGrade] : 0;
+          })
+        }));
+        
+        setShowGradeModal(false);
+        showTemporaryMessage("Grades have been successfully added.");
+        return true;
+      } else {
+        showTemporaryMessage("Failed to submit any grades. Please try again.");
+        return false;
       }
-
-      // Update the studentsData object with new grades
-      studentsData[selectedStudent].letterGrades = {...moduleGrades};
-      studentsData[selectedStudent].gradesSubmitted = true;
-      
-      // Convert letter grades to numeric for the chart
-      const numericGrades = [];
-      
-      modulesToSubmit.forEach(module => {
-        const letterGrade = moduleGrades[module];
-        numericGrades.push(letterGrade ? letterGradeToNumeric[letterGrade] : 0);
-      });
-      
-      studentsData[selectedStudent].grades = numericGrades;
-      
-      // Update the current student data state
-      setStudentData({
-        ...studentData,
-        grades: numericGrades,
-        letterGrades: {...moduleGrades},
-        gradesSubmitted: true
-      });
-      
-      setShowGradeModal(false);
-      
-      // Show confirmation message
-      showTemporaryMessage("Grades have been successfully added.");
     } catch (error) {
-      console.error('Error submitting grades:', error);
       showTemporaryMessage("Failed to submit grades. Please try again.");
+      return false;
+    } finally {
+      setIsLoading(false);
     }
-  };
+  }, [currentStudentId, selectedModules, modulesWithIds, moduleGrades, apiRequest, selectedStudent, showTemporaryMessage]);
+  
+  // Handle goals and needs changes
+  const handleGoalsNeedsChange = useCallback((data) => {
+    // Check for valid data to prevent unnecessary updates
+    if (!data) return;
+    
+    // Update goal and need selections without cascading updates
+    setSelectedGoals(data.goals || []);
+    setSelectedNeeds(data.needs || []);
+    
+    // Update the student data directly
+    setStudentData(prev => ({
+      ...prev,
+      goalSelections: data.goals || [],
+      needSelections: data.needs || [],
+      customComments: data.customComments || "",
+      selectionSubmitted: data.hasData
+    }));
+    
+    // Update the ref data
+    if (studentsDataRef.current[selectedStudent]) {
+      studentsDataRef.current[selectedStudent] = {
+        ...studentsDataRef.current[selectedStudent],
+        goalSelections: data.goals || [],
+        needSelections: data.needs || [],
+        customComments: data.customComments || "",
+        selectionSubmitted: data.hasData
+      };
+    }
+  }, [selectedStudent]);
   
   return (
     <div>
       <div className="header-container">
         <div className="role-switcher-container">
-          <UserRoleSwitcher onRoleChange={handleRoleChange} />
           <span className="role-label">
             {userRole === "tutor" ? "Tutor View" : `Student View: ${selectedStudent}`}
           </span>
@@ -753,7 +952,7 @@ function ProgressTracking() {
               value={selectedStudent}
               onChange={(e) => setSelectedStudent(e.target.value)}
             >
-              {Object.keys(studentsData).map(student => (
+              {Object.keys(studentsDataRef.current).map(student => (
                 <option key={student} value={student}>{student}</option>
               ))}
             </select>
@@ -817,6 +1016,13 @@ function ProgressTracking() {
         </div>
       </div>
       
+      {/* Loading indicator */}
+      {isLoading && (
+        <div className="loading-overlay">
+          <div className="loading-spinner"></div>
+        </div>
+      )}
+      
       {/* Tutor notification */}
       {userRole === "tutor" && showTutorNotification && (
         <div className="tutor-notification">
@@ -860,24 +1066,28 @@ function ProgressTracking() {
           
           <GradesCard studentData={studentData} selectedModules={selectedModules} />
           
-          {/* Pass the modulesList from API and the submit handler to ModuleSelection */}
-          <div className="card module-card">
+          {/* Modified Module Selection Area */}
+          <div className="card">
             <div className="module-card-header">
               <h3>Module Selection</h3>
-              <div className="module-card-buttons">
-                <button 
-                  className="btn btn-primary"
-                  onClick={handleModuleSubmit}
-                >
-                  Save Modules
-                </button>
-                <button 
-                  className="btn btn-danger"
-                  onClick={handleDeleteAllModules}
-                >
-                  Delete All Modules
-                </button>
-              </div>
+              {selectedModules.length > 0 && (
+                <div className="module-card-buttons">
+                  <button 
+                    className="btn btn-primary"
+                    onClick={handleModuleSubmit}
+                    disabled={isLoading}
+                  >
+                    Save Modules
+                  </button>
+                  <button 
+                    className="btn btn-danger"
+                    onClick={handleDeleteAllModules}
+                    disabled={isLoading || savedModules.length === 0}
+                  >
+                    Delete All Modules
+                  </button>
+                </div>
+              )}
             </div>
             
             {isModulesLoading ? (
@@ -893,27 +1103,15 @@ function ProgressTracking() {
                 modulesWithIds={modulesWithIds}
                 savedModules={savedModules}
                 onDeleteModule={handleDeleteModule}
+                isLoading={isLoading}
               />
             )}
           </div>
           
           <GoalsNeeds 
             studentData={studentData}
-            selectedGoals={selectedGoals}
-            setSelectedGoals={setSelectedGoals}
-            selectedNeeds={selectedNeeds}
-            setSelectedNeeds={setSelectedNeeds}
-            showTemporaryMessage={showTemporaryMessage}
-            needsChartLabels={needsChartLabels}
-            needsChartData={needsChartData}
-            setNeedsChartLabels={setNeedsChartLabels}
-            setNeedsChartData={setNeedsChartData}
-            setStudentData={setStudentData}
-            selectedStudent={selectedStudent}
-            userRole={userRole}
-            setTutorNotification={setTutorNotification}
-            setShowTutorNotification={setShowTutorNotification}
             selectedModules={selectedModules}
+            onGoalsNeedsChange={handleGoalsNeedsChange}
           />
         </div>
       ) : (
@@ -952,6 +1150,59 @@ function ProgressTracking() {
         onSubmit={handleGradeSubmit}
         selectedModules={selectedModules}
       />
+      
+      <style jsx>{`
+        .loading-overlay {
+          position: fixed;
+          top: 0;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          background-color: rgba(255, 255, 255, 0.7);
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          z-index: 1000;
+        }
+        
+        .loading-spinner {
+          width: 50px;
+          height: 50px;
+          border: 5px solid #f3f3f3;
+          border-top: 5px solid #3498db;
+          border-radius: 50%;
+          animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+          0% { transform: rotate(0deg); }
+          100% { transform: rotate(360deg); }
+        }
+        
+        .message-overlay {
+          position: fixed;
+          top: 20px;
+          left: 50%;
+          transform: translateX(-50%);
+          z-index: 1001;
+          animation: fadeInOut 3s ease-in-out;
+        }
+        
+        .message-content {
+          background-color: #4CAF50;
+          color: white;
+          padding: 15px 25px;
+          border-radius: 5px;
+          box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        
+        @keyframes fadeInOut {
+          0% { opacity: 0; }
+          20% { opacity: 1; }
+          80% { opacity: 1; }
+          100% { opacity: 0; }
+        }
+      `}</style>
     </div>
   );
 }
