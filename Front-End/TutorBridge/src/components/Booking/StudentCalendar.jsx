@@ -133,23 +133,23 @@ function StudentCalendar({ studentId: propStudentId }) {
                       if (isOld|| isUnavailable) return;
                       handleSlotClick(dayIndex, hour)}}
 
-                    // style={{
-                    //  // backgroundColor: isBooked ? (isMine ? '#ff69b4' : '#d3d3d3') : '#bce0fd',
-                    //   cursor: 'pointer',
-                    //   backgroundColor: isOld ? '#003366' : isBooked ? (isMine ? '#ff69b4' : '#d3d3d3') : '#bce0fd',
-                    //   color: isOld ? 'white' : 'black',
+                    
+                      style={{
+                        backgroundColor: isOld
+                          ? '#003366'
+                          : isUnavailable
+                          ? 'black'
+                          : slot?.status === 'confirmed'
+                          ? 'green'
+                          : isBooked
+                          ? (isMine ? '#ff69b4' : '#d3d3d3')
+                          : '#bce0fd',
+                        color: isOld || isUnavailable ? 'white' : 'black',
+                        cursor: isUnavailable ? 'not-allowed' : 'pointer'
+                      }}
+                      
 
-                    //   }}
-
-
-                    style={{
-                      backgroundColor: isOld ? '#003366'
-                        : isUnavailable ? 'black'
-                        : isBooked ? (isMine ? '#ff69b4' : '#d3d3d3')
-                        : '#bce0fd',
-                      color: isOld || isUnavailable ? 'white' : 'black',
-                      cursor: isUnavailable ? 'not-allowed' : 'pointer'
-                    }}
+                    
                   >
                     {hour}
                   </div>
