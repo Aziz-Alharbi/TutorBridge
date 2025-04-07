@@ -4,7 +4,12 @@ import com.example.demo.models.Booking;
 import com.example.demo.repositories.BookingRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Locale;
 
 @Service
 public class BookingService {
@@ -22,12 +27,44 @@ public class BookingService {
     }
 
 
+    public void updateOldBookingsStatus() {
+        List<Booking> allBookings = bookingRepository.findAll();
+        LocalDate today = LocalDate.now();
+        LocalTime now = LocalTime.now();
+
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("h a").withLocale(Locale.ENGLISH);
+
+        for (Booking booking : allBookings) {
+            try {
+                if (booking.getDay() == null || booking.getTime() == null || booking.getStatus() == null) continue;
+
+                LocalDate bookingDate = LocalDate.parse(booking.getDay());
+                LocalTime bookingTime = LocalTime.parse(booking.getTime().toUpperCase(), formatter); // ensure uppercase like "12 PM"
+
+                if (bookingDate.isBefore(today) || (bookingDate.isEqual(today) && bookingTime.isBefore(now))) {
+                    if (!"old".equals(booking.getStatus())) {
+                        booking.setStatus("old");
+                        bookingRepository.save(booking);
+                    }
+                }
+            } catch (Exception e) {
+                System.err.println("Failed to parse date/time for booking ID " + booking.getId() + ": " + e.getMessage());
+            }
+        }
+    }
+
 
 
     public List<Booking> getBookingsByTutor(Long tutorId) {
-        return bookingRepository.findByTutorId(tutorId);
+        return bookingRepository.findByTutorId(tutorId)
+                .stream()
+                .filter(booking -> !booking.isUnavailable()) // Exclude black/unavailable slots
+                .toList();
     }
 
+    public List<Booking> getBookingsByStudentId(Long studentId) {
+        return bookingRepository.findByStudentId(studentId);
+    }
 
     public Booking saveBooking(Booking booking) {
         if (booking.getTutorId() == null || booking.getStudentId() == null || booking.getTime() == null || booking.getDay() == null) {

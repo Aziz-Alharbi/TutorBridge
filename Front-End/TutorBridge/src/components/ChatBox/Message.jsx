@@ -7,11 +7,9 @@ const Message = () => {
 
   // Sample tutor list
   const tutors = [
-    { id: 1, name: 'Dr. Sarah Johnson', subject: 'Mathematics', avatar: 'SJ' },
-    { id: 2, name: 'Prof. Robert Chen', subject: 'Computer Science', avatar: 'RC' },
-    { id: 3, name: 'Dr. Emily Williams', subject: 'Physics', avatar: 'EW' },
-    { id: 4, name: 'Prof. Michael Taylor', subject: 'Chemistry', avatar: 'MT' },
-    { id: 5, name: 'Dr. Lisa Brown', subject: 'Biology', avatar: 'LB' }
+    { id: 1, name: 'Dr. Smith', subject: 'Computer Science', avatar: 'DS' },
+    { id: 2, name: 'Dr. Maneesh', subject: 'Mathematics', avatar: 'DM' },
+    { id: 3, name: 'Prof. Johnson', subject: 'Engineering', avatar: 'PJ' }
   ];
 
   // Handle sending a message

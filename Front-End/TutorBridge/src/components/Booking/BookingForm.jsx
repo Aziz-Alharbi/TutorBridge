@@ -16,9 +16,9 @@ const BookingForm = ({ open, handleClose, tutor, slot, onConfirm, studentId }) =
   const handleSubmit = () => {
     const bookingData = {
       tutorId: tutor.id,
-      studentId: studentId,  // Ensure this ID exists in the database
+      studentId: studentId,  
       time: slot.hour,  
-      day: slot.day,  // ✅ Should be full date (YYYY-MM-DD)
+      day: slot.day,  
       status: "proposed",
       
     };
@@ -29,7 +29,7 @@ const BookingForm = ({ open, handleClose, tutor, slot, onConfirm, studentId }) =
     axios.post("http://localhost:8080/api/bookings", bookingData)
     .then(response => {
       console.log("Booking saved:", response.data);
-      onConfirm(slot.day, slot.hour);  // ✅ Ensure correct value is passed
+      onConfirm(slot.day, slot.hour); 
       handleClose();
     })
     .catch(error => {

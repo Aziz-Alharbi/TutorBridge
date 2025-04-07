@@ -7,6 +7,7 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "students")
 @Data
+//@NoArgsConstructor
 @AllArgsConstructor
 public class Student {
 
@@ -32,11 +33,6 @@ public class Student {
     @Column(nullable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
-    // Add relationship to Tutor
-    @ManyToOne
-    @JoinColumn(name = "tutor_id")
-    private Tutor tutor;
-
     public Student(String firstName, String lastName, String email, String password) {
         this.firstName = firstName;
         this.lastName = lastName;
@@ -53,12 +49,28 @@ public class Student {
         return studentId;
     }
 
-    // Add getter and setter for tutor
-    public Tutor getTutor() {
-        return tutor;
+    public Long getStudentId() {
+        return studentId;
     }
 
-    public void setTutor(Tutor tutor) {
-        this.tutor = tutor;
+    public void setStudentId(Long studentId) {
+        this.studentId = studentId;
     }
+
+    public String getFirstName() {
+        return firstName;
+    }
+
+    public void setFirstName(String firstName) {
+        this.firstName = firstName;
+    }
+
+    public String getLastName() {
+        return lastName;
+    }
+
+    public void setLastName(String lastName) {
+        this.lastName = lastName;
+    }
+
 }

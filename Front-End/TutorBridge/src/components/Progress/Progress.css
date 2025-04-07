@@ -37,6 +37,7 @@ h4 {
 
 /* Header bar */
 .header-container {
+
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -46,6 +47,7 @@ h4 {
   border-radius: 6px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
 }
+
 
 .right-buttons {
   display: flex;
@@ -675,7 +677,9 @@ canvas {
   }
   
   .select-student-container,
+
   .select-tutor-container {
+
     margin-left: 0;
     width: 100%;
   }
@@ -684,6 +688,7 @@ canvas {
   .select-tutor-dropdown {
     width: 100%;
   }
+
   
   /* Switch to single column */
   .content {
@@ -721,6 +726,7 @@ canvas {
 .content > .card.module-card {
   display: flex !important;
   flex-direction: column !important;
+
 }
 
 /* Ensure direct children of content have consistent styling */
@@ -746,7 +752,9 @@ canvas {
   margin-bottom: 20px !important;
 }
 
+
 /* Remove default margin for components in grid cells */
 .content > * {
   margin: 0 !important;
 }
+
