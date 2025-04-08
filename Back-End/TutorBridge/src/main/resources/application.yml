@@ -1,6 +1,8 @@
 spring:
   profiles:
     active: ${ACTIVE_PROFILE:dev}
+    main:
+      allow-bean-definition-overriding: true
   # Optional: Jackson configuration if needed
   jackson:
     default-property-inclusion: non_null
@@ -46,15 +48,4 @@ server:
     path: /user/error
     whitelabel:
       enabled: false
-
-#Database
-
-
-
-
-
-
-
-#Server
-
 

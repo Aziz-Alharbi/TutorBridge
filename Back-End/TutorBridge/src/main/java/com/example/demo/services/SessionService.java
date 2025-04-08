@@ -1,6 +1,6 @@
 package com.example.demo.services;
 
-import com.example.demo.Session.Session;
+import com.example.demo.models.Session;
 import com.example.demo.repositories.SessionRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -36,6 +36,10 @@ public class SessionService {
 
     public List<Session> getCompletedSessionsByStudentId(Long studentId) {
         return sessionRepository.findCompletedSessionsByStudentId(studentId);
+    }
+
+    public List<Session> getCompletedSessionsByTutorId(Long tutorId) {
+        return sessionRepository.findCompletedSessionsByTutorId(tutorId);
     }
 
     public Session getCompletedSessionById(Long sessionId) {

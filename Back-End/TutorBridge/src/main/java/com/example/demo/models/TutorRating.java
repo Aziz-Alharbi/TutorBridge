@@ -1,4 +1,4 @@
-package com.example.demo.TutorRating;
+package com.example.demo.models;
 
 import jakarta.persistence.*;
 import java.time.LocalDateTime;

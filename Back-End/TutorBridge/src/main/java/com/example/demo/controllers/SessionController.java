@@ -1,7 +1,7 @@
 package com.example.demo.controllers;
 
-import com.example.demo.Session.Session;
-import com.example.demo.TutorRating.TutorRating;
+import com.example.demo.models.Session;
+import com.example.demo.models.TutorRating;
 import com.example.demo.dto.SessionResponseDTO;
 import com.example.demo.models.Tutor;
 import com.example.demo.services.SessionService;
@@ -115,6 +115,38 @@ public class SessionController {
         return ResponseEntity.ok(sessionDTOs);
     }
 
+    // NEW ENDPOINTS FOR TUTOR SESSIONS
+    @GetMapping("/tutor/{tutorId}")
+    public ResponseEntity<List<SessionResponseDTO>> getSessionsByTutorId(@PathVariable Long tutorId) {
+        try {
+            System.out.println("Fetching sessions for tutor ID: " + tutorId); // Debug log
+            List<Session> sessions = sessionService.getSessionsByTutorId(tutorId);
+            List<SessionResponseDTO> sessionDTOs = sessions.stream()
+                    .map(this::createSessionDTO)
+                    .collect(Collectors.toList());
+            return ResponseEntity.ok(sessionDTOs);
+        } catch (Exception e) {
+            System.err.println("Error retrieving tutor sessions: " + e.getMessage());
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
+
+    @GetMapping("/tutor/{tutorId}/completed")
+    public ResponseEntity<List<SessionResponseDTO>> getCompletedSessionsByTutorId(@PathVariable Long tutorId) {
+        try {
+            List<Session> sessions = sessionService.getCompletedSessionsByTutorId(tutorId);
+            List<SessionResponseDTO> sessionDTOs = sessions.stream()
+                    .map(this::createSessionDTO)
+                    .collect(Collectors.toList());
+            return ResponseEntity.ok(sessionDTOs);
+        } catch (Exception e) {
+            System.err.println("Error retrieving completed tutor sessions: " + e.getMessage());
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
+
     @PutMapping("/{id}/status")
     public ResponseEntity<SessionResponseDTO> updateSessionStatus(
             @PathVariable Long id,
@@ -178,6 +210,10 @@ public class SessionController {
                 newSession.setStudentId(Long.valueOf(sessionData.get("studentId").toString()));
             } else {
                 return ResponseEntity.badRequest().body(Map.of("error", "studentId is required"));
+            }
+
+            if (sessionData.containsKey("bookingId")) {
+                newSession.setBookingId(Long.valueOf(sessionData.get("bookingId").toString()));
             }
 
             if (sessionData.containsKey("sessionDate")) {

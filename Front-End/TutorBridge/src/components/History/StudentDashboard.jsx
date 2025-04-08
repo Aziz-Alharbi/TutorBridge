@@ -1,73 +1,107 @@
 import React, { useState, useEffect } from 'react';
 import './StudentDashboard.css';
-import apiService from '../../Services/apiService';
-import { Tabs, TabsList, TabsTrigger } from "./tabs";
+import { parseISO, format, isAfter, isBefore, isEqual } from 'date-fns';
+
+// Utility function for consistent date formatting
+const formatSessionDate = (dateString, fallbackDay = null, fallbackTime = null) => {
+  try {
+    // First, try parsing the dateString
+    if (dateString) {
+      const parsedDate = parseISO(dateString);
+      if (!isNaN(parsedDate.getTime())) {
+        return format(parsedDate, 'MM/dd/yyyy');
+      }
+    }
+    
+    // If dateString fails, try fallback day
+    if (fallbackDay) {
+      try {
+        const fallbackParsedDate = parseISO(fallbackDay);
+        if (!isNaN(fallbackParsedDate.getTime())) {
+          return format(fallbackParsedDate, 'MM/dd/yyyy');
+        }
+      } catch (dayParseError) {
+        console.warn("Could not parse fallback day:", dayParseError);
+      }
+    }
+    
+    return "Unavailable Date";
+  } catch (error) {
+    console.error("Date formatting error:", error);
+    return "Unavailable Date";
+  }
+};
+
+// Utility function for determining session status
+const determineSessionStatus = (session) => {
+  const now = new Date();
+  
+  // If status is explicitly 'completed', always return 'Completed'
+  if (session.status?.toLowerCase() === 'completed') return 'Completed';
+  
+  // Try to parse the session date
+  let sessionDate;
+  try {
+    sessionDate = session.sessionDate 
+      ? parseISO(session.sessionDate) 
+      : (session.day ? parseISO(session.day) : null);
+  } catch (error) {
+    console.warn("Could not parse date:", error);
+    return 'Unknown';
+  }
+  
+  if (!sessionDate) return 'Unknown';
+  
+  // If the session date is in the past and not marked as completed
+  if (isBefore(sessionDate, now)) {
+    return 'Completed'; // This will allow rating for past sessions
+  }
+  
+  // If the session date is in the future
+  if (isAfter(sessionDate, now)) {
+    return 'Upcoming';
+  }
+  
+  return 'Completed';
+};
 
 const StudentDashboard = () => {
-  const [selectedProfile, setSelectedProfile] = useState(null);
-  const [isRatingModalOpen, setIsRatingModalOpen] = useState(false);
   const [sessions, setSessions] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
   const [activeTab, setActiveTab] = useState("all");
+  const [selectedSession, setSelectedSession] = useState(null);
+  const [showRatingModal, setShowRatingModal] = useState(false);
+  const [rating, setRating] = useState(0);
+  const [feedback, setFeedback] = useState('');
+  const [feedbackError, setFeedbackError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
-  // Helper function to format session time
-  const formatSessionTime = (dateString, durationMinutes) => {
-    const date = new Date(dateString);
-    const startTime = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    const endDate = new Date(date.getTime() + durationMinutes * 60000);
-    const endTime = endDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    return `${startTime} - ${endTime}`;
+  const studentId = localStorage.getItem("userId");
+
+  // Standardize session/booking data
+  const normalizeSessionData = (item) => {
+    const booking = item.booking || item;
+    const tutor = item.tutor || {};
+    
+    return {
+      id: booking.id || item.id,
+      tutorId: booking.tutorId || item.tutorId,
+      tutorName: tutor.firstName && tutor.lastName 
+        ? `${tutor.firstName} ${tutor.lastName}` 
+        : tutor.email || booking.tutorName || `Tutor ${booking.tutorId}`,
+      subject: booking.subject || item.subject || "General Tutoring",
+      sessionDate: item.sessionDate || booking.day,
+      day: booking.day,
+      time: booking.time,
+      status: booking.status || item.status || 'scheduled',
+      durationMinutes: item.durationMinutes || booking.durationMinutes || 60,
+      notes: booking.notes || item.notes || "Scheduled session",
+      isRated: item.isRated || false,
+      rating: item.rating || 0,
+      feedback: item.feedback || "",
+      topics: item.topics || ["Scheduled tutorial"]
+    };
   };
-
-  // Mock data for fallback
-  const mockSessions = [
-    {
-      id: 1,
-      tutorId: 101,
-      tutorName: 'Roger Marcus',
-      email: 'demo@example.invalid',
-      subject: 'Computer Science',
-      rating: 4,
-      description: 'Session on algorithms and data structures',
-      sessionDate: '2025-02-15',
-      sessionTime: '14:00 - 15:30',
-      duration: '1.5 hours',
-      topics: ['Algorithms', 'Data Structures'],
-      status: 'COMPLETED',
-      hasRating: true
-    },
-    {
-      id: 2,
-      tutorId: 102,
-      tutorName: 'Hamza Yunus',
-      email: 'demo@example.invalid',
-      subject: 'Mathematics',
-      rating: 5,
-      description: 'Calculus and linear algebra session',
-      sessionDate: '2025-02-18',
-      sessionTime: '10:00 - 11:30',
-      duration: '1.5 hours',
-      topics: ['Calculus', 'Linear Algebra'],
-      status: 'COMPLETED',
-      hasRating: true
-    },
-    {
-      id: 3,
-      tutorId: 103,
-      tutorName: 'Emma Thompson',
-      email: 'demo@example.invalid',
-      subject: 'Chemistry',
-      rating: 0,
-      description: 'Organic chemistry review',
-      sessionDate: '2025-03-05',
-      sessionTime: '16:00 - 17:30',
-      duration: '1.5 hours',
-      topics: ['Organic Chemistry'],
-      status: 'COMPLETED',
-      hasRating: false
-    }
-  ];
 
   // Fetch sessions on component mount
   useEffect(() => {
@@ -75,112 +109,121 @@ const StudentDashboard = () => {
       try {
         setLoading(true);
         
+        if (!studentId) {
+          console.log("No user ID found");
+          setLoading(false);
+          return;
+        }
+
+        let actualData = [];
+        
+        // Fetch bookings
         try {
-          const data = await apiService.getSessionHistory();
+          const bookingsResponse = await fetch(`http://localhost:8080/api/bookings/student/${studentId}`);
           
-          // Transform the API data to match our component structure
-          const formattedSessions = data.map(session => ({
-            id: session.id,
-            tutorId: session.tutorId,
-            tutorName: session.tutorName || `Tutor ${session.tutorId}`, // Fallback if name not provided
-            email: session.tutorEmail || `tutor${session.tutorId}@tutorbridge.ac.uk`,
-            subject: session.subject || session.notes || 'General Session',
-            rating: session.rating || 0,
-            description: session.notes || 'Session details not available',
-            sessionDate: new Date(session.sessionDate).toISOString().split('T')[0],
-            sessionTime: formatSessionTime(session.sessionDate, session.durationMinutes),
-            duration: `${session.durationMinutes / 60} hours`,
-            topics: session.subject ? [session.subject] : ['General Topics'],
-            status: session.status || 'COMPLETED',
-            hasRating: session.isRated || false,
-            feedback: session.feedback || ''
-          }));
-          
-          setSessions(formattedSessions);
-        } catch (apiError) {
-          console.error("API call failed, using mock data", apiError);
-          setSessions(mockSessions);
+          if (bookingsResponse.ok) {
+            const bookingsData = await bookingsResponse.json();
+            actualData = bookingsData.map(normalizeSessionData);
+          }
+        } catch (bookingError) {
+          console.error("Error fetching bookings:", bookingError);
         }
         
+        // Fetch sessions
+        try {
+          const sessionsResponse = await fetch(`http://localhost:8080/api/sessions/student/${studentId}`);
+          
+          if (sessionsResponse.ok) {
+            const sessionsData = await sessionsResponse.json();
+            const processedSessions = sessionsData.map(normalizeSessionData);
+            
+            // Merge sessions with bookings, prioritizing session data
+            actualData = [
+              ...actualData,
+              ...processedSessions.filter(session => 
+                !actualData.some(existingSession => existingSession.id === session.id)
+              )
+            ];
+          }
+        } catch (sessionError) {
+          console.error("Error fetching sessions:", sessionError);
+        }
+        
+        setSessions(actualData);
       } catch (err) {
-        setError('Failed to load session history. Please try again later.');
-        console.error(err);
-        setSessions(mockSessions); // Fallback to mock data even if there's an error
+        console.error("Error in data fetching:", err);
       } finally {
         setLoading(false);
       }
     };
 
     fetchSessions();
-  }, []);
+  }, [studentId]);
 
-  // Function to get subject-specific icon
-  const getSubjectIcon = (subject) => {
-    switch(subject.toLowerCase()) {
-      case 'computer science':
-        return '💻';
-      case 'mathematics':
-        return '📊';
-      case 'chemistry':
-        return '🧪';
-      case 'physics':
-        return '⚛️';
-      case 'biology':
-        return '🧬';
-      case 'english':
-        return '📝';
-      case 'history':
-        return '📜';
-      case 'economics':
-        return '📈';
-      default:
-        return '📚';
+  // Handle rating submission
+  const handleSubmitRating = async () => {
+    // Validate feedback for low ratings
+    if (rating <= 2 && (!feedback || feedback.length < 10)) {
+      setFeedbackError('Please provide detailed feedback for ratings of 2 stars or below.');
+      return;
     }
-  };
 
-  const handleSelectProfile = (profile) => {
-    setSelectedProfile(profile);
-  };
+    setSubmitting(true);
+    setFeedbackError('');
 
-  const handleBackToList = () => {
-    setSelectedProfile(null);
-  };
-
-  const handleOpenRatingModal = () => {
-    setIsRatingModalOpen(true);
-  };
-
-  const handleCloseRatingModal = () => {
-    setIsRatingModalOpen(false);
-  };
-
-  const handleRating = async (sessionId, rating, feedback) => {
     try {
-      // Submit rating to the API
-      await apiService.submitRating(sessionId, rating, feedback);
-      
-      // Update local state to reflect the change
-      setSessions(prevSessions =>
-        prevSessions.map(session =>
-          session.id === sessionId
-            ? { ...session, rating, feedback, hasRating: true }
-            : session
-        )
+      const ratingData = {
+        sessionId: selectedSession.id,
+        rating: rating,
+        feedback: feedback
+      };
+
+      const response = await fetch('http://localhost:8080/api/ratings', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(ratingData)
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to submit rating');
+      }
+
+      // Update the session in the state to reflect it's now rated
+      const updatedSessions = sessions.map(session => 
+        session.id === selectedSession.id 
+          ? { ...session, isRated: true, rating: rating, feedback: feedback }
+          : session
       );
       
-      handleCloseRatingModal();
-      handleBackToList();
-    } catch (err) {
-      alert('An error occurred while submitting your rating. Please try again.');
-      console.error(err);
+      setSessions(updatedSessions);
+      setSelectedSession({ ...selectedSession, isRated: true, rating: rating, feedback: feedback });
+      setShowRatingModal(false);
+      setRating(0);
+      setFeedback('');
+      alert('Rating submitted successfully!');
+    } catch (error) {
+      console.error('Error submitting rating:', error);
+      alert('Failed to submit rating. Please try again.');
+    } finally {
+      setSubmitting(false);
     }
   };
 
   // Filter sessions based on the active tab
   const filteredSessions = sessions.filter(session => {
+    const status = determineSessionStatus(session);
+    
     if (activeTab === "all") return true;
-    if (activeTab === "rated") return session.hasRating;
-    if (activeTab === "unrated") return !session.hasRating && session.status === "completed";
+    if (activeTab === "rated") return session.isRated;
+    if (activeTab === "needRating") {
+      return status === "Completed" && !session.isRated;
+    }
+    if (activeTab === "upcoming") {
+      return status === "Upcoming";
+    }
     return true;
   });
 
@@ -188,220 +231,237 @@ const StudentDashboard = () => {
     return <div className="loading-indicator">Loading session history...</div>;
   }
 
-  if (error) {
-    return <div className="error-message">{error}</div>;
-  }
-
   return (
     <div className="dashboard-container">
-      {selectedProfile ? (
+      {selectedSession ? (
         <>
-          <div className="back-button" onClick={handleBackToList}>
+          <div className="back-button" onClick={() => setSelectedSession(null)}>
             ← Back
           </div>
-          <div className="dashboard-header">Session Details</div>
-          <ProfileDetailView
-            profile={selectedProfile}
-            onOpenRating={handleOpenRatingModal}
-            hasRating={selectedProfile.hasRating}
+          <SessionDetailView
+            session={selectedSession}
+            onRate={() => {
+              const status = determineSessionStatus(selectedSession);
+              if (status === "Completed" && !selectedSession.isRated) {
+                setShowRatingModal(true);
+              } else if (selectedSession.isRated) {
+                alert("You have already rated this session.");
+              } else {
+                alert("You can only rate completed sessions.");
+              }
+            }}
           />
         </>
       ) : (
         <>
           <h2 className="dashboard-title">Student Dashboard</h2>
           
-          <Tabs className="dashboard-tabs">
-            <TabsList className="dashboard-tabs-list">
-              <TabsTrigger 
-                value="all" 
-                active={activeTab === "all"} 
-                onClick={setActiveTab}
-              >
-                All Sessions
-              </TabsTrigger>
-              <TabsTrigger 
-                value="rated" 
-                active={activeTab === "rated"} 
-                onClick={setActiveTab}
-              >
-                Rated
-              </TabsTrigger>
-              <TabsTrigger 
-                value="unrated" 
-                active={activeTab === "unrated"} 
-                onClick={setActiveTab}
-              >
-                Need Rating
-              </TabsTrigger>
-            </TabsList>
-          </Tabs>
+          <div className="tabs-container">
+            <div className="tabs-list">
+              {["all", "rated", "needRating", "upcoming"].map(tab => (
+                <button 
+                  key={tab}
+                  className={`tabs-trigger ${activeTab === tab ? 'active' : ''}`}
+                  onClick={() => setActiveTab(tab)}
+                >
+                  {tab === "all" ? "All Sessions" : 
+                   tab === "rated" ? "Rated" : 
+                   tab === "needRating" ? "Need Rating" : 
+                   "Upcoming"}
+                </button>
+              ))}
+            </div>
+          </div>
           
-          <SessionListView
-            sessions={filteredSessions}
-            onSelectProfile={handleSelectProfile}
-            getSubjectIcon={getSubjectIcon}
-          />
+          {filteredSessions.length > 0 ? (
+            <div className="session-cards">
+              {filteredSessions.map(session => (
+                <SessionCard 
+                  key={session.id} 
+                  session={session} 
+                  onSelectSession={() => setSelectedSession(session)}
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="no-sessions-message">No sessions found.</div>
+          )}
         </>
       )}
-      {isRatingModalOpen && (
+      
+      {showRatingModal && (
         <RatingModal
-          profile={selectedProfile}
-          onClose={handleCloseRatingModal}
-          onRate={(rating, feedback) => handleRating(selectedProfile.id, rating, feedback)}
+          onClose={() => {
+            setShowRatingModal(false);
+            setRating(0);
+            setFeedback('');
+            setFeedbackError('');
+          }}
+          rating={rating}
+          setRating={setRating}
+          feedback={feedback}
+          setFeedback={setFeedback}
+          feedbackError={feedbackError}
+          onSubmit={handleSubmitRating}
+          submitting={submitting}
         />
       )}
     </div>
   );
 };
 
-const SessionListView = ({ sessions, onSelectProfile, getSubjectIcon }) => (
-  <div className="session-list-container">
-    {sessions.length === 0 ? (
-      <div className="no-sessions-message">No sessions found.</div>
-    ) : (
-      sessions.map(session => (
-        <div
-          key={session.id}
-          className="session-card"
-          onClick={() => onSelectProfile(session)}
-        >
-          <div className="session-header">
-            <div className="session-subject">Session: {session.subject}</div>
-            <div className="session-rating">
-              {session.hasRating ? `★ ${session.rating}` : 'Not rated'}
-            </div>
-          </div>
-          <div className="session-content">
-            <div className="session-icon subject-icon">
-              {getSubjectIcon(session.subject)}
-            </div>
-            <div className="session-details">
-              <h3>{session.tutorName}</h3>
-              <p>{session.sessionDate} <span className="view-more">view details</span></p>
-            </div>
-          </div>
-          <button className="action-button">
-            {session.hasRating ? 'View Details' : 'Rate Session'}
-          </button>
-        </div>
-      ))
-    )}
-  </div>
-);
+// Session Card Component
+const SessionCard = ({ session, onSelectSession }) => {
+  const status = determineSessionStatus(session);
+  
+  const getSubjectIcon = (subject) => {
+    const iconMap = {
+      'computer science': '💻',
+      'mathematics': '📊',
+      'physics': '⚛️',
+      'biology': '🧬',
+      'chemistry': '🧪',
+      'english': '📝',
+      'history': '📜',
+      'economics': '📈'
+    };
+    return iconMap[subject?.toLowerCase()] || '📚';
+  };
 
-const ProfileDetailView = ({ profile, onOpenRating, hasRating }) => {
   return (
-    <div className="profile-detail-container">
-      <div className="profile-detail-header">
-        <div className="profile-detail-subject">Subject: {profile.subject}</div>
-        <div className="profile-detail-rating">
-          {profile.hasRating ? `★ ${profile.rating}` : 'Not rated'}
+    <div className="session-card" onClick={onSelectSession}>
+      <div className="session-header">
+        <div className="session-title">{session.subject}</div>
+        <div className="session-status">
+          {session.isRated ? `★ ${session.rating}` : status}
         </div>
       </div>
-      <div className="profile-detail-content">
-        <div className="profile-detail-icon">👤</div>
-        <div className="profile-detail-info">
-          <h3>{profile.tutorName}</h3>
-          <p>{profile.email}</p>
+      <div className="session-body">
+        <div className="session-icon">
+          {getSubjectIcon(session.subject)}
         </div>
-        <div className="profile-detail-actions">
-          {!hasRating && profile.status === "completed" && (
-            <button className="rate-button" onClick={onOpenRating}>Rate</button>
-          )}
-          <button className="contact-button">Contact</button>
+        <div className="session-info">
+          <h3>{session.tutorName}</h3>
+          <p>
+            {formatSessionDate(session.sessionDate, session.day)} 
+            <span className="view-details">view details</span>
+          </p>
+        </div>
+      </div>
+      <button className="session-action-button">
+        {status === "Completed" && !session.isRated 
+          ? 'Rate Session' 
+          : 'View Details'}
+      </button>
+    </div>
+  );
+};
+
+// Session Detail View Component
+const SessionDetailView = ({ session, onRate }) => {
+  const status = determineSessionStatus(session);
+
+  return (
+    <div className="session-detail-container">
+      <div className="session-detail-header">
+        <div className="session-subject">{session.subject}</div>
+        <div className="session-status">
+          {session.isRated ? `★ ${session.rating}` : status}
         </div>
       </div>
       
-      <div className="session-items">
-        <div className="session-item session-details-item">
-          <h3 className="session-details-title">Session Details</h3>
-          <div className="session-details-content">
-            <p><strong>Date:</strong> {profile.sessionDate}</p>
-            <p><strong>Time:</strong> {profile.sessionTime}</p>
-            <p><strong>Duration:</strong> {profile.duration}</p>
-            <p><strong>Status:</strong> {profile.status}</p>
-            <p><strong>Topics Covered:</strong></p>
-            <div className="topics-list">
-              {profile.topics.map((topic, index) => (
-                <span key={index} className="topic-tag">{topic}</span>
-              ))}
-            </div>
-            {profile.hasRating && profile.feedback && (
-              <div className="feedback-section">
-                <p><strong>Your Feedback:</strong></p>
-                <p className="feedback-text">{profile.feedback}</p>
-              </div>
-            )}
+      <div className="session-detail-content">
+        <div className="tutor-info">
+          <h3>{session.tutorName}</h3>
+          <p>{formatSessionDate(session.sessionDate, session.day)}</p>
+        </div>
+        
+        <div className="session-details-section">
+          <div className="detail-item">
+            <strong>Date:</strong> {formatSessionDate(session.sessionDate, session.day)}
+          </div>
+          <div className="detail-item">
+            <strong>Time:</strong> {session.time || 'N/A'}
+          </div>
+          <div className="detail-item">
+            <strong>Duration:</strong> {session.durationMinutes} minutes
+          </div>
+          <div className="detail-item">
+            <strong>Status:</strong> {status}
+          </div>
+          <div className="detail-item">
+            <strong>Notes:</strong> {session.notes}
           </div>
         </div>
+        
+        {status === "Completed" && !session.isRated && (
+          <button 
+            onClick={onRate} 
+            className="rate-session-button"
+          >
+            Rate Session
+          </button>
+        )}
       </div>
     </div>
   );
 };
 
-const RatingModal = ({ profile, onClose, onRate }) => {
-  const [rating, setRating] = useState(0);
-  const [feedback, setFeedback] = useState('');
-  const [showFeedbackError, setShowFeedbackError] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
-  const handleSubmitRating = async () => {
-    if (rating <= 2 && !feedback.trim()) {
-      setShowFeedbackError(true);
-      return;
-    }
-    
-    setIsSubmitting(true);
-    try {
-      await onRate(rating, feedback);
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
+// Rating Modal Component
+const RatingModal = ({ 
+  onClose, 
+  rating, 
+  setRating, 
+  feedback, 
+  setFeedback, 
+  feedbackError,
+  onSubmit, 
+  submitting 
+}) => {
   return (
-    <div className="rating-modal-overlay">
-      <div className="rating-modal">
-        <h3>Rate {profile.tutorName}</h3>
+    <div className="rating-modal-overlay" onClick={onClose}>
+      <div className="rating-modal" onClick={e => e.stopPropagation()}>
+        <h2>Rate Your Session</h2>
         <div className="star-rating">
-          {[1, 2, 3, 4, 5].map(star => (
+          {[1, 2, 3, 4, 5].map((star) => (
             <span 
-              key={star} 
-              onClick={() => setRating(star)}
+              key={star}
               className={star <= rating ? 'active' : ''}
+              onClick={() => setRating(star)}
             >
               ★
             </span>
           ))}
         </div>
+        
         {rating <= 2 && (
           <div className="low-rating-warning">
-            <p>Please provide feedback about your experience to help the tutor improve.</p>
+            For ratings of 2 stars or lower, please provide detailed feedback.
           </div>
         )}
-        <textarea 
-          placeholder={rating <= 2 ? "Required feedback" : "Optional feedback"}
+        
+        <textarea
+          placeholder="Share your experience with this tutor..."
           value={feedback}
-          onChange={(e) => {
-            setFeedback(e.target.value);
-            setShowFeedbackError(false);
-          }}
+          onChange={(e) => setFeedback(e.target.value)}
         />
-        {showFeedbackError && (
-          <p className="feedback-error">Feedback is required for ratings of 2 stars or below</p>
+        
+        {feedbackError && (
+          <div className="feedback-error">{feedbackError}</div>
         )}
+        
         <div className="rating-modal-actions">
-          <button onClick={onClose} disabled={isSubmitting}>Cancel</button>
+          <button onClick={onClose} disabled={submitting}>Cancel</button>
           <button 
-            onClick={handleSubmitRating} 
-            disabled={rating === 0 || isSubmitting}
-          >
-            {isSubmitting ? 'Submitting...' : 'Submit'}
-          </button>
+            onClick={onSubmit} 
+            disabled={rating === 0 || submitting || (rating <= 2 && (!feedback ||   feedback.length < 10))}
+            >
+              {submitting ? 'Submitting...' : 'Submit Rating'}
+            </button>
+          </div>
         </div>
       </div>
-    </div>
-  );
-};
-
-export default StudentDashboard;
+    );
+  };
+  
+  export default StudentDashboard;

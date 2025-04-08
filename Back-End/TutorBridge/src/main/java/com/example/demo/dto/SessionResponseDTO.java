@@ -1,19 +1,22 @@
 package com.example.demo.dto;
-import com.example.demo.Session.Session;
+import com.example.demo.models.Session;
 import com.example.demo.models.Tutor;
-import com.example.demo.TutorRating.TutorRating;
+
 import java.time.LocalDateTime;
 
 public class SessionResponseDTO {
     private Long id;
     private Long tutorId;
     private String tutorName;
+    private Long studentId;
+    private String studentName;  // Added for student name
     private LocalDateTime sessionDate;
     private Integer durationMinutes;
     private String status;
     private String notes;
     private Boolean isRated;
-    private Integer rating; // Added rating field
+    private Integer rating;
+    private Long bookingId;  // Added for booking reference
 
     // Constructors
     public SessionResponseDTO() {}
@@ -22,11 +25,12 @@ public class SessionResponseDTO {
         return fromSession(session, tutor, isRated, null);
     }
 
-    // New overloaded method with rating parameter
     public static SessionResponseDTO fromSession(Session session, Tutor tutor, Boolean isRated, Integer rating) {
         SessionResponseDTO dto = new SessionResponseDTO();
         dto.setId(session.getId());
         dto.setTutorId(session.getTutorId());
+        dto.setStudentId(session.getStudentId());
+        dto.setBookingId(session.getBookingId());
 
         if (tutor != null) {
             dto.setTutorName(tutor.getFirstName() + " " + tutor.getLastName());
@@ -37,7 +41,7 @@ public class SessionResponseDTO {
         dto.setStatus(session.getStatus());
         dto.setNotes(session.getNotes());
         dto.setIsRated(isRated);
-        dto.setRating(rating); // Set the rating value
+        dto.setRating(rating);
 
         return dto;
     }
@@ -65,6 +69,22 @@ public class SessionResponseDTO {
 
     public void setTutorName(String tutorName) {
         this.tutorName = tutorName;
+    }
+
+    public Long getStudentId() {
+        return studentId;
+    }
+
+    public void setStudentId(Long studentId) {
+        this.studentId = studentId;
+    }
+
+    public String getStudentName() {
+        return studentName;
+    }
+
+    public void setStudentName(String studentName) {
+        this.studentName = studentName;
     }
 
     public LocalDateTime getSessionDate() {
@@ -113,5 +133,13 @@ public class SessionResponseDTO {
 
     public void setRating(Integer rating) {
         this.rating = rating;
+    }
+
+    public Long getBookingId() {
+        return bookingId;
+    }
+
+    public void setBookingId(Long bookingId) {
+        this.bookingId = bookingId;
     }
 }
