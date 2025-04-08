@@ -48,6 +48,7 @@ function ProfileBox({ tutor }) {
 
 
               <button className="fw-bold d-none d-md-block"           onClick={() => navigate(`/message`)}      style={{  padding: '5px 5px', backgroundColor: "#06485e", color: "white" }}>
+
                 Message me
               </button>
 
@@ -56,7 +57,7 @@ function ProfileBox({ tutor }) {
               
               <button className="btn btn-success fw-bold d-none d-md-block"                   
               //onClick={() => navigate(`/calendar/${tutor.id}`)}>
-              onClick={() => navigate(`/calendar/${tutor.id}?studentId=${localStorage.getItem("userId")}`)}>
+              onClick={() => navigate(`/calendar/${tutor.id}?studentId=${localStorage.getItem("userId")} &viewMode=student`)}>
 
                 Book me
               </button>

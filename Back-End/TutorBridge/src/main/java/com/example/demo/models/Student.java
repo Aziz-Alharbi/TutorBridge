@@ -1,12 +1,24 @@
 package com.example.demo.models;
 
-import jakarta.persistence.*;
-import lombok.*;
 import java.time.LocalDateTime;
+import java.util.List;
+
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
+import lombok.Data;
 
 @Entity
 @Table(name = "students")
 @Data
+//@NoArgsConstructor
 @AllArgsConstructor
 public class Student {
 
@@ -15,6 +27,7 @@ public class Student {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "student_id")
     private Long studentId;
 
     @Column(nullable = false)
@@ -32,10 +45,8 @@ public class Student {
     @Column(nullable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
-    // Add relationship to Tutor
-    @ManyToOne
-    @JoinColumn(name = "tutor_id")
-    private Tutor tutor;
+    @OneToMany(mappedBy = "student", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+    private List<Card> cards;
 
     public Student(String firstName, String lastName, String email, String password) {
         this.firstName = firstName;
@@ -53,12 +64,29 @@ public class Student {
         return studentId;
     }
 
-    // Add getter and setter for tutor
-    public Tutor getTutor() {
-        return tutor;
+
+    public Long getStudentId() {
+        return studentId;
     }
 
-    public void setTutor(Tutor tutor) {
-        this.tutor = tutor;
+    public void setStudentId(Long studentId) {
+        this.studentId = studentId;
     }
+
+    public String getFirstName() {
+        return firstName;
+    }
+
+    public void setFirstName(String firstName) {
+        this.firstName = firstName;
+    }
+
+    public String getLastName() {
+        return lastName;
+    }
+
+    public void setLastName(String lastName) {
+        this.lastName = lastName;
+    }
+
 }

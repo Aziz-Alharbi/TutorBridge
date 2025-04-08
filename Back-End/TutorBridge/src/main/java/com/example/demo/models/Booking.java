@@ -12,7 +12,7 @@ public class Booking {
     @Column(name = "tutor_id", nullable = false)
     private Long tutorId;
 
-    @Column(name = "student_id", nullable = false)
+    @Column(name = "student_id", nullable = true)
     private Long studentId;
 
     @Column(name = "status", nullable = false)
@@ -23,6 +23,9 @@ public class Booking {
 
     @Column(name = "day", nullable = false)
     private String day;  // Store full date (YYYY-MM-DD) instead of "Fri"
+
+    @Column(name = "unavailable")
+    private boolean unavailable;
 
 
     public Booking() {}
@@ -60,6 +63,11 @@ public class Booking {
         this.status = status;
     }
 
+
+
+
+
+
     public String getTime() {
         return time;
     }
@@ -75,4 +83,21 @@ public class Booking {
     public void setDay(String day) {
         this.day = day;
     }
+
+
+
+
+
+
+
+
+    public boolean isUnavailable() {
+        return unavailable;
+    }
+
+    public void setUnavailable(boolean unavailable) {
+        this.unavailable = unavailable;
+    }
+
+
 }

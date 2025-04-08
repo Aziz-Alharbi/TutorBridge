@@ -23,6 +23,48 @@
     align-items: center;
   }
   
+  .default-select-button {
+    width: 100%;
+    margin: 15px 0;
+    text-align: center;
+    display: flex;
+    justify-content: center;
+  }
+
+  .default-badge {
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .default-badge:hover {
+    background-color: #45a049;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+  }
+
+  .default-badge:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  }
+
+  .selected-plan {
+    background-color: #f8f9fa;
+    padding: 10px;
+    border-radius: 4px;
+    margin: 10px 0;
+    font-size: 14px;
+  }
   
   .input-group {
     margin-bottom: 4px; 
@@ -40,8 +82,21 @@
     height: 28px; 
   }
   
-  
-  
+  .error {
+    color: #dc3545;
+    font-size: 12px;
+    margin-top: 2px;
+  }
+
+  .error-message {
+    background-color: #ffebee;
+    color: #c62828;
+    padding: 10px;
+    border-radius: 4px;
+    margin: 10px 0;
+    font-size: 14px;
+    width: 100%;
+  }
   
   .submit-button {
     width: 90%;
@@ -59,7 +114,11 @@
   .submit-button:hover {
     background-color: #00ff62;
   }
-  
+
+  .submit-button:disabled {
+    background-color: #cccccc;
+    cursor: not-allowed;
+  }
   
   .footer {
     position: relative;

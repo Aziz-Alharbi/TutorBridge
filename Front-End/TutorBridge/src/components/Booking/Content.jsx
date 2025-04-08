@@ -18,22 +18,10 @@ const Content = () => {
   const [data, setData] = useState([]);
   
  
-  // const [userRole, setUserRole] = useState(localStorage.getItem("userRole") || "");
-  // const [selectedId, setSelectedId] = useState("");
-
+  
   const [userRole] = useState(localStorage.getItem("userRole") || "");
   const [selectedId] = useState(localStorage.getItem("userId") || "");
 
-
-  useEffect(() => {
-    axios.get(`http://localhost:8080/api/tutors/${tutorId}`)
-      .then((response) => {
-        setTutor(response.data);
-      })
-      .catch((error) => {
-        console.error("Error fetching tutor:", error);
-      });
-  }, [tutorId]);
 
 
   useEffect(() => {
@@ -65,7 +53,10 @@ const Content = () => {
     
     <>
 
-          
+
+<div className="text-center mt-3">
+  <h5>User Role: {userRole} | User ID: {selectedId}</h5>
+</div>
 
 
       {/* Header Buttons */}
@@ -138,7 +129,7 @@ const Content = () => {
 
         {activeView === 'student calendar' && (
           <div className="mb-4 ">
-            <StudentCalendar />
+            <StudentCalendar  />
           </div>
         )} 
 

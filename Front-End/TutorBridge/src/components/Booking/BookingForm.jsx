@@ -3,6 +3,7 @@ import { Modal, Button, TextField } from "@mui/material";
 import React, { useState } from "react";
 import axios from 'axios';
 
+import { useNavigate } from "react-router-dom";
 
 const BookingForm = ({ open, handleClose, tutor, slot, onConfirm, studentId }) => {
   if (!tutor || !slot) return null;
@@ -11,14 +12,15 @@ const BookingForm = ({ open, handleClose, tutor, slot, onConfirm, studentId }) =
   const [note, setNote] = useState("");
   const [name, setName] = useState("");
 
+  const navigate = useNavigate();
 
 
   const handleSubmit = () => {
     const bookingData = {
       tutorId: tutor.id,
-      studentId: studentId,  // Ensure this ID exists in the database
+      studentId: studentId,  
       time: slot.hour,  
-      day: slot.day,  // ✅ Should be full date (YYYY-MM-DD)
+      day: slot.day,  
       status: "proposed",
       
     };
@@ -29,11 +31,20 @@ const BookingForm = ({ open, handleClose, tutor, slot, onConfirm, studentId }) =
     axios.post("http://localhost:8080/api/bookings", bookingData)
     .then(response => {
       console.log("Booking saved:", response.data);
-      onConfirm(slot.day, slot.hour);  // ✅ Ensure correct value is passed
+      onConfirm(slot.day, slot.hour); 
       handleClose();
     })
-    .catch(error => {
-      console.error("Error saving booking:", error.response ? error.response.data : error.message);
+    .
+    // catch(error => {
+    //   console.error("Error saving booking:", error.response ? error.response.data : error.message);
+    // });
+    catch(error => {
+      const message = error?.response?.data?.error;
+      if (message === "Booking limit reached. Please upgrade your subscription.") {
+        navigate("/subscriptions");
+      } else {
+        console.error("Error saving booking:", error.response ? error.response.data : error.message);
+      }
     });
 
   };
