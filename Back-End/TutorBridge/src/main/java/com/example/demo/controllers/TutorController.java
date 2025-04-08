@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.*;
 
 import jakarta.servlet.http.HttpSession;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @RestController
@@ -21,7 +22,7 @@ public class TutorController {
     }
 
     @GetMapping("/profile")
-    public ResponseEntity<Tutor> getCurrentTutorProfile(HttpSession session) {
+    public ResponseEntity<Map<String, Object>> getCurrentTutorProfile(HttpSession session) {
         Object role = session.getAttribute("role");
         Object userId = session.getAttribute("userId");
 
@@ -30,9 +31,26 @@ public class TutorController {
         }
 
         Long tutorId = Long.parseLong(userId.toString());
-        return tutorService.findTutorById(tutorId)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+        Optional<Tutor> optionalTutor = tutorService.findTutorById(tutorId);
+
+        if (optionalTutor.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        Tutor tutor = optionalTutor.get();
+
+        // Build a clean response map to avoid LOB issues
+        Map<String, Object> profile = Map.of(
+                "firstName", tutor.getFirstName(),
+                "lastName", tutor.getLastName(),
+                "degreeProgram", tutor.getDegreeProgram(),
+                "yearOfStudy", tutor.getYearOfStudy(),
+                "speciality", tutor.getSpeciality(),
+                "bio", tutor.getBio(),
+                "profilePicture", tutor.getProfilePicture() != null ? tutor.getProfilePicture() : ""
+        );
+
+        return ResponseEntity.ok(profile);
     }
 
     @PutMapping("/profile")
@@ -44,6 +62,12 @@ public class TutorController {
             return ResponseEntity.status(401).build();
         }
 
+        // Ensure valid year of study if it’s Masters or PhD
+        Integer year = updatedData.getYearOfStudy();
+        if (year != null && (year < 1 || year > 6)) {
+            return ResponseEntity.badRequest().build();
+        }
+
         Long tutorId = Long.parseLong(userId.toString());
         Tutor updatedTutor = tutorService.updateTutorProfile(tutorId, updatedData);
 
@@ -52,5 +76,26 @@ public class TutorController {
         }
 
         return ResponseEntity.ok(updatedTutor);
+    }
+
+    @PutMapping("/profile/picture")
+    public ResponseEntity<?> updateTutorProfilePicture(@RequestBody Map<String, String> payload, HttpSession session) {
+        Object role = session.getAttribute("role");
+        Object userId = session.getAttribute("userId");
+
+        if (role == null || !"tutor".equals(role) || userId == null) {
+            return ResponseEntity.status(401).body("Unauthorized");
+        }
+
+        Long tutorId = Long.parseLong(userId.toString());
+        String profilePicture = payload.get("profilePicture");
+
+        boolean success = tutorService.updateProfilePicture(tutorId, profilePicture);
+
+        if (!success) {
+            return ResponseEntity.status(404).body("Tutor not found");
+        }
+
+        return ResponseEntity.ok("Profile picture updated");
     }
 }

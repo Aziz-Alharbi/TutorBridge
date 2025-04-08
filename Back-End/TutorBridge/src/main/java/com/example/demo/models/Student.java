@@ -3,8 +3,7 @@ package com.example.demo.models;
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDateTime;
-import lombok.AllArgsConstructor;
-
+import java.util.List;
 
 @Entity
 @Table(name = "students")
@@ -42,7 +41,12 @@ public class Student {
     @Column(length = 250)
     private String bio;
 
-    // Constructor for registration
+    @Column(columnDefinition = "TEXT")
+    private String profilePicture;
+
+    @OneToMany(mappedBy = "student", cascade = CascadeType.ALL)
+    private List<Card> cards;
+
     public Student(String firstName, String lastName, String email, String password) {
         this.firstName = firstName;
         this.lastName = lastName;
@@ -61,5 +65,13 @@ public class Student {
 
     public void setStudentId(Long studentId) {
         this.studentId = studentId;
+    }
+
+    public String getProfilePicture() {
+        return profilePicture;
+    }
+
+    public void setProfilePicture(String profilePicture) {
+        this.profilePicture = profilePicture;
     }
 }

@@ -42,7 +42,8 @@ public class LoginService {
         if (tutorOpt.isPresent() &&
                 passwordEncoder.matches(request.getPassword(), tutorOpt.get().getPassword())) {
             Tutor tutor = tutorOpt.get();
-            return new LoginResponse("Tutor login successful", true, "tutor", tutor.getId());
+            return new LoginResponse("Tutor login successful", true, "tutor", tutor.getTutorId());
+
         }
 
         // Login failed

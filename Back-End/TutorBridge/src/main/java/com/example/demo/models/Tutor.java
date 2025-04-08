@@ -3,25 +3,21 @@ package com.example.demo.models;
 import jakarta.persistence.*;
 import lombok.*;
 
-import java.time.LocalDateTime;
-
 @Entity
 @Table(name = "tutors")
 @Data
 @AllArgsConstructor
+@NoArgsConstructor
 public class Tutor {
-
-    public Tutor() {
-    }
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private Long tutorId;
 
-    @Column(name = "first_name", length = 50, nullable = false)
+    @Column(nullable = false)
     private String firstName;
 
-    @Column(nullable = false, length = 50)
+    @Column(nullable = false)
     private String lastName;
 
     @Column(nullable = false, unique = true)
@@ -30,88 +26,36 @@ public class Tutor {
     @Column(nullable = false)
     private String password;
 
-    @Column(length = 255)
-    private String subject;
+    @Column(nullable = false)
+    private java.time.LocalDateTime createdAt = java.time.LocalDateTime.now();
 
-    private Integer rating;
+    @Column(length = 100)
+    private String degreeProgram;
 
-    @Column(name = "speciality")
-    private String speciality;
+    @Column
+    private Integer yearOfStudy;
 
-    @Column(name = "Bio")
+    @Column(length = 250)
     private String bio;
 
-    @Column(nullable = false)
-    private LocalDateTime createdAt = LocalDateTime.now();
+    @Column(length = 100)
+    private String subject;
 
-    @Column(nullable = false)
-    private Boolean verified = false;
+    @Column(length = 100)
+    private String speciality;
 
-    public Tutor(String firstName, String lastName, String email, String password) {
-        this.firstName = firstName;
-        this.lastName = lastName;
-        this.email = email;
-        this.password = password;
-    }
+    @Column(columnDefinition = "TEXT")
+    private String profilePicture; // Base64 image stored as TEXT
 
-    // Getters and Setters...
+    @Column
+    private Double rating; // Average tutor rating
 
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public String getFirstName() {
-        return firstName;
-    }
-
-    public void setFirstName(String firstName) {
-        this.firstName = firstName;
-    }
-
-    public String getLastName() {
-        return lastName;
-    }
-
-    public void setLastName(String lastName) {
-        this.lastName = lastName;
-    }
-
-    public String getSpeciality() {
-        return speciality;
-    }
-
-    public void setSpeciality(String speciality) {
-        this.speciality = speciality;
-    }
-
-    public String getBio() {
-        return bio;
-    }
-
-    public void setBio(String bio) {
-        this.bio = bio;
-    }
-
-    public Integer getRating() {
+    // You need this because Lombok @Data doesn't always work cleanly with some frameworks
+    public Double getRating() {
         return rating;
     }
 
-    public void setRating(Integer rating) {
+    public void setRating(Double rating) {
         this.rating = rating;
     }
-
-    public String getPassword() {
-        return password;
-    }
-
-
-    public void setVerified(Boolean verified) {
-        this.verified = verified;
-    }
-
 }

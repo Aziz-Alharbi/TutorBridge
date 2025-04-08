@@ -1,4 +1,6 @@
 /* Profile Page Scoped Styling */
+
+/* Layout Wrappers */
 .sign-in-container {
   min-height: 100vh;
   display: flex;
@@ -6,6 +8,7 @@
   background-color: #f5f5f5;
 }
 
+/* Navbar / Header */
 .navbar {
   background-color: #4c7ca6;
   padding: 1rem;
@@ -20,6 +23,7 @@
   cursor: pointer;
 }
 
+/* Main Content Layout */
 .main-content {
   flex: 1;
   display: flex;
@@ -28,84 +32,31 @@
   padding: 2rem;
 }
 
+/* Card Wrapper */
 .card-container {
   background: white;
   padding: 2rem;
   border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
   width: 100%;
-  max-width: 400px;
+  max-width: 500px;
 }
 
+/* Form Title */
 .form-title {
   text-align: center;
   color: #4c7ca6;
   margin-bottom: 1.5rem;
 }
 
-.input-group {
-  margin-bottom: 1rem;
-}
-
-.input-field,
-select.input-field,
-textarea.input-field {
-  width: 100%;
-  padding: 0.75rem;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  font-size: 1rem;
-  font-family: inherit;
-
-  /* Force light mode rendering */
-  background-color: white !important;
-  color: black !important;
-  appearance: menulist !important;
-  -webkit-appearance: menulist !important;
-  -moz-appearance: menulist !important;
-  color-scheme: light;
-  -webkit-text-fill-color: black !important;
-  text-shadow: none !important;
-}
-
-/* This ensures selected <option> is readable */
-select.input-field option {
-  background-color: white;
-  color: black;
-}
-
-textarea.input-field {
-  min-height: 100px;
-  resize: vertical;
-}
-
-.input-field:focus {
-  outline: none;
-  border-color: #4c7ca6;
-}
-
+/* Error Styling (still needed) */
 .error {
   color: #dc3545;
   font-size: 0.875rem;
   margin-top: 0.25rem;
 }
 
-.submit-button {
-  width: 100%;
-  padding: 0.75rem;
-  background-color: #4c7ca6;
-  color: white;
-  border: none;
-  border-radius: 4px;
-  font-size: 1rem;
-  cursor: pointer;
-  margin-top: 1rem;
-}
-
-.submit-button:hover {
-  background-color: #3a5d7d;
-}
-
+/* Footer */
 .footer {
   background-color: #4c7ca6;
   color: white;

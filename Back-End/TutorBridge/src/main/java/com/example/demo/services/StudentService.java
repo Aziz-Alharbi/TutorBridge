@@ -32,9 +32,20 @@ public class StudentService {
         student.setDegreeProgram(updatedData.getDegreeProgram());
         student.setYearOfStudy(updatedData.getYearOfStudy());
         student.setBio(updatedData.getBio());
+        student.setProfilePicture(updatedData.getProfilePicture());
 
         return studentRepository.save(student);
     }
+
+    public boolean updateProfilePicture(Long studentId, String profilePicture) {
+        Optional<Student> optionalStudent = studentRepository.findById(studentId);
+        if (optionalStudent.isEmpty()) {
+            return false;
+        }
+
+        Student student = optionalStudent.get();
+        student.setProfilePicture(profilePicture);
+        studentRepository.save(student);
+        return true;
+    }
 }
-
-
