@@ -10,10 +10,11 @@ import PaymentSuccess from './components/Subscription/PaymentSuccess';
 import Progress from './components/Progress/ProgressTracking';
 import SignIn from "./components/Login/SignIn";
 import Register from "./components/Login/Register";
-import History from "./components/History/History"; // Updated import
+import History from "./components/History/History";
 import Profile from "./components/Profile/Profile";
+import StudentProfile from "./components/Profile/StudentProfile";
 import Search from "./components/Search/Search";
-import MileStone from "./components/MileStone/BronzeCertificate"
+import MileStone from "./components/MileStone/BronzeCertificate";
 import Message from './components/ChatBox/Message';
 import TutorCalendar from './components/Booking/TutorCalendar';
 import CardManagement from "./components/Subscription/CardManagement.jsx";
@@ -32,6 +33,8 @@ const Layout = ({ children }) => {
 };
 
 function App() {
+  const userRole = localStorage.getItem("userRole");
+
   return (
     <Router>
       <Layout>
@@ -40,7 +43,7 @@ function App() {
           <Route path="/subscriptions" element={<Subscriptions />} />
           <Route path="/progress" element={<Progress />} />
           <Route path="/History" element={<History />} />
-          <Route path="/Profile" element={<Profile />} />
+          <Route path="/Profile" element={userRole === "student" ? <StudentProfile /> : <Profile />} />
           <Route path="/Home" element={<Search />} />
           <Route path="/Paymentpage" element={<PaymentPage />} />
           <Route path="/payment-success" element={<PaymentSuccess />} />
@@ -51,7 +54,6 @@ function App() {
           <Route path="/Message" element={<Message />} />
           <Route path="/calendar/:tutorId" element={<TutorCalendar />} />
           <Route path="/manage-cards" element={<CardManagement />} />
-
         </Routes>
       </Layout>
     </Router>

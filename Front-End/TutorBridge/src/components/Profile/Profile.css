@@ -1,3 +1,6 @@
+/* Profile Page Scoped Styling */
+
+/* Layout Wrappers */
 .sign-in-container {
   min-height: 100vh;
   display: flex;
@@ -5,6 +8,7 @@
   background-color: #f5f5f5;
 }
 
+/* Navbar / Header */
 .navbar {
   background-color: #4c7ca6;
   padding: 1rem;
@@ -19,6 +23,7 @@
   cursor: pointer;
 }
 
+/* Main Content Layout */
 .main-content {
   flex: 1;
   display: flex;
@@ -27,85 +32,31 @@
   padding: 2rem;
 }
 
+/* Card Wrapper */
 .card-container {
   background: white;
   padding: 2rem;
   border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
   width: 100%;
-  max-width: 400px;
+  max-width: 500px;
 }
 
+/* Form Title */
 .form-title {
   text-align: center;
   color: #4c7ca6;
   margin-bottom: 1.5rem;
 }
 
-.profile-picture-section {
-  display: flex;
-  justify-content: center;
-  margin-bottom: 1.5rem;
-}
-
-.profile-picture {
-  width: 150px;
-  height: 150px;
-  border-radius: 50%;
-  object-fit: cover;
-  cursor: pointer;
-  border: 3px solid #4c7ca6;
-}
-
-.input-group {
-  margin-bottom: 1rem;
-}
-
-.input-field {
-  width: 100%;
-  padding: 0.75rem;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-  font-size: 1rem;
-}
-
-.input-field:focus {
-  outline: none;
-  border-color: #4c7ca6;
-}
-
-select.input-field {
-  background-color: white;
-
-}
-
-textarea.input-field {
-  min-height: 100px;
-  resize: vertical;
-}
-
+/* Error Styling (still needed) */
 .error {
   color: #dc3545;
   font-size: 0.875rem;
   margin-top: 0.25rem;
 }
 
-.submit-button {
-  width: 100%;
-  padding: 0.75rem;
-  background-color: #4c7ca6;
-  color: white;
-  border: none;
-  border-radius: 4px;
-  font-size: 1rem;
-  cursor: pointer;
-  margin-top: 1rem;
-}
-
-.submit-button:hover {
-  background-color: #3a5d7d;
-}
-
+/* Footer */
 .footer {
   background-color: #4c7ca6;
   color: white;

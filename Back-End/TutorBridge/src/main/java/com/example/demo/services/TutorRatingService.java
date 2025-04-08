@@ -105,7 +105,7 @@ public class TutorRatingService {
             Optional<Tutor> optionalTutor = tutorRepository.findById(tutorId);
             if (optionalTutor.isPresent()) {
                 Tutor tutor = optionalTutor.get();
-                tutor.setRating(averageRating.intValue());
+                tutor.setRating(averageRating);
                 tutorRepository.save(tutor);
             }
         }
