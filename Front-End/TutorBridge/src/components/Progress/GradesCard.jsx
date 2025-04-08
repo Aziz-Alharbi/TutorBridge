@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import ChartWrapper from "./ChartWrapper";
 import { letterGradeToNumeric } from "./GradeForm";
 
+// This component is completely isolated and scoped to avoid affecting other components
 const GradesCard = ({ studentData, selectedModules, studentId }) => {
   // States for chart data
   const [chartData, setChartData] = useState({
@@ -14,6 +15,9 @@ const GradesCard = ({ studentData, selectedModules, studentId }) => {
       borderWidth: 1
     }]
   });
+  
+  // State to track if there are any grades available
+  const [hasGrades, setHasGrades] = useState(false);
   
   // API controllers for cancellable requests
   const apiControllers = useRef({});
@@ -128,11 +132,15 @@ const GradesCard = ({ studentData, selectedModules, studentId }) => {
   // Fetch grades directly from backend API - identical to ProgressOverview
   const fetchGradesData = useCallback(async () => {
     if (!selectedModules || selectedModules.length === 0) {
+      setHasGrades(false);
       return;
     }
     
     const currentStudentId = getStudentId();
-    if (!currentStudentId) return;
+    if (!currentStudentId) {
+      setHasGrades(false);
+      return;
+    }
 
     try {
       console.log("GradesCard: Fetching grades from backend for student", currentStudentId);
@@ -151,6 +159,7 @@ const GradesCard = ({ studentData, selectedModules, studentId }) => {
         const numericGrades = [];
         const moduleLabels = [];
         const letterGradeMap = {};
+        let foundGrades = false;
         
         for (const moduleName of selectedModules) {
           const moduleId = moduleIdMap[moduleName];
@@ -164,6 +173,7 @@ const GradesCard = ({ studentData, selectedModules, studentId }) => {
               const numericValue = letterGradeToNumeric[gradeEntry.letterGrade] || 0;
               numericGrades.push(numericValue);
               letterGradeMap[moduleName] = gradeEntry.letterGrade;
+              foundGrades = true;
             } else {
               numericGrades.push(0);
               letterGradeMap[moduleName] = '';
@@ -184,6 +194,9 @@ const GradesCard = ({ studentData, selectedModules, studentId }) => {
           letterGradeMap
         });
         
+        // Update hasGrades state based on whether we found any actual grades
+        setHasGrades(foundGrades);
+        
         // Update chart data
         setChartData({
           labels: moduleLabels,
@@ -197,12 +210,14 @@ const GradesCard = ({ studentData, selectedModules, studentId }) => {
         });
       } else {
         console.log("GradesCard: No grades found or module mapping failed");
-        // Use data from props as fallback
+        setHasGrades(false);
+        
+        // Set empty chart data
         setChartData({
           labels: selectedModules,
           datasets: [{
             label: 'Grade %',
-            data: studentData?.grades || selectedModules.map(() => 0),
+            data: selectedModules.map(() => 0),
             backgroundColor: ['#2196f3', '#00bcd4', '#009688'].slice(0, selectedModules.length),
             borderColor: ['#1e88e5', '#00acc1', '#00897b'].slice(0, selectedModules.length),
             borderWidth: 1
@@ -211,12 +226,14 @@ const GradesCard = ({ studentData, selectedModules, studentId }) => {
       }
     } catch (err) {
       console.error("Error fetching grades data:", err);
-      // Use data from props as fallback
+      setHasGrades(false);
+      
+      // Set empty chart data
       setChartData({
         labels: selectedModules,
         datasets: [{
           label: 'Grade %',
-          data: studentData?.grades || selectedModules.map(() => 0),
+          data: selectedModules.map(() => 0),
           backgroundColor: ['#2196f3', '#00bcd4', '#009688'].slice(0, selectedModules.length),
           borderColor: ['#1e88e5', '#00acc1', '#00897b'].slice(0, selectedModules.length),
           borderWidth: 1
@@ -279,19 +296,40 @@ const GradesCard = ({ studentData, selectedModules, studentId }) => {
     }
   };
 
-  // Always show chart
+  // Placeholder component when no grades are available - COMPLETELY SCOPED TO THIS COMPONENT
+  const GradesNotAvailable = () => (
+    <div className="grades-card-placeholder">
+      <div className="grades-card-icon-container">
+        <span className="grades-card-chart-icon" role="img" aria-label="Chart icon">📊</span>
+      </div>
+      <h4 className="grades-card-placeholder-heading">Grades Not Available</h4>
+      <p className="grades-card-placeholder-text">The grades for the module(s) are currently being processed and are not yet available. Please check back at a later time. If you have any urgent concerns, feel free to reach out to your tutor.</p>
+      <p className="grades-card-placeholder-text">Thank you for your patience.</p>
+    </div>
+  );
+
   return (
     <div className="card">
       <h3>Grades</h3>
       
       <div className="grades-chart-container">
-        <ChartWrapper
-          chartId="gradesChart"
-          chartType="bar"
-          data={chartData}
-          options={chartOptions}
-          ariaLabel="Student grades chart"
-        />
+        {selectedModules && selectedModules.length > 0 ? (
+          hasGrades ? (
+            <ChartWrapper
+              chartId="gradesChart"
+              chartType="bar"
+              data={chartData}
+              options={chartOptions}
+              ariaLabel="Student grades chart"
+            />
+          ) : (
+            <GradesNotAvailable />
+          )
+        ) : (
+          <div className="grades-card-module-selection-message">
+            <p>Please select one or more modules to view your grades.</p>
+          </div>
+        )}
       </div>
       
       <style jsx>{`
@@ -321,6 +359,46 @@ const GradesCard = ({ studentData, selectedModules, studentId }) => {
           padding: 20px;
           position: relative;
           flex: 1;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+        
+        .grades-card-placeholder {
+          text-align: center;
+          padding: 20px;
+          max-width: 400px;
+        }
+        
+        .grades-card-icon-container {
+          margin-bottom: 16px;
+        }
+        
+        .grades-card-chart-icon {
+          font-size: 48px;
+          line-height: 1;
+          display: inline-block;
+        }
+        
+        .grades-card-placeholder-heading {
+          margin: 0 0 12px 0;
+          font-size: 20px;
+          font-weight: 600;
+          color: #334155;
+        }
+        
+        .grades-card-placeholder-text {
+          margin: 0 0 10px 0;
+          color: #64748b;
+          font-size: 15px;
+          line-height: 1.5;
+          max-width: 500px;
+        }
+        
+        .grades-card-module-selection-message {
+          text-align: center;
+          color: #64748b;
+          font-size: 15px;
         }
       `}</style>
     </div>

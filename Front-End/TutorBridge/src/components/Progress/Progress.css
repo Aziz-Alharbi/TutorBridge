@@ -35,10 +35,10 @@ h4 {
    LAYOUT
    ========================================================================== */
 
-/* Header bar */
+/* Header container with three-column grid layout */
 .header-container {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
   margin-bottom: 15px;
   padding: 12px 15px;
@@ -47,9 +47,23 @@ h4 {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
 }
 
+/* Tutor selector - Left */
+.select-tutor-container, 
+.role-switcher-container {
+  grid-column: 1;
+  justify-self: start;
+}
+
+/* Student selector - Center */
+.select-student-container {
+  grid-column: 2;
+  justify-self: center;
+}
+
+/* Add Grades button - Right */
 .right-buttons {
-  display: flex;
-  gap: 8px;
+  grid-column: 3;
+  justify-self: end;
 }
 
 /* Student info bar */
@@ -665,18 +679,30 @@ canvas {
 @media (max-width: 768px) {
   /* Mobile adjustments */
   .header-container {
-    flex-direction: column;
+    grid-template-columns: 1fr;
+    grid-template-rows: repeat(3, auto);
     gap: 12px;
   }
   
-  .right-buttons {
+  .select-tutor-container,
+  .role-switcher-container {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: center;
     width: 100%;
-    justify-content: center;
   }
   
-  .select-student-container,
-  .select-tutor-container {
-    margin-left: 0;
+  .select-student-container {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: center;
+    width: 100%;
+  }
+  
+  .right-buttons {
+    grid-column: 1;
+    grid-row: 3;
+    justify-self: center;
     width: 100%;
   }
   
@@ -717,7 +743,9 @@ canvas {
   .day-date {
     font-size: 16px;
   }
-}/* Fix for the module-card nested inside the content grid */
+}
+
+/* Fix for the module-card nested inside the content grid */
 .content > .card.module-card {
   display: flex !important;
   flex-direction: column !important;
