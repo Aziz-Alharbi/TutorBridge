@@ -1,45 +1,56 @@
 package com.example.demo.controllers;
+
+import com.example.demo.models.Tutor;
+import com.example.demo.services.TutorService;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import jakarta.servlet.http.HttpSession;
 import java.util.List;
 import java.util.Optional;
 
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-import com.example.demo.services.TutorService;
-import com.example.demo.models.Tutor;
-
-@RequestMapping("/api/tutors")
 @RestController
-@CrossOrigin(origins = "http://localhost:5173")
-
+@RequestMapping("/api/tutors")
+@CrossOrigin(origins = "http://localhost:5173", allowCredentials = "true")
 public class TutorController {
+
     private final TutorService tutorService;
 
     public TutorController(TutorService tutorService) {
         this.tutorService = tutorService;
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<Tutor> getTutorById(@PathVariable Long id) {
-        Optional<Tutor> tutor = tutorService.findTutorById(id);
-        return tutor.map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.notFound().build());
+    @GetMapping("/profile")
+    public ResponseEntity<Tutor> getCurrentTutorProfile(HttpSession session) {
+        Object role = session.getAttribute("role");
+        Object userId = session.getAttribute("userId");
+
+        if (role == null || !"tutor".equals(role) || userId == null) {
+            return ResponseEntity.status(401).build(); // Unauthorized
+        }
+
+        Long tutorId = Long.parseLong(userId.toString());
+        return tutorService.findTutorById(tutorId)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
     }
 
-    @GetMapping
-    public List<Tutor> getTutors(@RequestParam(required = false) String search,
-                                 @RequestParam(required = false) String subject) {
-        if (search != null && !search.isEmpty() && subject != null && !subject.isEmpty()) {
-            return tutorService.searchTutorsByNameAndSubject(search, subject);
+    @PutMapping("/profile")
+    public ResponseEntity<Tutor> updateCurrentTutorProfile(@RequestBody Tutor updatedData, HttpSession session) {
+        Object role = session.getAttribute("role");
+        Object userId = session.getAttribute("userId");
+
+        if (role == null || !"tutor".equals(role) || userId == null) {
+            return ResponseEntity.status(401).build();
         }
-        if (search != null && !search.isEmpty()) {
-            return tutorService.searchTutors(search);
+
+        Long tutorId = Long.parseLong(userId.toString());
+        Tutor updatedTutor = tutorService.updateTutorProfile(tutorId, updatedData);
+
+        if (updatedTutor == null) {
+            return ResponseEntity.notFound().build();
         }
-        if (subject != null && !subject.isEmpty()) {
-            return tutorService.searchTutorsBySubject(subject);
-        }
-        return tutorService.getAllTutors();
+
+        return ResponseEntity.ok(updatedTutor);
     }
-
-
-
 }

@@ -18,34 +18,26 @@ public class TutorService {
         return tutorRepository.findBySpecialityContainingIgnoreCase(subject);
     }
 
-
     public List<Tutor> getAllTutors() {
         return tutorRepository.findAll();
     }
 
     public List<Tutor> searchTutors(String keyword) {
+        if (keyword.contains(" ")) {
+            String[] parts = keyword.split(" ", 2);
+            String firstName = parts[0];
+            String lastName = parts[1];
 
-            if (keyword.contains(" ")) {
-                // Split input into first name & last name
-                String[] parts = keyword.split(" ", 2);
-                String firstName = parts[0];
-                String lastName = parts[1];
+            return tutorRepository.findByFirstNameContainingIgnoreCaseAndLastNameContainingIgnoreCase(
+                    firstName, lastName);
+        }
 
-                //  Search by both first & last name together
-                return tutorRepository.findByFirstNameContainingIgnoreCaseAndLastNameContainingIgnoreCase(
-                        firstName, lastName);
-            }
-
-        //  If searching with one keyword (not full name)
         return tutorRepository.findByFirstNameContainingIgnoreCaseOrLastNameContainingIgnoreCase(
                 keyword, keyword);
     }
 
-
     public List<Tutor> searchTutorsByNameAndSubject(String name, String subject) {
-
         if (name.contains(" ")) {
-            // Split input into first name & last name
             String[] parts = name.split(" ", 2);
             String firstName = parts[0];
             String lastName = parts[1];
@@ -54,32 +46,28 @@ public class TutorService {
                     subject, firstName, lastName);
         }
 
-        // 🔹 If searching with one keyword (not full name)
         return tutorRepository.findBySpecialityAndFirstNameContainingIgnoreCaseOrSpecialityAndLastNameContainingIgnoreCase(
                 subject, name, subject, name);
     }
-
-
-
-
-
-
-
-
-
-
-
-
 
     public Optional<Tutor> findTutorById(Long id) {
         return tutorRepository.findById(id);
     }
 
+    public Tutor updateTutorProfile(Long id, Tutor updatedData) {
+        Optional<Tutor> optionalTutor = tutorRepository.findById(id);
+        if (optionalTutor.isEmpty()) {
+            return null;
+        }
 
+        Tutor tutor = optionalTutor.get();
 
+        tutor.setFirstName(updatedData.getFirstName());
+        tutor.setLastName(updatedData.getLastName());
+        tutor.setBio(updatedData.getBio());
+        tutor.setSpeciality(updatedData.getSpeciality());
+        tutor.setSubject(updatedData.getSubject());
 
-
-
-
-
+        return tutorRepository.save(tutor);
+    }
 }

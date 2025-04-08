@@ -1,3 +1,4 @@
+/* Profile Page Scoped Styling */
 .sign-in-container {
   min-height: 100vh;
   display: flex;
@@ -42,46 +43,45 @@
   margin-bottom: 1.5rem;
 }
 
-.profile-picture-section {
-  display: flex;
-  justify-content: center;
-  margin-bottom: 1.5rem;
-}
-
-.profile-picture {
-  width: 150px;
-  height: 150px;
-  border-radius: 50%;
-  object-fit: cover;
-  cursor: pointer;
-  border: 3px solid #4c7ca6;
-}
-
 .input-group {
   margin-bottom: 1rem;
 }
 
-.input-field {
+.input-field,
+select.input-field,
+textarea.input-field {
   width: 100%;
   padding: 0.75rem;
-  border: 1px solid #ddd;
+  border: 1px solid #ccc;
   border-radius: 4px;
   font-size: 1rem;
+  font-family: inherit;
+
+  /* Force light mode rendering */
+  background-color: white !important;
+  color: black !important;
+  appearance: menulist !important;
+  -webkit-appearance: menulist !important;
+  -moz-appearance: menulist !important;
+  color-scheme: light;
+  -webkit-text-fill-color: black !important;
+  text-shadow: none !important;
 }
 
-.input-field:focus {
-  outline: none;
-  border-color: #4c7ca6;
-}
-
-select.input-field {
+/* This ensures selected <option> is readable */
+select.input-field option {
   background-color: white;
-
+  color: black;
 }
 
 textarea.input-field {
   min-height: 100px;
   resize: vertical;
+}
+
+.input-field:focus {
+  outline: none;
+  border-color: #4c7ca6;
 }
 
 .error {

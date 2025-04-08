@@ -41,9 +41,9 @@ const SignIn = () => {
           "Content-Type": "application/json",
           "Accept": "application/json"
         },
-        credentials: "include",
         body: JSON.stringify({ email, password })
       });
+      
 
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({})); // Avoid crashing if no body
