@@ -4,7 +4,6 @@ import TutorCalendar from '/src/components/Booking/TutorCalendar';
 import CurrentBooking from '/src/components/Booking/CurrentBookings';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import { useParams } from 'react-router-dom';
-import UserRoleSwitcher from "../Search/UserRoleSwitcher";
 
 import axios from 'axios';
 import MoreInfoModal from './MoreInfoModal';
@@ -17,40 +16,29 @@ const Content = () => {
 
 
   const [data, setData] = useState([]);
-  const [userRole, setUserRole] = useState(localStorage.getItem("userRole") || "student");
-
+  
  
-
-
+  
+  const [userRole] = useState(localStorage.getItem("userRole") || "");
+  const [selectedId] = useState(localStorage.getItem("userId") || "");
 
 
 
   useEffect(() => {
-    axios.get(`http://localhost:8080/api/tutors/${tutorId}`)
-      .then((response) => {
-        setTutor(response.data);
+    fetch(`http://localhost:8080/api/data?role=${userRole}&id=${selectedId}`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (Array.isArray(data)) {
+          setData(data);
+        } else {
+          setData([]); // Prevents errors if response is not an array
+        }
       })
-      .catch((error) => {
-        console.error("Error fetching tutor:", error);
+      .catch((err) => {
+        console.error("Error fetching data:", err);
+        setData([]);
       });
-  }, [tutorId]);
-
-
-  useEffect(() => {
-      fetch(`http://localhost:8080/api/data?role=${userRole}`)
-        .then((res) => res.json())
-        .then((data) => {
-          if (Array.isArray(data)) {
-            setData(data);
-          } else {
-            setData([]); // Prevents map error if response is not an array
-          }
-        })
-        .catch((err) => {
-          console.error("Error fetching data:", err);
-          setData([]); // Handle errors gracefully
-        });
-    }, [userRole]);
+  }, [userRole, selectedId]);
 
 
 
@@ -65,8 +53,10 @@ const Content = () => {
     
     <>
 
-          <UserRoleSwitcher onRoleChange={setUserRole} />
-          <h2>Data for {userRole}</h2>
+
+<div className="text-center mt-3">
+  <h5>User Role: {userRole} | User ID: {selectedId}</h5>
+</div>
 
 
       {/* Header Buttons */}
@@ -130,14 +120,16 @@ const Content = () => {
 
 
       {/* Heading Section */}
-      <div className="text-center mb-4" >
-      {activeView === 'My Booking' && <h2 className="fw-bold">Current Bookings</h2>}
+      <div className="text-center mb-4 " >
+      {activeView === 'My Booking' 
+      // && <h1 >Current Bookings</h1>
+      }
       
       </div>
 
         {activeView === 'student calendar' && (
           <div className="mb-4 ">
-            <StudentCalendar />
+            <StudentCalendar  />
           </div>
         )} 
 
@@ -161,8 +153,8 @@ const Content = () => {
 
         {activeView === 'Tutor Calendar' && (
           <div className="mb-4 ">
-            <TutorCalendar />
-          </div>
+    <TutorCalendar tutorId={selectedId} userRole={userRole} viewMode="owner"/>  {/* Pass selectedId here */}
+    </div>
         )} 
 
       {/* Content Section */}
@@ -185,3 +177,14 @@ const Content = () => {
 };
 
 export default Content;
+
+
+
+
+
+
+
+
+
+
+

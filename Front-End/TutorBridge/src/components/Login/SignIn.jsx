@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import "./SignIn.css";
 
 const SignIn = () => {
+  const API_BASE_URL = "http://localhost:8080"; // ✅ Change this if backend URL changes
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -34,58 +35,36 @@ const SignIn = () => {
     }
 
     try {
-      const response = await fetch("http://localhost:8080/api/auth/login", {
+      const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
         method: "POST",
         headers: {
-          "Content-Type": "application/json"
+          "Content-Type": "application/json",
+          "Accept": "application/json"
         },
+        credentials: "include",
         body: JSON.stringify({ email, password })
       });
 
       if (!response.ok) {
-        throw new Error("Network response was not ok");
+        const errorData = await response.json().catch(() => ({})); // Avoid crashing if no body
+        throw new Error(errorData.message || "Login failed");
       }
 
       const data = await response.json();
-
-      // if (data.success) {
-      //   alert(data.message);
-      //   navigate("/Search");
-      // } else {
-      //   alert(data.message);
-      // }
-
       console.log("Login response:", data);
 
-
-      if 
-       (data.success) 
-      {
+      if (data.success) {
         localStorage.setItem("userRole", data.role);
         localStorage.setItem("userId", data.id);
-        navigate("/home"); 
+        navigate("/home");
       } else {
-        alert(data.message);
+        alert(data.message || "Login failed");
       }
     } catch (err) {
       console.error("Login error:", err);
-      alert("Something went wrong.");
+      alert(err.message || "Something went wrong. Please try again.");
     }
-  }
-
-
-  //     if (response.status === 200) {
-  //       navigate("/Home");
-  //     } else {
-  //       alert("Login failed");
-  //     }
-
-
-  //   } catch (error) {
-  //     console.error("Login error:", error);
-  //     alert("An error occurred. Please try again later.");
-  //   }
-  // };
+  };
 
   return (
     <div className="sign-in-container">
@@ -131,12 +110,10 @@ const SignIn = () => {
             </p>
           </form>
         </div>
-
-        
       </div>
       <footer className="footer">
-          <p>&copy; {new Date().getFullYear()} TutorBridge. All rights reserved.</p>
-        </footer>
+        <p>&copy; {new Date().getFullYear()} TutorBridge. All rights reserved.</p>
+      </footer>
     </div>
   );
 };

@@ -6,6 +6,7 @@ import Header from './Header';
 import Footer from './Footer';
 import Subscriptions from './components/Subscription/Subscriptionspage';
 import PaymentPage from './components/Subscription/Paymentpage';
+import PaymentSuccess from './components/Subscription/PaymentSuccess';
 import Progress from './components/Progress/ProgressTracking';
 import SignIn from "./components/Login/SignIn";
 import Register from "./components/Login/Register";
@@ -13,8 +14,9 @@ import History from "./components/History/History"; // Updated import
 import Profile from "./components/Profile/Profile";
 import Search from "./components/Search/Search";
 import MileStone from "./components/MileStone/BronzeCertificate"
-
+import Message from './components/ChatBox/Message';
 import TutorCalendar from './components/Booking/TutorCalendar';
+import CardManagement from "./components/Subscription/CardManagement.jsx";
 
 const Layout = ({ children }) => {
   const location = useLocation();
@@ -41,11 +43,15 @@ function App() {
           <Route path="/Profile" element={<Profile />} />
           <Route path="/Home" element={<Search />} />
           <Route path="/Paymentpage" element={<PaymentPage />} />
+          <Route path="/payment-success" element={<PaymentSuccess />} />
           <Route path="/" element={<SignIn />} />
           <Route path="/signin" element={<SignIn />} />
           <Route path="/register" element={<Register />} />
           <Route path="/MileStone" element={<MileStone />} />
+          <Route path="/Message" element={<Message />} />
           <Route path="/calendar/:tutorId" element={<TutorCalendar />} />
+          <Route path="/manage-cards" element={<CardManagement />} />
+
         </Routes>
       </Layout>
     </Router>

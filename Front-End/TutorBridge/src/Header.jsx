@@ -37,6 +37,9 @@ const Header = () => {
               <Link to="/progress" className="nav-link text-white" style={{ fontSize: '20px' }}>Progress</Link>
               </li>
               <li className="nav-item">
+              <Link to="/Message" className="nav-link text-white" style={{ fontSize: '20px' }}>Message</Link>
+              </li>
+              <li className="nav-item">
               <Link to="/subscriptions" className="nav-link text-white" style={{ fontSize: '20px' }}>
                Subscriptions
                </Link>

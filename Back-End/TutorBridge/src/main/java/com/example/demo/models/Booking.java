@@ -63,6 +63,11 @@ public class Booking {
         this.status = status;
     }
 
+
+
+
+
+
     public String getTime() {
         return time;
     }
@@ -78,6 +83,12 @@ public class Booking {
     public void setDay(String day) {
         this.day = day;
     }
+
+
+
+
+
+
 
 
     public boolean isUnavailable() {
