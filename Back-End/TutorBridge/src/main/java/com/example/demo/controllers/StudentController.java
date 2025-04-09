@@ -21,24 +21,36 @@ public class StudentController {
     }
 
     @GetMapping("/profile")
-    public ResponseEntity<Student> getCurrentStudentProfile(HttpSession session) {
+    public ResponseEntity<?> getStudentProfile(HttpSession session) {
         Object role = session.getAttribute("role");
         Object userId = session.getAttribute("userId");
 
-        System.out.println("🔍 Session role: " + role);
-        System.out.println("🔍 Session userId: " + userId);
-
         if (role == null || !"student".equals(role) || userId == null) {
-            System.out.println("❌ Unauthorized: missing or incorrect role/userId");
-            return ResponseEntity.status(401).build(); // Not logged in or not a student
+            return ResponseEntity.status(401).body("Unauthorized");
         }
 
         Long studentId = Long.parseLong(userId.toString());
-        Optional<Student> student = studentService.findStudentById(studentId);
+        Optional<Student> studentOpt = studentService.findStudentById(studentId);
 
-        return student.map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+        if (studentOpt.isEmpty()) {
+            return ResponseEntity.status(404).body("Student not found");
+        }
+
+        Student student = studentOpt.get();
+
+
+        Map<String, Object> response = Map.of(
+                "firstName", student.getFirstName(),
+                "lastName", student.getLastName(),
+                "degreeProgram", student.getDegreeProgram(),
+                "yearOfStudy", student.getYearOfStudy(),
+                "bio", student.getBio(),
+                "profilePicture", student.getProfilePicture() != null ? student.getProfilePicture() : ""
+        );
+
+        return ResponseEntity.ok(response);
     }
+
 
     @PutMapping("/profile")
     public ResponseEntity<Student> updateCurrentStudentProfile(@RequestBody Student updatedData, HttpSession session) {
