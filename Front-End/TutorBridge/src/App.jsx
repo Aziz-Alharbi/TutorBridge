@@ -16,6 +16,10 @@ import MileStone from "./components/MileStone/BronzeCertificate"
 import Message from './components/ChatBox/Message';
 import TutorCalendar from './components/Booking/TutorCalendar';
 import CardManagement from "./components/Subscription/CardManagement.jsx";
+import FAQPage from './components/FAQ/faq.jsx';
+import ContactForm from './components/ContactUs/ContactUs.jsx';
+import Chatpopupstudentdash from './components/ChatBox/Chatpopupstudentdash.jsx';
+import TutorMessages from './components/ChatBox/TutorMessage.jsx';
 
 const Layout = ({ children }) => {
   const location = useLocation();
@@ -48,8 +52,11 @@ function App() {
           <Route path="/MileStone" element={<MileStone />} />
           <Route path="/Message" element={<Message />} />
           <Route path="/calendar/:tutorId" element={<TutorCalendar />} />
+          <Route path="/Faq" element={<FAQPage />} />
+          <Route path="/Contact" element={<ContactForm />} />
+          <Route path="/Studentchatpopup" element={<Chatpopupstudentdash />} />
+          <Route path="/TutorMessage" element={<TutorMessages />} />
           <Route path="/manage-cards" element={<CardManagement />} />
-
         </Routes>
       </Layout>
     </Router>

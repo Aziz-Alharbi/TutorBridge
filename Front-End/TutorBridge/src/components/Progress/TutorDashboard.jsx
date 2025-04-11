@@ -4,6 +4,7 @@ import PlaceholderMessage from "./PlaceholderMessage";
 import GradesCard from "./GradesCard";
 import { letterGradeToNumeric } from "./GradeForm";
 
+
 const TutorDashboard = ({ studentData, selectedModules }) => {
   const [showDashboardDetails, setShowDashboardDetails] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
@@ -271,7 +272,9 @@ const TutorDashboard = ({ studentData, selectedModules }) => {
         ]}
         className="dashboard-placeholder"
       />
+     
     </div>
+   
   );
 };
 

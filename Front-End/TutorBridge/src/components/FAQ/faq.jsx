@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import './faq.css.css';
+import './faq.css';
 
 const faqs = [
   {
@@ -54,7 +54,6 @@ const FAQPage = () => {
   return (
     <div className="contact-container">
       <header className="navbar">
-        <h1 className="logo">TutorBridge</h1>
       </header>
 
       <div className="contact-content">

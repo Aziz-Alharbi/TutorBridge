@@ -13,8 +13,11 @@ const Footer = () => {
       bottom: '0' 
       
     }}>
+
       <p className="m-0">&copy; {new Date().getFullYear()} TutorBridge. All rights reserved.</p>
+     
     </footer>
+   
   );
 };
 

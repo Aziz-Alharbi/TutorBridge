@@ -146,6 +146,7 @@ function StudentCalendar({ studentId: propStudentId }) {
           onCancel={handleCancelBooking}
         />
       )}
+      
     </div>
   );
 }

@@ -553,6 +553,7 @@ const StudentProgress = ({ studentData, selectedModules = [] }) => {
           <div className="calendar-icon">📊</div>
           <h4>Awaiting Module Selection</h4>
           <p>Student progress data will be displayed once module selections have been submitted. Please direct the student to complete their module selections to view progress analytics.</p>
+        
         </div>
       )}
       
