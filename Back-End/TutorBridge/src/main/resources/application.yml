@@ -3,16 +3,16 @@ spring:
     active: ${ACTIVE_PROFILE:dev}
     main:
       allow-bean-definition-overriding: true
-  # Optional: Jackson configuration if needed
+
   jackson:
     default-property-inclusion: NON_NULL
     serialization:
-      fail-on-empty-beans: false # We don't want it to fail on empty beans
+      fail-on-empty-beans: false
       close-closeable: true
       flush-after-write-value: true
       write-date-keys-as-timestamps: true
     deserialization:
-      fail-on-unknown-properties: false # We don't want it to fail on unknown properties
+      fail-on-unknown-properties: false
 
   datasource:
     url: jdbc:postgresql://${POSTGRESQL_HOST}:${POSTGRESQL_PORT}/${POSTGRESQL_DATABASE}?sslmode=require
@@ -35,12 +35,17 @@ spring:
           level:
             org.hibernate.SQL: ERROR
             org.hibernate.type.descriptor.sql.BasicBinder: ERROR
+
   servlet:
     multipart:
-      enabled: true # Enable multipart file uploads
-      max-file-size: 10MB # Maximum file size for a single file
-      max-request-size: 10MB # Maximum request size (total size of all files)
-      file-size-threshold: 2KB # Size threshold after which files will be written to disk
+      enabled: true
+      max-file-size: 10MB
+      max-request-size: 10MB
+      file-size-threshold: 2KB
+    session:
+      cookie:
+        same-site: None
+        secure: true
 
 server:
   port: ${CONTAINER_PORT:8080}

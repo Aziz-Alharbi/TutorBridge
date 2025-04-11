@@ -14,5 +14,8 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
     @Query("SELECT b FROM Booking b WHERE b.status = 'proposed'")
     List<Booking> findApprovedBookings();
 
+    int countByStudentIdAndStatusIn(Long studentId, List<String> status);
+
+
 }
 
