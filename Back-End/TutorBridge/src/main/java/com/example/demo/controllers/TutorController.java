@@ -2,11 +2,11 @@ package com.example.demo.controllers;
 
 import com.example.demo.models.Tutor;
 import com.example.demo.services.TutorService;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import jakarta.servlet.http.HttpSession;
-import java.util.List;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
@@ -39,16 +39,15 @@ public class TutorController {
 
         Tutor tutor = optionalTutor.get();
 
-        // Build a clean response map to avoid LOB issues
-        Map<String, Object> profile = Map.of(
-                "firstName", tutor.getFirstName(),
-                "lastName", tutor.getLastName(),
-                "degreeProgram", tutor.getDegreeProgram(),
-                "yearOfStudy", tutor.getYearOfStudy(),
-                "speciality", tutor.getSpeciality(),
-                "bio", tutor.getBio(),
-                "profilePicture", tutor.getProfilePicture() != null ? tutor.getProfilePicture() : ""
-        );
+        // Use HashMap to avoid Map.of null-value crashes
+        Map<String, Object> profile = new HashMap<>();
+        profile.put("firstName", tutor.getFirstName());
+        profile.put("lastName", tutor.getLastName());
+        profile.put("degreeProgram", tutor.getDegreeProgram());
+        profile.put("yearOfStudy", tutor.getYearOfStudy());
+        profile.put("speciality", tutor.getSpeciality());
+        profile.put("bio", tutor.getBio());
+        profile.put("profilePicture", tutor.getProfilePicture() != null ? tutor.getProfilePicture() : "");
 
         return ResponseEntity.ok(profile);
     }
@@ -62,7 +61,7 @@ public class TutorController {
             return ResponseEntity.status(401).build();
         }
 
-        // Ensure valid year of study if it’s Masters or PhD
+        // Enforce valid yearOfStudy range (1–6)
         Integer year = updatedData.getYearOfStudy();
         if (year != null && (year < 1 || year > 6)) {
             return ResponseEntity.badRequest().build();

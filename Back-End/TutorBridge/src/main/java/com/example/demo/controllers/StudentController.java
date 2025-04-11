@@ -2,10 +2,11 @@ package com.example.demo.controllers;
 
 import com.example.demo.models.Student;
 import com.example.demo.services.StudentService;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import jakarta.servlet.http.HttpSession;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
@@ -38,19 +39,17 @@ public class StudentController {
 
         Student student = studentOpt.get();
 
-
-        Map<String, Object> response = Map.of(
-                "firstName", student.getFirstName(),
-                "lastName", student.getLastName(),
-                "degreeProgram", student.getDegreeProgram(),
-                "yearOfStudy", student.getYearOfStudy(),
-                "bio", student.getBio(),
-                "profilePicture", student.getProfilePicture() != null ? student.getProfilePicture() : ""
-        );
+        // Null-safe response map
+        Map<String, Object> response = new HashMap<>();
+        response.put("firstName", student.getFirstName());
+        response.put("lastName", student.getLastName());
+        response.put("degreeProgram", student.getDegreeProgram());
+        response.put("yearOfStudy", student.getYearOfStudy());
+        response.put("bio", student.getBio());
+        response.put("profilePicture", student.getProfilePicture() != null ? student.getProfilePicture() : "");
 
         return ResponseEntity.ok(response);
     }
-
 
     @PutMapping("/profile")
     public ResponseEntity<Student> updateCurrentStudentProfile(@RequestBody Student updatedData, HttpSession session) {
@@ -58,7 +57,7 @@ public class StudentController {
         Object userId = session.getAttribute("userId");
 
         if (role == null || !"student".equals(role) || userId == null) {
-            return ResponseEntity.status(401).build(); // Not logged in or not a student
+            return ResponseEntity.status(401).build();
         }
 
         Long studentId = Long.parseLong(userId.toString());
