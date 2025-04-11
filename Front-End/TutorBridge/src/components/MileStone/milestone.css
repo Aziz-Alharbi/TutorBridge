@@ -1,0 +1,259 @@
+.container {
+  text-align: center;
+}
+
+.bannersContainer {
+  display: flex;
+  justify-content: space-evenly;
+  align-items: center;
+  gap: 30px;
+  padding: 50px 0;
+}
+
+@keyframes float {
+  0% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+  100% { transform: translateY(0px); }
+}
+
+.bannerWrapper {
+  position: relative;
+  transition: transform 0.3s ease-in-out;
+  z-index: 1;
+  animation: float 4s ease-in-out infinite;
+}
+
+@keyframes fadeInScale {
+  0% { opacity: 0; transform: scale(0.9); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+.banner {
+  width: 320px;
+  height: 620px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  clip-path: polygon(50% 100%, 100% 80%, 100% 0, 0 0, 0 80%);
+  padding: 20px;
+  z-index: 2;
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  overflow: hidden;
+  animation: fadeInScale 0.8s ease-out;
+}
+
+@keyframes slantedShimmer {
+  0% { transform: translate(-150%, -150%) rotate(25deg); opacity: 0.3; }
+  50% { opacity: 0.6; }
+  100% { transform: translate(150%, 150%) rotate(25deg); opacity: 0.3; }
+}
+
+.banner::before {
+  content: "";
+  position: absolute;
+  top: -100%;
+  left: -100%;
+  width: 200%;
+  height: 200%;
+  background: linear-gradient(120deg, rgba(255, 255, 255, 0.4) 20%, rgba(255, 255, 255, 0) 50%);
+  pointer-events: none;
+  z-index: 3;
+  transform: translate(-150%, -150%) rotate(25deg);
+  animation: slantedShimmer 5.5s infinite ease-in-out;
+}
+
+.bronze .banner {
+  background: linear-gradient(180deg, #e8a16c 0%, #b87333 100%);
+}
+
+.silver .banner {
+  background: linear-gradient(180deg, #f0f0f0 0%, #c0c0c0 100%);
+}
+
+.gold .banner {
+  background: linear-gradient(180deg, #ffec89 0%, #ffd700 100%);
+}
+
+.bronze .banner::after,
+.silver .banner::after,
+.gold .banner::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  background: rgba(0, 0, 0, 0.1);
+  clip-path: polygon(50% 100%, 100% 80%, 100% 0, 0 0, 0 80%);
+  z-index: -1;
+  border-radius: 8px;
+}
+
+.bannerGlow {
+  position: absolute;
+  top: -50px;
+  left: -50px;
+  width: calc(100% + 100px);
+  height: calc(100% + 100px);
+  background: inherit;
+  filter: blur(80px);
+  opacity: 0;
+  transition: opacity 0.4s ease-in-out, filter 0.4s ease-in-out;
+  z-index: -2;
+  pointer-events: none;
+}
+
+.bronze:hover .bannerGlow {
+  background: radial-gradient(circle, rgba(184, 115, 51, 1) 25%, rgba(184, 115, 51, 0) 95%);
+  opacity: 1;
+  z-index: -1;
+}
+
+.silver:hover .bannerGlow {
+  background: radial-gradient(circle, rgba(192, 192, 192, 1) 25%, rgba(192, 192, 192, 0) 95%);
+  opacity: 1;
+  z-index: -1;
+}
+
+.gold:hover .bannerGlow {
+  background: radial-gradient(circle, rgba(255, 215, 0, 1) 25%, rgba(255, 215, 0, 0) 95%);
+  opacity: 1;
+  z-index: -1;
+}
+
+.bannerWrapper:hover .banner {
+  transform: scale(1.05);
+  transition: transform 0.3s ease-in-out;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.3);
+}
+
+.bannerWrapper:hover .banner::before {
+  opacity: 0.3;
+}
+
+.bannerTitle {
+  position: absolute;
+  top: 15px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 24px;
+  font-weight: bold;
+  color: white;
+  text-decoration: underline;
+  text-shadow: 3px 3px 15px rgba(0, 0, 0, 0.5);
+}
+
+.bannerContent {
+  text-align: center;
+  color: white;
+  font-weight: bold;
+  font-size: 18px;
+  padding-top: 80px;
+}
+
+.testimonialContainer {
+  margin-top: 50px;
+  text-align: center;
+}
+
+.testimonialTitle {
+  display: none;
+}
+
+.boxTitle {
+  font-size: 24px;
+  font-weight: bold;
+  color: white;
+  text-decoration: underline;
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.testimonialBoxes {
+  display: flex;
+  justify-content: space-evenly;
+  gap: 30px;
+  padding-bottom: 50px;
+}
+
+.testimonialBox {
+  width: 400px;
+  height: 800px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  color: #fff;
+  font-size: 18px;
+  font-weight: bold;
+  text-align: center;
+  flex-direction: column;
+  padding-top: 40px;
+  position: relative;
+  border: 12px solid transparent;
+  transition: transform 0.3s ease-in-out, border 0.3s ease-in-out;
+}
+
+.framed-box:hover {
+  transform: scale(1.08);
+  border-color: var(--frame-color);
+  border-width: 15px;
+}
+
+.framed-box:hover {
+  box-shadow: none;
+}
+
+.lockedOverlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(120, 120, 120, 0.4);
+  z-index: 4;
+  border-radius: 10px;
+  pointer-events: none;
+  transition: opacity 0.4s ease-in-out;
+  backdrop-filter: grayscale(70%) blur(1px);
+}
+
+.insigniaImage {
+  width: 250px;
+  height: auto;
+  margin-bottom: 20px;
+  margin-top: 10px;
+  opacity: 0;
+  transform: scale(0.95);
+  animation: revealInsignia 1s ease-in-out forwards;
+}
+
+@keyframes revealInsignia {
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.tickIcon {
+  width: 24px;
+  height: 24px;
+  margin-left: 8px;
+  vertical-align: middle;
+}
+
+.achievedText {
+  font-size: 25px;
+  color: #39f339;
+  font-weight: bold;
+}
+
+.testimonialContent {
+  padding: 0 30px;
+  font-size: 20px;
+  line-height: 1.9rem; 
+  margin-top: 40px;  
+  text-align: center;
+  color: white;
+}

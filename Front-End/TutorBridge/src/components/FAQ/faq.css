@@ -1,0 +1,88 @@
+.contact-container {
+    font-family: 'Segoe UI', sans-serif;
+    background-image: url('https://static.wixstatic.com/media/ad43c8_d9e420640a7449fc843ce15592c8928b~mv2.png/v1/crop/x_0,y_40,w_1640,h_667/fill/w_560,h_284,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/Titanium%20Tutors%20Misc%20-%202024-08-14T001050_233.png');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    min-height: 100vh;
+    padding-bottom: 50px;
+  }
+  
+  /* Navbar */
+  .navbar {
+    background-color: #4A7BAF;
+    color: white;
+    padding: 15px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  
+  .logo {
+    font-size: 1.8rem;
+    font-weight: bold;
+  }
+  
+  /* FAQ Content Container */
+  .contact-content {
+    background: rgba(255, 255, 255, 0.25);
+    border-radius: 20px;
+    padding: 40px 20px;
+    margin: 50px auto;
+    max-width: 700px;
+    text-align: center;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+  }
+  
+  .contact-heading {
+    font-size: 2.5rem;
+    color: #222;
+    margin-bottom: 10px;
+  }
+  
+  .contact-subtext {
+    color: #333;
+    font-size: 1.1rem;
+    margin-bottom: 30px;
+  }
+  
+  /* FAQ Specific Styling */
+  .faq-list {
+    text-align: left;
+    margin-top: 20px;
+  }
+  
+  .faq-item {
+    background: rgba(255, 255, 255, 0.4);
+    border-radius: 12px;
+    padding: 15px 20px;
+    margin-bottom: 15px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+    cursor: pointer;
+  }
+  
+  .faq-item:hover {
+    background: rgba(255, 255, 255, 0.5);
+  }
+  
+  .faq-question {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: bold;
+    font-size: 1.1rem;
+    color: #333;
+  }
+  
+  .faq-answer {
+    margin-top: 10px;
+    font-size: 0.95rem;
+    color: #444;
+    transition: max-height 0.3s ease;
+  }
+  

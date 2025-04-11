@@ -1,0 +1,66 @@
+/* Profile Page Scoped Styling */
+
+/* Layout Wrappers */
+.sign-in-container {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: #f5f5f5;
+}
+
+/* Navbar / Header */
+.navbar {
+  background-color: #4c7ca6;
+  padding: 1rem;
+  color: white;
+}
+
+.logo {
+  color: white;
+  text-decoration: none;
+  font-size: 1.5rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+/* Main Content Layout */
+.main-content {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 2rem;
+}
+
+/* Card Wrapper */
+.card-container {
+  background: white;
+  padding: 2rem;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  width: 100%;
+  max-width: 500px;
+}
+
+/* Form Title */
+.form-title {
+  text-align: center;
+  color: #4c7ca6;
+  margin-bottom: 1.5rem;
+}
+
+/* Error Styling (still needed) */
+.error {
+  color: #dc3545;
+  font-size: 0.875rem;
+  margin-top: 0.25rem;
+}
+
+/* Footer */
+.footer {
+  background-color: #4c7ca6;
+  color: white;
+  text-align: center;
+  padding: 1rem;
+  margin-top: auto;
+}
