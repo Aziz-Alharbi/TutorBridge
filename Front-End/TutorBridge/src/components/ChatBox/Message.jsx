@@ -6,9 +6,9 @@ const Message = () => {
   const [messages, setMessages] = useState([]);
   const [recentChats, setRecentChats] = useState([]);
   const [tutors, setTutors] = useState([]);
-  const [searchTerm, setSearchTerm] = useState('');
+  const [search, setSearch] = useState('');
 
-  const studentId = localStorage.getItem('userId');
+  const studentId = localStorage.getItem('userId'); 
 
   useEffect(() => {
     fetch('http://localhost:8080/api/tutors')
@@ -30,14 +30,12 @@ const Message = () => {
             if (!seen.has(tutorId)) {
               const matchedTutor = tutors.find(t => t.id === tutorId);
               const title = matchedTutor ? `${matchedTutor.firstName} ${matchedTutor.lastName}` : `Tutor ${tutorId}`;
-              const isUnread = msg.senderId !== parseInt(studentId);
               recent.push({
                 tutorId,
                 title,
                 subtitle: msg.content,
                 date: new Date(msg.timestamp).toLocaleDateString([], { month: '2-digit', day: '2-digit' }),
-                icon: 'chat',
-                unread: isUnread
+                icon: 'chat'
               });
               seen.add(tutorId);
             }
@@ -80,8 +78,7 @@ const Message = () => {
         title: `${selectedTutor.firstName} ${selectedTutor.lastName}`,
         subtitle: message,
         date: new Date().toLocaleDateString([], { month: '2-digit', day: '2-digit' }),
-        icon: 'chat',
-        unread: false
+        icon: 'chat'
       },
       ...updatedRecentChats
     ]);
@@ -93,19 +90,19 @@ const Message = () => {
   };
 
   const filteredMessages = messages.filter(
-    msg => selectedTutor && (msg.senderId === selectedTutor.id || msg.receiverId === selectedTutor.id)
+    msg =>
+      selectedTutor &&
+      (
+        (msg.senderId === selectedTutor.id && msg.receiverId === parseInt(studentId)) ||
+        (msg.receiverId === selectedTutor.id && msg.senderId === parseInt(studentId))
+      )
   );
 
-  const filteredTutors = tutors.filter(tutor => {
-    const fullName = `${tutor.firstName} ${tutor.lastName}`.toLowerCase();
-    const subject = tutor.subject?.toLowerCase() || '';
-    const email = tutor.email?.toLowerCase() || '';
-    return (
-      fullName.includes(searchTerm.toLowerCase()) ||
-      subject.includes(searchTerm.toLowerCase()) ||
-      email.includes(searchTerm.toLowerCase())
-    );
-  });
+  const filteredTutors = tutors.filter(tutor =>
+    `${tutor.firstName} ${tutor.lastName}`.toLowerCase().includes(search.toLowerCase()) ||
+    tutor.subject?.toLowerCase().includes(search.toLowerCase()) ||
+    tutor.email?.toLowerCase().includes(search.toLowerCase())
+  );
 
   return (
     <div className="app">
@@ -125,7 +122,6 @@ const Message = () => {
             >
               <div className="chat-icon">
                 <span>💬</span>
-                {chat.unread && <span className="unread-dot"></span>}
               </div>
               <div className="chat-details">
                 <div className="chat-title">
@@ -144,19 +140,19 @@ const Message = () => {
       <div className="main-area">
         <div className="header">
           <div className="header-title">
-            <span>Messaging System</span>
+            <span>Student Messaging System</span>
           </div>
         </div>
 
         <div className="content">
           <div className="tutor-list">
             <div className="tutor-list-header">
-              <h3>Available Users</h3>
+              <h3>Available Tutors</h3>
               <input
                 type="text"
                 placeholder="Search tutors..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
               />
             </div>
             {filteredTutors.map(tutor => (
@@ -238,9 +234,9 @@ const Message = () => {
             ) : (
               <div className="select-tutor">
                 <div>👨‍🏫</div>
-                <h2>Select a Contact</h2>
+                <h2>Select a Tutor</h2>
                 <p>
-                  Choose a contact from the list to send a message. Your tutors are available to help with questions related to your courses.
+                  Choose a tutor from the list to send a message. Your tutors are available to help with questions related to your courses.
                 </p>
               </div>
             )}

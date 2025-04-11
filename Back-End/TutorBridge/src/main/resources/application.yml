@@ -5,7 +5,7 @@ spring:
       allow-bean-definition-overriding: true
   # Optional: Jackson configuration if needed
   jackson:
-    default-property-inclusion: non_null
+    default-property-inclusion: NON_NULL
     serialization:
       fail-on-empty-beans: false # We don't want it to fail on empty beans
       close-closeable: true
@@ -48,4 +48,3 @@ server:
     path: /user/error
     whitelabel:
       enabled: false
-
