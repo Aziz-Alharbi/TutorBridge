@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import "./SubscriptionsStyle.css";
 
@@ -6,6 +6,37 @@ const Subscriptionspage = () => {
   const navigate = useNavigate();
   const [selectedpage, setSelectedpage] = useState("welcome");
   const [optedPlan, setoptedPlan] = useState(null);
+  const [activeSubscription, setActiveSubscription] = useState(null);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    const fetchSubscriptionData = async () => {
+      try {
+        const userId = localStorage.getItem("userId");
+        if (!userId) {
+          setError("User not logged in");
+          return;
+        }
+
+        // Fetch active subscription
+        const activeResponse = await fetch(`http://localhost:8080/api/subscriptions/student/${userId}/active`);
+        if (!activeResponse.ok) {
+          throw new Error("Failed to fetch active subscription");
+        }
+        const activeData = await activeResponse.json();
+        if (activeData.message) {
+          setActiveSubscription(null);
+        } else {
+          setActiveSubscription(activeData);
+        }
+      } catch (err) {
+        setError(err.message);
+        setActiveSubscription(null);
+      }
+    };
+
+    fetchSubscriptionData();
+  }, []);
 
   const subscriptionplans = [
     { id: 1, hours: 5, price: 19.99, label: "Student-Lite", type: "student" },
@@ -34,14 +65,27 @@ const Subscriptionspage = () => {
         <h2>Menu</h2>
         <button onClick={() => setSelectedpage("subscriptions")}>Subscriptions</button>
         <button onClick={() => navigate("/manage-cards")}>Card Management</button>
-        {/* <button onClick={() => setSelectedpage("issues")}>Issues</button> */}
       </aside>
 
       <main className="sayed-main-content">
         {selectedpage === "welcome" && (
           <>
             <h1>Welcome to Your Payment Dashboard</h1>
-            <p>Select an option from the left menu.</p>
+            {activeSubscription ? (
+              <div className="active-subscription">
+                <h2>Your Active Subscription</h2>
+                <div className="subscription-details">
+                  <p><strong>Plan:</strong> {activeSubscription.planName}</p>
+                  <p><strong>Hours:</strong> {activeSubscription.hours} hours/month</p>
+                  <p><strong>Price:</strong> £{activeSubscription.price}</p>
+                  <p><strong>Valid until:</strong> {new Date(activeSubscription.endDate).toLocaleDateString()}</p>
+                </div>
+              </div>
+            ) : (
+              <p className="no-subscription-message">You don't have an active subscription. Select a plan from the left menu.</p>
+            )}
+
+            {error && <p className="error-message">{error}</p>}
           </>
         )}
 

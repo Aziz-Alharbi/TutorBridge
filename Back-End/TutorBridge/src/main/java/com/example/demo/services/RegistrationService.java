@@ -53,12 +53,12 @@ public class RegistrationService {
             studentRepository.save(student);
             return new RegistrationResponse("Student registered successfully!", true);
         } else if ("tutor".equalsIgnoreCase(request.getRole())) {
-            Tutor tutor = new Tutor(
-                    request.getFirstName(),
-                    request.getLastName(),
-                    request.getEmail(),
-                    hashedPassword
-            );
+            Tutor tutor = new Tutor();
+            tutor.setFirstName(request.getFirstName());
+            tutor.setLastName(request.getLastName());
+            tutor.setEmail(request.getEmail());
+            tutor.setPassword(hashedPassword);
+
             tutorRepository.save(tutor);
             return new RegistrationResponse("Tutor registered successfully! Awaiting verification.", true);
         } else {

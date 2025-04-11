@@ -1,6 +1,10 @@
 {
   "dependencies": {
+<<<<<<< HEAD
     "@emailjs/browser": "^4.4.1",
     "axios": "^1.8.1"
+=======
+    "axios": "^1.8.4"
+>>>>>>> 1e679d69fa77b06c4496abb6d598d85832b82025
   }
 }

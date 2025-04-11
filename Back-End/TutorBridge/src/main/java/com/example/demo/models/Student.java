@@ -1,18 +1,19 @@
 package com.example.demo.models;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
+
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Entity
 @Table(name = "students")
 @Data
-//@NoArgsConstructor
 @AllArgsConstructor
 public class Student {
 
-    public Student() {
-    }
+    public Student() {}
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -33,16 +34,28 @@ public class Student {
     @Column(nullable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
+    @Column(length = 100)
+    private String degreeProgram;
+
+    @Column
+    private Integer yearOfStudy;
+
+    @Column(length = 250)
+    private String bio;
+
+    @Column(columnDefinition = "TEXT")
+    private String profilePicture;
+
+    @OneToMany(mappedBy = "student", cascade = CascadeType.ALL)
+    @JsonIgnore
+    private List<Card> cards;
+
     public Student(String firstName, String lastName, String email, String password) {
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
         this.password = password;
         this.createdAt = LocalDateTime.now();
-    }
-
-    public String getPassword() {
-        return password;
     }
 
     public Long getId() {
@@ -57,20 +70,11 @@ public class Student {
         this.studentId = studentId;
     }
 
-    public String getFirstName() {
-        return firstName;
+    public String getProfilePicture() {
+        return profilePicture;
     }
 
-    public void setFirstName(String firstName) {
-        this.firstName = firstName;
+    public void setProfilePicture(String profilePicture) {
+        this.profilePicture = profilePicture;
     }
-
-    public String getLastName() {
-        return lastName;
-    }
-
-    public void setLastName(String lastName) {
-        this.lastName = lastName;
-    }
-
 }

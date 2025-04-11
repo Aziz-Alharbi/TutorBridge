@@ -3,24 +3,26 @@ package com.example.demo.models;
 import jakarta.persistence.*;
 import lombok.*;
 
-import java.time.LocalDateTime;
-
 @Entity
 @Table(name = "tutors")
 @Data
 @AllArgsConstructor
+@NoArgsConstructor
 public class Tutor {
 
+<<<<<<< HEAD
     public Tutor() {}
 
+=======
+>>>>>>> 1e679d69fa77b06c4496abb6d598d85832b82025
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private Long tutorId;
 
-    @Column(name = "first_name", length = 50, nullable = false)
+    @Column(nullable = false)
     private String firstName;
 
-    @Column(nullable = false, length = 50)
+    @Column(nullable = false)
     private String lastName;
 
     @Column(nullable = false, unique = true)
@@ -29,30 +31,28 @@ public class Tutor {
     @Column(nullable = false)
     private String password;
 
-    @Column(length = 255)
-    private String subject;
+    @Column(nullable = false)
+    private java.time.LocalDateTime createdAt = java.time.LocalDateTime.now();
 
-    private Integer rating;
+    @Column(length = 100)
+    private String degreeProgram;
 
-    @Column(name = "speciality")
-    private String speciality;
+    @Column
+    private Integer yearOfStudy;
 
-    @Column(name = "Bio")
+    @Column(length = 250)
     private String bio;
 
-    @Column(nullable = false)
-    private LocalDateTime createdAt = LocalDateTime.now();
+    @Column(length = 100)
+    private String subject;
 
-    @Column(nullable = false)
-    private Boolean verified = false;
+    @Column(length = 100)
+    private String speciality;
 
-    public Tutor(String firstName, String lastName, String email, String password) {
-        this.firstName = firstName;
-        this.lastName = lastName;
-        this.email = email;
-        this.password = password;
-    }
+    @Column(columnDefinition = "TEXT")
+    private String profilePicture; // Base64 image stored as TEXT
 
+<<<<<<< HEAD
     // Computed display fields (not stored in DB)
     @Transient
     public String getFullName() {
@@ -153,4 +153,17 @@ public class Tutor {
     public void setVerified(Boolean verified) {
         this.verified = verified;
     }
+=======
+    @Column
+    private Double rating; // Average tutor rating
+
+    // You need this because Lombok @Data doesn't always work cleanly with some frameworks
+    public Double getRating() {
+        return rating;
+    }
+
+    public void setRating(Double rating) {
+        this.rating = rating;
+    }
+>>>>>>> 1e679d69fa77b06c4496abb6d598d85832b82025
 }

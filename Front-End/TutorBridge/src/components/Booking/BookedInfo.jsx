@@ -6,7 +6,6 @@ import axios from "axios";
 const BookedInfo = ({ open, handleClose, slot, onCancel }) => {
   if (!slot || !slot.id) return null; // Ensure slot exists and has an ID
 
-  console.log("Rendering BookedInfo Modal:", open, slot); // Debugging
 
   const handleCancelBooking = () => {
     axios
