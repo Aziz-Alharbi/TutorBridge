@@ -1,33 +1,22 @@
 package com.example.demo.models;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.*;
+import lombok.*;
+
 import java.time.LocalDateTime;
 import java.util.List;
-
-import jakarta.persistence.CascadeType;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.OneToMany;
-import jakarta.persistence.Table;
-import lombok.AllArgsConstructor;
-import lombok.Data;
 
 @Entity
 @Table(name = "students")
 @Data
-//@NoArgsConstructor
 @AllArgsConstructor
 public class Student {
 
-    public Student() {
-    }
+    public Student() {}
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "student_id")
     private Long studentId;
 
     @Column(nullable = false)
@@ -45,7 +34,20 @@ public class Student {
     @Column(nullable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
-    @OneToMany(mappedBy = "student", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+    @Column(length = 100)
+    private String degreeProgram;
+
+    @Column
+    private Integer yearOfStudy;
+
+    @Column(length = 250)
+    private String bio;
+
+    @Column(columnDefinition = "TEXT")
+    private String profilePicture;
+
+    @OneToMany(mappedBy = "student", cascade = CascadeType.ALL)
+    @JsonIgnore
     private List<Card> cards;
 
     public Student(String firstName, String lastName, String email, String password) {
@@ -56,14 +58,9 @@ public class Student {
         this.createdAt = LocalDateTime.now();
     }
 
-    public String getPassword() {
-        return password;
-    }
-
     public Long getId() {
         return studentId;
     }
-
 
     public Long getStudentId() {
         return studentId;
@@ -73,13 +70,14 @@ public class Student {
         this.studentId = studentId;
     }
 
-    public String getFirstName() {
-        return firstName;
+    public String getProfilePicture() {
+        return profilePicture;
     }
 
-    public void setFirstName(String firstName) {
-        this.firstName = firstName;
+    public void setProfilePicture(String profilePicture) {
+        this.profilePicture = profilePicture;
     }
+<<<<<<< HEAD
 
     public String getLastName() {
         return lastName;
@@ -90,3 +88,6 @@ public class Student {
     }
 
 }
+=======
+}
+>>>>>>> b336f607ca5f7ddb2ab9c52de0a7a1ddf5e3b15d

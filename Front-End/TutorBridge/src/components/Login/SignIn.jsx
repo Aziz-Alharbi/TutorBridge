@@ -3,8 +3,9 @@ import { useNavigate } from "react-router-dom";
 import "./SignIn.css";
 
 const SignIn = () => {
-  const API_BASE_URL = "http://localhost:8080"; // ✅ Change this if backend URL changes
+  const API_BASE_URL = "http://localhost:8080";
   const navigate = useNavigate();
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState({});
@@ -26,7 +27,8 @@ const SignIn = () => {
     }
 
     if (!validatePassword(password)) {
-      newErrors.password = "Password must be at least 8 characters, include a letter, a number, and a special character";
+      newErrors.password =
+        "Password must be at least 8 characters, include a letter, a number, and a special character";
     }
 
     if (Object.keys(newErrors).length > 0) {
@@ -39,14 +41,14 @@ const SignIn = () => {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "Accept": "application/json"
+          Accept: "application/json",
         },
-        credentials: "include",
-        body: JSON.stringify({ email, password })
+        body: JSON.stringify({ email, password }),
+        credentials: "include", // ✅ Ensures session cookie is sent and received
       });
 
       if (!response.ok) {
-        const errorData = await response.json().catch(() => ({})); // Avoid crashing if no body
+        const errorData = await response.json().catch(() => ({}));
         throw new Error(errorData.message || "Login failed");
       }
 
@@ -86,9 +88,13 @@ const SignIn = () => {
       <div className="main-content">
         {/* Sign In Form - Left Side */}
         <div className="card-container">
+<<<<<<< HEAD
           <div className="section-header">
             <h2 className="form-title">Sign In</h2>
           </div>
+=======
+          <h2 className="form-title">Sign In</h2>
+>>>>>>> b336f607ca5f7ddb2ab9c52de0a7a1ddf5e3b15d
           <form onSubmit={handleSubmit}>
             <div className="input-group">
               <input
