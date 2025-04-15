@@ -24,6 +24,10 @@ public class StudentModuleService {
         return studentModuleRepository.findById(id);
     }
 
+    public Optional<StudentModule> getStudentModuleByStudentAndModuleId(Long studentId, Long moduleId) {
+        return studentModuleRepository.findByStudentIdAndModuleId(studentId, moduleId);
+    }
+
     public StudentModule saveStudentModule(StudentModule studentModule) {
         return studentModuleRepository.save(studentModule);
     }

@@ -23,7 +23,17 @@ public class StudentGoalNeedService {
     }
 
     public List<StudentGoalNeed> getStudentGoalsNeeds(Long studentId) {
-        return studentGoalNeedRepository.findByStudentId(studentId);
+        List<StudentGoalNeed> results = studentGoalNeedRepository.findByStudentId(studentId);
+        System.out.println("Found " + results.size() + " goals/needs for student " + studentId);
+        for (StudentGoalNeed result : results) {
+            System.out.println("Goal/Need: " + result.toString());
+            if (result.getGoalNeed() != null) {
+                System.out.println("Associated GoalNeed: " + result.getGoalNeed().toString());
+            } else {
+                System.out.println("No associated GoalNeed found!");
+            }
+        }
+        return results;
     }
 
     public Optional<StudentGoalNeed> getStudentGoalNeedById(Long id) {
@@ -39,7 +49,9 @@ public class StudentGoalNeedService {
         Optional<GoalNeed> goalNeedOpt = goalNeedRepository.findById(goalNeedId);
         if (goalNeedOpt.isPresent()) {
             GoalNeed goalNeed = goalNeedOpt.get();
-            StudentGoalNeed studentGoalNeed = new StudentGoalNeed(studentId, goalNeed, customComment);
+            System.out.println("here is the goal need");
+            System.out.println(goalNeed);
+            StudentGoalNeed studentGoalNeed = new StudentGoalNeed(studentId, goalNeed, customComment , goalNeed.getType());
             return studentGoalNeedRepository.save(studentGoalNeed);
         } else {
             throw new RuntimeException("Goal/Need not found with id: " + goalNeedId);

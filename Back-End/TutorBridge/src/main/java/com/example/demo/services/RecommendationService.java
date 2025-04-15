@@ -16,34 +16,41 @@ public class RecommendationService {
     @Autowired
     private RecommendationRepository recommendationRepository;
 
-    public Map<String, Object> getRecommendationsForModule(String moduleName) {
-        // Find the module by name
-        Module module = moduleRepository.findByName(moduleName);
-        // If module not found, return empty result
-        if (module == null) {
+    public Map<String, Object> getRecommendationsForModule(Long moduleId) {
+        // Find the module by ID
+        Optional<Module> moduleOpt = moduleRepository.findById(moduleId);
+        if (moduleOpt.isEmpty()) {
             return Collections.emptyMap();
         }
+
+        Module module = moduleOpt.get();
         // Get recommendations for this module
         List<Recommendation> recommendations = recommendationRepository.findByModule(module);
+
         // Create result map
         Map<String, Object> result = new HashMap<>();
-        result.put("moduleName", moduleName);
-        // Group recommendations by type
-        Map<String, Object> recommendationsByType = new HashMap<>();
+        result.put("moduleId", moduleId);
+        result.put("moduleName", module.getName());
+
+        // Convert recommendations to list of maps
+        List<Map<String, Object>> recommendationsList = new ArrayList<>();
         for (Recommendation rec : recommendations) {
-            Map<String, String> recData = new HashMap<>();
+            Map<String, Object> recData = new HashMap<>();
+            recData.put("id", rec.getId());
+            recData.put("type_id", rec.getType().getId());
             recData.put("recommendation", rec.getRecommendation());
             recData.put("action", rec.getAction());
-            recommendationsByType.put(rec.getType().getTypeName(), recData);
+            recommendationsList.add(recData);
         }
-        result.put("recommendations", recommendationsByType);
+
+        result.put("recommendations", recommendationsList);
         return result;
     }
 
-    public List<Map<String, Object>> getRecommendationsForModules(List<String> moduleNames) {
+    public List<Map<String, Object>> getRecommendationsForModules(List<Long> moduleIds) {
         List<Map<String, Object>> results = new ArrayList<>();
-        for (String moduleName : moduleNames) {
-            Map<String, Object> moduleRecommendations = getRecommendationsForModule(moduleName);
+        for (Long moduleId : moduleIds) {
+            Map<String, Object> moduleRecommendations = getRecommendationsForModule(moduleId);
             if (!moduleRecommendations.isEmpty()) {
                 results.add(moduleRecommendations);
             }

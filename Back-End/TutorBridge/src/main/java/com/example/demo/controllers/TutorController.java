@@ -5,7 +5,9 @@ import java.util.Optional;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import com.example.demo.services.TutorService;
+import com.example.demo.services.StudentService;
 import com.example.demo.models.Tutor;
+import com.example.demo.models.Student;
 
 @RequestMapping("/api/tutors")
 @RestController
@@ -13,9 +15,11 @@ import com.example.demo.models.Tutor;
 
 public class TutorController {
     private final TutorService tutorService;
+    private final StudentService studentService;
 
-    public TutorController(TutorService tutorService) {
+    public TutorController(TutorService tutorService, StudentService studentService) {
         this.tutorService = tutorService;
+        this.studentService = studentService;
     }
 
     @GetMapping("/{id}")
@@ -38,5 +42,11 @@ public class TutorController {
             return tutorService.searchTutorsBySubject(subject);
         }
         return tutorService.getAllTutors();
+    }
+
+    @GetMapping("/{tutorId}/students-with-confirmed-bookings")
+    public ResponseEntity<List<Student>> getStudentsWithConfirmedBookings(@PathVariable Long tutorId) {
+        List<Student> students = studentService.getStudentsWithConfirmedBookings(tutorId);
+        return ResponseEntity.ok(students);
     }
 }

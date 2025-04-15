@@ -14,17 +14,20 @@ public class RecommendationController {
     @Autowired
     private RecommendationService recommendationService;
 
-    @GetMapping("/modules/{moduleName}/recommendations")
+    @GetMapping("/modules/{moduleId}/recommendations")
     public ResponseEntity<Map<String, Object>> getRecommendationsForModule(
-            @PathVariable String moduleName) {
-        Map<String, Object> recommendations = recommendationService.getRecommendationsForModule(moduleName);
+            @PathVariable Long moduleId) {
+        Map<String, Object> recommendations = recommendationService.getRecommendationsForModule(moduleId);
+        if (recommendations.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
         return ResponseEntity.ok(recommendations);
     }
 
     @GetMapping("/modules/recommendations")
     public ResponseEntity<List<Map<String, Object>>> getRecommendationsForModules(
-            @RequestParam List<String> moduleNames) {
-        List<Map<String, Object>> recommendations = recommendationService.getRecommendationsForModules(moduleNames);
+            @RequestParam List<Long> moduleIds) {
+        List<Map<String, Object>> recommendations = recommendationService.getRecommendationsForModules(moduleIds);
         return ResponseEntity.ok(recommendations);
     }
 }

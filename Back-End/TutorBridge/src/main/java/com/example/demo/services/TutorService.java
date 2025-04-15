@@ -62,4 +62,8 @@ public class TutorService {
     public Optional<Tutor> findTutorById(Long id) {
         return tutorRepository.findById(id);
     }
+
+    public List<Tutor> getTutorsWithConfirmedBookings(Long studentId) {
+        return tutorRepository.findTutorsWithConfirmedBookings(studentId);
+    }
 }

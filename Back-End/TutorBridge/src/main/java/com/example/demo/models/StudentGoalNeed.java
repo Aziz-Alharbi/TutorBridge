@@ -13,7 +13,7 @@ public class StudentGoalNeed {
     @Column(name = "student_id")
     private Long studentId;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "goal_need_id")
     private GoalNeed goalNeed;
 
@@ -23,16 +23,21 @@ public class StudentGoalNeed {
     @Column(name = "selection_date")
     private LocalDateTime selectionDate;
 
+    @Column(name="type")
+    private String type;
+
     // Default constructor
     public StudentGoalNeed() {
     }
 
     // Parameterized constructor
-    public StudentGoalNeed(Long studentId, GoalNeed goalNeed, String customComment) {
+    public StudentGoalNeed(Long studentId, GoalNeed goalNeed, String customComment , String type) {
         this.studentId = studentId;
         this.goalNeed = goalNeed;
         this.customComment = customComment;
         this.selectionDate = LocalDateTime.now();
+        this.type= type;
+
     }
 
     // Getters and Setters
@@ -46,6 +51,14 @@ public class StudentGoalNeed {
 
     public Long getStudentId() {
         return studentId;
+    }
+
+    public void setType(String type) {
+        this.type = type;
+    }
+
+    public String getType() {
+        return type;
     }
 
     public void setStudentId(Long studentId) {
@@ -84,6 +97,7 @@ public class StudentGoalNeed {
                 ", goalNeed=" + goalNeed +
                 ", customComment='" + customComment + '\'' +
                 ", selectionDate=" + selectionDate +
+                ", type=" + type +
                 '}';
     }
 }
