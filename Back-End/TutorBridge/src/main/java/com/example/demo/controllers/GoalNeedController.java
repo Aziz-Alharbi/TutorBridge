@@ -8,10 +8,11 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Optional;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/goals-needs")
-@CrossOrigin(origins = "http://localhost:5181", allowCredentials = "true")
+@CrossOrigin(origins = "http://localhost:5173")
 public class GoalNeedController {
     private final GoalNeedService goalNeedService;
 
@@ -87,5 +88,19 @@ public class GoalNeedController {
         } else {
             return ResponseEntity.notFound().build();
         }
+    }
+
+    // New endpoint for module-specific goals and needs in the format expected by the frontend
+    @GetMapping("/by-module-name/{moduleName}")
+    public ResponseEntity<Map<String, Object>> getModuleGoalsNeeds(@PathVariable String moduleName) {
+        List<GoalNeed> goals = goalNeedService.getGoalNeedsByModuleAndType(moduleName, "goal");
+        List<GoalNeed> needs = goalNeedService.getGoalNeedsByModuleAndType(moduleName, "need");
+
+        Map<String, Object> result = Map.of(
+                "goals", goals,
+                "needs", needs
+        );
+
+        return ResponseEntity.ok(result);
     }
 }

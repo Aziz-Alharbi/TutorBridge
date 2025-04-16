@@ -5,6 +5,8 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -12,7 +14,6 @@ import java.util.Optional;
 
 @Repository
 public interface TutorRepository extends JpaRepository <Tutor, Long> {
-
 
         List<Tutor> findBySpecialityContainingIgnoreCase(String speciality);
 
@@ -36,5 +37,7 @@ public interface TutorRepository extends JpaRepository <Tutor, Long> {
                 regexp = "^[a-zA-Z0-9._%+-]+@brunel\\.ac\\.uk$",
                 message = "Email must be a valid Brunel University email"
         ) String email);
-}
 
+        @Query("SELECT t FROM Tutor t JOIN Booking b ON b.tutorId = t.id WHERE b.studentId = :studentId AND b.status = 'confirmed'")
+        List<Tutor> findTutorsWithConfirmedBookings(@Param("studentId") Long studentId);
+}

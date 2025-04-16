@@ -1,101 +1,66 @@
 package com.example.demo.controllers;
+import java.util.List;
+import java.util.Optional;
+import java.util.Map;
+import java.util.HashMap;
 
-import com.example.demo.models.Tutor;
-import com.example.demo.services.TutorService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import com.example.demo.services.TutorService;
+import com.example.demo.services.BookingService;
+import com.example.demo.models.Tutor;
+import com.example.demo.models.Student;
 
-import jakarta.servlet.http.HttpSession;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-
-@RestController
 @RequestMapping("/api/tutors")
-@CrossOrigin(origins = "http://localhost:5173", allowCredentials = "true")
+@RestController
+@CrossOrigin(origins = "http://localhost:5173")
+
 public class TutorController {
-
     private final TutorService tutorService;
+    private final BookingService bookingService;
 
-    public TutorController(TutorService tutorService) {
+    public TutorController(TutorService tutorService, BookingService bookingService) {
         this.tutorService = tutorService;
+        this.bookingService = bookingService;
     }
 
-    @GetMapping("/profile")
-    public ResponseEntity<Map<String, Object>> getCurrentTutorProfile(HttpSession session) {
-        Object role = session.getAttribute("role");
-        Object userId = session.getAttribute("userId");
-
-        if (role == null || !"tutor".equals(role) || userId == null) {
-            return ResponseEntity.status(401).build(); // Unauthorized
-        }
-
-        Long tutorId = Long.parseLong(userId.toString());
-        Optional<Tutor> optionalTutor = tutorService.findTutorById(tutorId);
-
-        if (optionalTutor.isEmpty()) {
-            return ResponseEntity.notFound().build();
-        }
-
-        Tutor tutor = optionalTutor.get();
-
-        // Build a clean response map to avoid LOB issues
-        Map<String, Object> profile = Map.of(
-                "firstName", tutor.getFirstName(),
-                "lastName", tutor.getLastName(),
-                "degreeProgram", tutor.getDegreeProgram(),
-                "yearOfStudy", tutor.getYearOfStudy(),
-                "speciality", tutor.getSpeciality(),
-                "bio", tutor.getBio(),
-                "profilePicture", tutor.getProfilePicture() != null ? tutor.getProfilePicture() : ""
-        );
-
-        return ResponseEntity.ok(profile);
+    @GetMapping("/{id}")
+    public ResponseEntity<Tutor> getTutorById(@PathVariable Long id) {
+        Optional<Tutor> tutor = tutorService.findTutorById(id);
+        return tutor.map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
-    @PutMapping("/profile")
-    public ResponseEntity<Tutor> updateCurrentTutorProfile(@RequestBody Tutor updatedData, HttpSession session) {
-        Object role = session.getAttribute("role");
-        Object userId = session.getAttribute("userId");
-
-        if (role == null || !"tutor".equals(role) || userId == null) {
-            return ResponseEntity.status(401).build();
+    @GetMapping
+    public List<Tutor> getTutors(@RequestParam(required = false) String search,
+                                 @RequestParam(required = false) String subject) {
+        if (search != null && !search.isEmpty() && subject != null && !subject.isEmpty()) {
+            return tutorService.searchTutorsByNameAndSubject(search, subject);
         }
-
-        // Ensure valid year of study if it’s Masters or PhD
-        Integer year = updatedData.getYearOfStudy();
-        if (year != null && (year < 1 || year > 6)) {
-            return ResponseEntity.badRequest().build();
+        if (search != null && !search.isEmpty()) {
+            return tutorService.searchTutors(search);
         }
-
-        Long tutorId = Long.parseLong(userId.toString());
-        Tutor updatedTutor = tutorService.updateTutorProfile(tutorId, updatedData);
-
-        if (updatedTutor == null) {
-            return ResponseEntity.notFound().build();
+        if (subject != null && !subject.isEmpty()) {
+            return tutorService.searchTutorsBySubject(subject);
         }
-
-        return ResponseEntity.ok(updatedTutor);
+        return tutorService.getAllTutors();
     }
 
-    @PutMapping("/profile/picture")
-    public ResponseEntity<?> updateTutorProfilePicture(@RequestBody Map<String, String> payload, HttpSession session) {
-        Object role = session.getAttribute("role");
-        Object userId = session.getAttribute("userId");
+    @GetMapping("/{tutorId}/students-with-confirmed-bookings")
+    public ResponseEntity<List<Map<String, Object>>> getStudentsWithConfirmedBookings(@PathVariable Long tutorId) {
+        List<Student> students = bookingService.getStudentsWithConfirmedBookings(tutorId);
 
-        if (role == null || !"tutor".equals(role) || userId == null) {
-            return ResponseEntity.status(401).body("Unauthorized");
-        }
+        List<Map<String, Object>> studentDetails = students.stream()
+                .map(student -> {
+                    Map<String, Object> details = new HashMap<>();
+                    details.put("id", student.getStudentId());
+                    details.put("firstName", student.getFirstName());
+                    details.put("lastName", student.getLastName());
+                    details.put("email", student.getEmail());
+                    return details;
+                })
+                .toList();
 
-        Long tutorId = Long.parseLong(userId.toString());
-        String profilePicture = payload.get("profilePicture");
-
-        boolean success = tutorService.updateProfilePicture(tutorId, profilePicture);
-
-        if (!success) {
-            return ResponseEntity.status(404).body("Tutor not found");
-        }
-
-        return ResponseEntity.ok("Profile picture updated");
+        return ResponseEntity.ok(studentDetails);
     }
 }

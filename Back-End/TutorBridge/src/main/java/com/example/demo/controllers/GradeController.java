@@ -11,7 +11,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/grades")
-@CrossOrigin(origins = "http://localhost:5181", allowCredentials = "true")
+@CrossOrigin(origins = "http://localhost:5173")
 public class GradeController {
     private final GradeService gradeService;
 

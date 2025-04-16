@@ -20,7 +20,7 @@ import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/module-goals-needs")
-@CrossOrigin(origins = "http://localhost:5181", allowCredentials = "true")
+@CrossOrigin(origins = "http://localhost:5173")
 public class ModuleGoalsNeedsController {
     private final ModuleGoalsNeedsService moduleGoalsNeedsService;
     private final ModuleRepository moduleRepository;

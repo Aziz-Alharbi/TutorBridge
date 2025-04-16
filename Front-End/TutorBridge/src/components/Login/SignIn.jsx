@@ -54,10 +54,21 @@ const SignIn = () => {
 
       const data = await response.json();
       console.log("Login response:", data);
-
+      
       if (data.success) {
         localStorage.setItem("userRole", data.role);
         localStorage.setItem("userId", data.id);
+        
+        // Record the login
+        try {
+          await fetch(`${API_BASE_URL}/api/logins/record?userId=${data.id}`, {
+            method: "POST"
+          });
+        } catch (error) {
+          console.error("Error recording login:", error);
+          // Don't block navigation if login recording fails
+        }
+        
         navigate("/home");
       } else {
         alert(data.message || "Login failed");
@@ -73,7 +84,9 @@ const SignIn = () => {
       <header className="navbar">
         <a className="logo">TutorBridge</a>
       </header>
+      
       <div className="main-content">
+        {/* Sign In Form - Left Side */}
         <div className="card-container">
           <h2 className="form-title">Sign In</h2>
           <form onSubmit={handleSubmit}>
@@ -88,7 +101,6 @@ const SignIn = () => {
               />
               {errors.email && <p className="error">{errors.email}</p>}
             </div>
-
             <div className="input-group">
               <input
                 type="password"
@@ -100,18 +112,42 @@ const SignIn = () => {
               />
               {errors.password && <p className="error">{errors.password}</p>}
             </div>
-
             <button type="submit" className="submit-button">
               Sign In
             </button>
-
             <p className="register-link">
               Don't have an account?{" "}
               <a onClick={() => navigate("/register")}>Create one now</a>
             </p>
           </form>
         </div>
+
+        {/* About Us Section - Right Side */}
+        <div className="card-container">
+          <div className="section-header">
+            <h2 className="form-title">About Us</h2>
+          </div>
+          <div className="about-content">
+            <p className="about-text">
+              TutorBridge is a dedicated platform connecting Brunel University students with qualified tutors. Our mission is to provide accessible, high-quality academic support.
+            </p>
+            
+            <div className="foundation-info">
+              <strong>Our Story</strong>: TutorBridge was founded in 2024 by a group of Brunel University Students who recognized the need for accessible, personalized academic support.
+            </div>
+            
+            <h3 className="feature-heading">Expert Tutors</h3>
+            <p className="feature-description">Connect with experienced tutors who excel in their fields of study.</p>
+            
+            <h3 className="feature-heading">Flexible Scheduling</h3>
+            <p className="feature-description">Book sessions that fit your busy academic calendar.</p>
+            
+            <h3 className="feature-heading">Subject Variety</h3>
+            <p className="feature-description">Find help across a wide range of university courses and subjects.</p>
+          </div>
+        </div>
       </div>
+      
       <footer className="footer">
         <p>&copy; {new Date().getFullYear()} TutorBridge. All rights reserved.</p>
       </footer>

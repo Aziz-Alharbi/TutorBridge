@@ -10,6 +10,8 @@ const Header = () => {
   const handleLogout = () => {
     localStorage.removeItem("userId");
     localStorage.removeItem("userRole");
+    localStorage.removeItem("selectedStudent");
+    localStorage.removeItem("selectedStudentId");
     navigate("/signin");
   };
 

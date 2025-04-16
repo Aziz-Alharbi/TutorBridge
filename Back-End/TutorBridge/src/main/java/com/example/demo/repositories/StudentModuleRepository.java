@@ -11,4 +11,5 @@ import java.util.Optional;
 public interface StudentModuleRepository extends JpaRepository<StudentModule, Long> {
     List<StudentModule> findByStudentId(Long studentId);
     Optional<StudentModule> findByStudentIdAndModuleId(Long studentId, Long moduleId);
+    void deleteByStudentIdAndId(Long studentId, Long id);
 }
