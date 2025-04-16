@@ -88,13 +88,7 @@ const SignIn = () => {
       <div className="main-content">
         {/* Sign In Form - Left Side */}
         <div className="card-container">
-<<<<<<< HEAD
-          <div className="section-header">
-            <h2 className="form-title">Sign In</h2>
-          </div>
-=======
           <h2 className="form-title">Sign In</h2>
->>>>>>> b336f607ca5f7ddb2ab9c52de0a7a1ddf5e3b15d
           <form onSubmit={handleSubmit}>
             <div className="input-group">
               <input

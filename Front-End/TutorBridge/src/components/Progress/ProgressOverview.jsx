@@ -441,10 +441,6 @@ const ProgressOverview = ({
         if (response.data && Array.isArray(response.data)) {
           const gradesData = response.data;
 
-          // Get module names from the API response - assuming they need to be fetched
-          // For now, use a dummy module name for the demo
-          const moduleNames = ["Anthropology"]; // We can replace this with actual module names from API
-
           // Process grades from API response
           // Convert letter grades to numeric values for visualization
           const numericGrades = gradesData.map((grade) => {
@@ -468,10 +464,10 @@ const ProgressOverview = ({
 
           // Update grades chart data
           setGradesData({
-            labels: moduleNames,
+            labels: selectedModules,
             datasets: [
               {
-                data: numericGrades.slice(0, moduleNames.length),
+                data: numericGrades.slice(0, selectedModules.length),
                 backgroundColor: barColor,
                 borderColor: borderColor,
                 borderWidth: 1,

@@ -77,17 +77,4 @@ public class Student {
     public void setProfilePicture(String profilePicture) {
         this.profilePicture = profilePicture;
     }
-<<<<<<< HEAD
-
-    public String getLastName() {
-        return lastName;
-    }
-
-    public void setLastName(String lastName) {
-        this.lastName = lastName;
-    }
-
 }
-=======
-}
->>>>>>> b336f607ca5f7ddb2ab9c52de0a7a1ddf5e3b15d

@@ -6,6 +6,7 @@ import BookingForm from './BookingForm';
 import BookedInfo from './BookedInfo';
 import EmptySlot from './EmptySlot';
 import ConfirmationModal from './ConfirmationModal';
+import { use } from 'react';
 
 
 
@@ -221,6 +222,9 @@ const TutorCalendar = ({ tutorId, viewMode: propViewMode, studentId, booking }) 
   };
   
 
+  useEffect(() => {
+    console.log("tutorId", finalTutorId);
+  }, []);
 
 
   
@@ -352,7 +356,6 @@ const TutorCalendar = ({ tutorId, viewMode: propViewMode, studentId, booking }) 
     )}
 
 
-      
       
     </div>
 

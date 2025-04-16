@@ -2400,18 +2400,6 @@ function ProgressTracking() {
               </div>
             )}
 
-            {/* For students, show their name */}
-            {userRole === "student" && (
-              <div className="student-name-container">
-                <label className="select-label">Student:</label>
-                <div className="student-name-display">
-                  <strong>
-                    {localStorage.getItem("userName") || selectedStudent || ""}
-                  </strong>
-                </div>
-              </div>
-            )}
-
             {/* Right Section - Add Grades Button */}
             <div className="right-buttons">
               {userRole === "tutor" && (

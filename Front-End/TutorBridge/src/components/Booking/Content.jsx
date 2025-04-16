@@ -38,6 +38,8 @@ const Content = () => {
         console.error("Error fetching data:", err);
         setData([]);
       });
+
+      console.log("userIdInContent", selectedId);
   }, [userRole, selectedId]);
 
 
@@ -152,7 +154,7 @@ const Content = () => {
       </div>
 
         {activeView === 'Tutor Calendar' && (
-          <div className="mb-4 ">
+        <div className="mb-4 ">
     <TutorCalendar tutorId={selectedId} userRole={userRole} viewMode="owner"/>  {/* Pass selectedId here */}
     </div>
         )} 
