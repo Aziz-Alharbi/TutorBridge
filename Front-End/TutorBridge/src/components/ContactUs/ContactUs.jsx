@@ -13,10 +13,15 @@ const ContactForm = () => {
 
   const [status, setStatus] = useState(null);
 
-  // Initialize EmailJS
+  const configured = Boolean(
+    import.meta.env.VITE_EMAILJS_PUBLIC_KEY &&
+    import.meta.env.VITE_EMAILJS_SERVICE_ID &&
+    import.meta.env.VITE_EMAILJS_TEMPLATE_ID &&
+    import.meta.env.VITE_FORMSPREE_URL
+  );
   useEffect(() => {
-    emailjs.init(import.meta.env.VITE_EMAILJS_PUBLIC_KEY);
-  }, []);
+    if (configured) emailjs.init(import.meta.env.VITE_EMAILJS_PUBLIC_KEY);
+  }, [configured]);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -24,6 +29,10 @@ const ContactForm = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!configured) {
+      setStatus('Contact delivery is disabled in this demo.');
+      return;
+    }
     setStatus('Sending...');
 
     try {

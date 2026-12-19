@@ -1,1 +1,17 @@
 .DS_Store
+
+# Local configuration and build output
+.env
+.env.*
+!.env.example
+application-dev.yml
+application-local.yml
+node_modules/
+target/
+dist/
+.vite/
+.idea/
+*.iml
+*.log
+*.pem
+*.p12
